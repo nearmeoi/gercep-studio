@@ -107,6 +107,11 @@ class Project extends Model
         return $this->hasMany(Milestone::class)->orderBy('sort_order')->orderBy('due_date');
     }
 
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(Revision::class)->orderByDesc('number');
+    }
+
     public function scopeSearch(Builder $query, ?string $term): Builder
     {
         $term = trim((string) $term);

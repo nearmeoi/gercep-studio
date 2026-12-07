@@ -8,6 +8,8 @@ use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PublicProjectController;
+use App\Http\Controllers\PublicRevisionController;
+use App\Http\Controllers\RevisionController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +22,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/p/{token}', [PublicProjectController::class, 'show'])
     ->where('token', '[A-Za-z0-9]{48}')
     ->name('public.projects.show');
+
+Route::post('/p/{token}/revisi', [PublicRevisionController::class, 'store'])
+    ->where('token', '[A-Za-z0-9]{48}')
+    ->middleware('throttle:10,1')
+    ->name('public.projects.revisions.store');
 
 /*
 |--------------------------------------------------------------------------
@@ -77,6 +84,9 @@ Route::middleware('auth')->group(function () {
         ->name('milestones.toggle');
     Route::delete('milestones/{milestone}', [MilestoneController::class, 'destroy'])
         ->name('milestones.destroy');
+
+    Route::patch('revisions/{revision}', [RevisionController::class, 'update'])
+        ->name('revisions.update');
 
     // Director-only user management (policy enforced)
     Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);

@@ -118,6 +118,9 @@
         @case('circle')
             <circle cx="12" cy="12" r="9" />
             @break
+        @case('play')
+            <polygon points="6 3 20 12 6 21 6 3" />
+            @break
         @case('circle-dashed')
             <path d="M10.1 2.18a9.93 9.93 0 0 1 3.8 0" />
             <path d="M17.6 3.71a9.95 9.95 0 0 1 2.69 2.7" />

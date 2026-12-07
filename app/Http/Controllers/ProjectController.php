@@ -80,6 +80,8 @@ class ProjectController extends Controller
             'creator',
             'tasks.assignee',
             'milestones',
+            'revisions.task',
+            'revisions.responder',
         ]);
 
         $phaseStats = $project->phaseStats();

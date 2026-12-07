@@ -445,6 +445,73 @@
             <section class="card">
                 <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
                     <div>
+                        <h2 class="card-title">Revisi</h2>
+                        <p class="mt-0.5 text-[11px] text-muted">Permintaan perubahan dari halaman publik.</p>
+                    </div>
+                    <span class="badge badge-gray">{{ $project->revisions->count() }}</span>
+                </div>
+                <div class="px-5 py-4">
+                    @if ($project->revisions->isEmpty())
+                        <p class="py-2 text-[11.5px] text-faint">Belum ada revisi dari klien.</p>
+                    @else
+                        <div class="space-y-4">
+                            @foreach ($project->revisions as $revision)
+                                <div class="rounded-lg border border-line p-3">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="flex flex-wrap items-center gap-x-2 text-[10px] font-bold uppercase tracking-[0.06em] text-muted">
+                                                <span>#{{ $revision->number }}</span>
+                                                <span>{{ $revision->submitted_at?->translatedFormat('d M Y') }}</span>
+                                            </p>
+                                            <p class="mt-1 text-[12.5px] font-semibold leading-5 text-ink">{{ $revision->title }}</p>
+                                        </div>
+                                        <x-revision-status :status="$revision->status" class="shrink-0" />
+                                    </div>
+                                    <p class="mt-1.5 text-[11px] leading-5 text-muted">{{ $revision->description }}</p>
+                                    @if ($revision->related_label)
+                                        <p class="mt-1.5 flex items-center gap-1 text-[10.5px] font-medium text-subtle">
+                                            <x-icon name="link" class="h-3 w-3" />
+                                            {{ $revision->related_label }}
+                                        </p>
+                                    @endif
+                                    @if ($revision->response_note)
+                                        <div class="mt-2 rounded-md bg-[#FAFBFC] p-2.5">
+                                            <p class="text-[9.5px] font-bold uppercase tracking-[0.06em] text-muted">Respons internal</p>
+                                            <p class="mt-0.5 text-[11px] leading-5 text-subtle">{{ $revision->response_note }}</p>
+                                            @if ($revision->responder)
+                                                <p class="mt-1 text-[10px] text-faint">{{ $revision->responder->name }} — {{ $revision->responded_at?->translatedFormat('d M Y, H:i') }}</p>
+                                            @endif
+                                        </div>
+                                    @endif
+                                    <details class="mt-2">
+                                        <summary class="cursor-pointer text-[11px] font-semibold text-brand-600 hover:text-brand-700">Perbarui status &amp; respons</summary>
+                                        <form method="POST" action="{{ route('revisions.update', $revision) }}" class="mt-2 space-y-2">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="status" class="select h-8 text-[11.5px]">
+                                                @foreach (\App\Models\Revision::STATUSES as $value => $label)
+                                                    <option value="{{ $value }}" @selected(old('status', $revision->status) === $value)>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <textarea name="response_note" rows="2" maxlength="2000" class="textarea min-h-[64px] text-[11.5px]" placeholder="Catatan respons untuk tim internal...">{{ old('response_note', $revision->response_note) }}</textarea>
+                                            @error('status')<p class="text-[10px] font-medium text-[#AE2E24]">{{ $message }}</p>@enderror
+                                            @error('response_note')<p class="text-[10px] font-medium text-[#AE2E24]">{{ $message }}</p>@enderror
+                                            <button type="submit" class="btn-secondary btn-sm">
+                                                <x-icon name="check" class="h-3 w-3" />
+                                                Simpan
+                                            </button>
+                                        </form>
+                                    </details>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
+                    <div>
                         <h2 class="card-title">Klien</h2>
                         <p class="mt-0.5 text-[11px] text-muted">Hanya untuk tim internal.</p>
                     </div>

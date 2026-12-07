@@ -17,6 +17,7 @@ class PublicProjectController extends Controller
                 'tasks' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
                 'tasks.assignee:id,name',
                 'milestones',
+                'revisions.task',
             ])
             ->firstOrFail();
 
@@ -68,6 +69,25 @@ class PublicProjectController extends Controller
                 'plan' => $report['plan']->pluck('title')->values(),
                 'plan_is_fallback' => $report['plan_is_fallback'],
             ],
+            'revisions' => $project->revisions->map(fn ($revision) => [
+                'number' => $revision->number,
+                'title' => $revision->title,
+                'description' => $revision->description,
+                'related' => $revision->related_label,
+                'submitted_at' => $revision->submitted_at,
+                'status' => $revision->status,
+            ])->values(),
+            'revision_options' => [
+                'phases' => collect(Project::PHASES)
+                    ->map(fn ($label, $key) => ['key' => $key, 'label' => $label])
+                    ->values(),
+                'tasks' => $project->tasks->map(fn ($task) => [
+                    'id' => $task->id,
+                    'title' => $task->title,
+                    'phase' => Project::PHASES[$task->phase] ?? $task->phase,
+                ])->values(),
+            ],
+            'token' => $project->public_token,
         ];
 
         return response()

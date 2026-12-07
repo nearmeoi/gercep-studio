@@ -40,12 +40,14 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Tampilan mingguan: tugas selesai minggu ini vs belum selesai, dikelompokkan per fase.
 - Laporan mingguan otomatis: **Selesai minggu ini**, **Sedang dikerjakan**, **Terhambat**, **Rencana minggu depan** — tanpa menulis manual. Bisa dicetak / disimpan sebagai PDF lewat dialog print browser.
 - Milestone proyek untuk kebutuhan halaman publik.
+- Revisi klien: daftar revisi bernomor dengan status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`). Tim dapat memperbarui status dan mengisi catatan respons internal dari halaman proyek; catatan respons tidak pernah tampil di halaman publik.
 
 ### Halaman publik
 - URL `/p/{token}` dengan token acak 48 karakter, hanya-baca, tanpa login.
 - Bisa diaktifkan / dinonaktifkan per proyek. Menonaktifkan langsung memblokir akses.
 - Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, milestone, daftar tugas (judul/fase/PIC/status), laporan mingguan, dan waktu pembaruan terakhir.
-- Tidak pernah menampilkan harga, komisi, catatan internal, data klien, follow-up, atau kontak staf.
+- Bagian **Revisi** memungkinkan klien mengirim permintaan perubahan (judul, deskripsi, terkait task/fase) langsung dari halaman publik. Pengiriman dibatasi 10 permintaan per menit per alamat IP.
+- Tidak pernah menampilkan harga, komisi, catatan internal, data klien, follow-up, kontak staf, atau catatan respons internal revisi.
 
 ---
 
@@ -341,6 +343,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 - Nama/ perusahaan/ WhatsApp/ email klien.
 - Harga proyek, nilai proyek, komisi, penerima komisi.
 - Catatan internal klien, `out_of_scope`.
+- Catatan respons internal revisi.
 - Riwayat follow-up.
 - Email/telepon staf.
 - Proyek atau klien lain.
@@ -364,6 +367,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 8. **Login** hanya memakai kode karyawan. Email tidak dapat dipakai sebagai identifier login.
 9. **Google login** mencocokkan email dengan akun aktif yang sudah ada; tidak membuat akun baru.
 10. **Aset** dikomit ke repo agar server produksi tidak perlu Node.js.
+11. **Revisi** dibuat dengan nomor urut per proyek. Klien hanya dapat mengirim revisi selama tautan publik aktif; pembaruan status dan catatan respons dilakukan oleh tim dari halaman internal proyek.
 
 ---
 
@@ -375,7 +379,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 39 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, dan manajemen pengguna.
+Mencakup 46 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, dan manajemen pengguna.
 
 ### Manual
 
@@ -386,8 +390,9 @@ Mencakup 39 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak b
 5. Buat proyek untuk klien, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
 6. Buka **Mingguan** dan **Laporan mingguan** — bagian terisi otomatis; tombol cetak menyembunyikan navigasi aplikasi.
 7. Aktifkan tautan publik di halaman proyek, buka `/p/{token}` di jendela incognito — data internal tidak terlihat.
-8. Nonaktifkan tautan — halaman publik langsung 404.
-9. Login sebagai staff (`KRY-001`) — menu **Pengguna** tidak muncul dan akses langsung ke `/users` menghasilkan 403.
+8. Kirim revisi dari formulir publik, lalu buka halaman proyek internal — revisi baru tampil. Ubah status dan isi catatan respons; pastikan catatan tersebut tidak muncul di halaman publik.
+9. Nonaktifkan tautan — halaman publik langsung 404 dan pengiriman revisi ditolak.
+10. Login sebagai staff (`KRY-001`) — menu **Pengguna** tidak muncul dan akses langsung ke `/users` menghasilkan 403.
 
 ---
 

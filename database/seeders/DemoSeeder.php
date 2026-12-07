@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\FollowUp;
 use App\Models\Milestone;
 use App\Models\Project;
+use App\Models\Revision;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -150,6 +151,7 @@ class DemoSeeder extends Seeder
         $branding->public_enabled = true;
         $branding->save();
 
+        $website->revisions()->delete();
         $website->tasks()->delete();
         $website->milestones()->delete();
         $branding->tasks()->delete();
@@ -179,6 +181,35 @@ class DemoSeeder extends Seeder
         $this->addMilestone($website, 'Kickoff & riset', today()->subDays(21), true);
         $this->addMilestone($website, 'Desain disetujui', today()->addDays(7), false);
         $this->addMilestone($website, 'Website live', today()->addDays(30), false);
+
+        $designTask = $website->tasks()->where('title', 'Desain UI hi-fi (5 halaman)')->first();
+        $whatsappTask = $website->tasks()->where('title', 'Integrasi WhatsApp checkout')->first();
+
+        $website->revisions()->create([
+            'number' => 1,
+            'title' => 'Tambahkan galeri foto menu',
+            'description' => 'Klien ingin halaman menu menampilkan galeri foto produk per kategori agar pelanggan lebih mudah melihat pilihan menu sebelum memesan.',
+            'phase' => 'desain',
+            'task_id' => $designTask?->id,
+            'status' => Revision::STATUS_SELESAI,
+            'submitted_at' => today()->subDays(6),
+            'response_note' => 'Galeri foto menu sudah ditambahkan pada halaman katalog dan siap ditinjau klien.',
+            'responded_by' => $director->id,
+            'responded_at' => today()->subDays(4),
+        ]);
+
+        $website->revisions()->create([
+            'number' => 2,
+            'title' => 'Perjelas alur pemesanan WhatsApp',
+            'description' => 'Mohon tambahkan langkah-langkah pemesanan yang jelas sebelum tombol WhatsApp, termasuk pilihan jumlah dan catatan pesanan.',
+            'phase' => 'development',
+            'task_id' => $whatsappTask?->id,
+            'status' => Revision::STATUS_DIPROSES,
+            'submitted_at' => today()->subDays(2),
+            'response_note' => 'Tim development sedang menyesuaikan alur pemesanan dan akan memperbarui status setelah revisi diterapkan.',
+            'responded_by' => $director->id,
+            'responded_at' => today()->subDay(),
+        ]);
 
         $this->addTask($branding, 'analisis', 'Riset kompetitor & moodboard', $staffOne, Task::STATUS_DONE, today()->subDays(70), today()->subDays(70));
         $this->addTask($branding, 'analisis', 'Brief identitas visual', $director, Task::STATUS_DONE, today()->subDays(65), today()->subDays(65));

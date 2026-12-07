@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Client;
 use App\Models\Milestone;
 use App\Models\Project;
+use App\Models\Revision;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,6 +49,14 @@ class PublicProjectTest extends TestCase
             'project_id' => $project->id,
             'title' => 'Milestone publik',
         ]);
+        Revision::factory()->create([
+            'project_id' => $project->id,
+            'number' => 1,
+            'title' => 'Revisi publik pertama',
+            'description' => 'Deskripsi revisi publik.',
+            'status' => Revision::STATUS_DIPROSES,
+            'response_note' => 'CATATAN-RESPONS-INTERNAL',
+        ]);
 
         $response = $this->get(route('public.projects.show', $project->public_token));
 
@@ -59,7 +68,9 @@ class PublicProjectTest extends TestCase
         $response->assertSee('Tugas publik pertama');
         $response->assertSee('Salsabila Putri');
         $response->assertSee('Milestone publik');
-        $response->assertSee('Laporan mingguan');
+        $response->assertSee('Laporan Mingguan');
+        $response->assertSee('Revisi publik pertama');
+        $response->assertSee('Diproses');
 
         // Internal-only data must never reach the public HTML.
         $response->assertDontSee('Nadia Kusuma');
@@ -68,6 +79,7 @@ class PublicProjectTest extends TestCase
         $response->assertDontSee('nadia@internal.test');
         $response->assertDontSee('salsabila@internal.test');
         $response->assertDontSee('CATATAN-INTERNAL-KLIEN');
+        $response->assertDontSee('CATATAN-RESPONS-INTERNAL');
         $response->assertDontSee('RAHASIA-OUT-OF-SCOPE');
         $response->assertDontSee('Komisi');
         $response->assertDontSee('commission');
@@ -106,5 +118,105 @@ class PublicProjectTest extends TestCase
         $this->get(route('public.projects.show', $project->public_token))
             ->assertOk()
             ->assertHeader('Cache-Control');
+    }
+
+    public function test_public_page_lists_revisions_and_accepts_new_submission(): void
+    {
+        $project = Project::factory()->create(['public_enabled' => true]);
+        $task = Task::factory()->create([
+            'project_id' => $project->id,
+            'title' => 'Tugas terkait revisi',
+            'phase' => 'desain',
+        ]);
+        Revision::factory()->create([
+            'project_id' => $project->id,
+            'number' => 1,
+            'title' => 'Revisi lama',
+        ]);
+
+        $this->get(route('public.projects.show', $project->public_token))
+            ->assertOk()
+            ->assertSee('Revisi')
+            ->assertSee('Revisi lama')
+            ->assertSee('1 revisi', false);
+
+        $response = $this->post(route('public.projects.revisions.store', $project->public_token), [
+            'title' => 'Revisi baru dari klien',
+            'description' => 'Mohon sesuaikan warna tombol utama.',
+            'related' => 'task:'.$task->id,
+        ]);
+
+        $response->assertRedirect(route('public.projects.show', $project->public_token).'#revisi');
+        $response->assertSessionHas('revision_success');
+
+        $this->assertDatabaseHas('revisions', [
+            'project_id' => $project->id,
+            'number' => 2,
+            'title' => 'Revisi baru dari klien',
+            'phase' => 'desain',
+            'task_id' => $task->id,
+            'status' => Revision::STATUS_DIAJUKAN,
+        ]);
+
+        $revision = Revision::query()->where('title', 'Revisi baru dari klien')->firstOrFail();
+        $this->assertNotNull($revision->submitted_at);
+
+        $this->get(route('public.projects.show', $project->public_token))
+            ->assertOk()
+            ->assertSee('Revisi baru dari klien')
+            ->assertSee('Diajukan');
+    }
+
+    public function test_public_revision_submission_rejects_task_from_another_project(): void
+    {
+        $project = Project::factory()->create(['public_enabled' => true]);
+        $otherProject = Project::factory()->create();
+        $otherTask = Task::factory()->create(['project_id' => $otherProject->id]);
+
+        $this->post(route('public.projects.revisions.store', $project->public_token), [
+            'title' => 'Revisi lintas proyek',
+            'description' => 'Tidak boleh diterima.',
+            'related' => 'task:'.$otherTask->id,
+        ])->assertSessionHasErrors('related');
+
+        $this->assertDatabaseCount('revisions', 0);
+    }
+
+    public function test_public_revision_submission_is_blocked_when_link_is_disabled(): void
+    {
+        $project = Project::factory()->create(['public_enabled' => false]);
+
+        $this->post(route('public.projects.revisions.store', $project->public_token), [
+            'title' => 'Revisi saat tautan nonaktif',
+            'description' => 'Tidak boleh diterima.',
+            'related' => '',
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('revisions', 0);
+    }
+
+    public function test_public_page_uses_no_dot_bullets_or_dot_status_markers(): void
+    {
+        $project = Project::factory()->create(['public_enabled' => true]);
+
+        foreach (['belum', 'berjalan', 'done', 'terhambat'] as $status) {
+            Task::factory()->create([
+                'project_id' => $project->id,
+                'title' => 'Tugas status '.$status,
+                'status' => $status,
+            ]);
+        }
+
+        Milestone::factory()->create(['project_id' => $project->id]);
+        Revision::factory()->create(['project_id' => $project->id]);
+
+        $response = $this->get(route('public.projects.show', $project->public_token));
+
+        $response->assertOk();
+        $response->assertDontSee('•');
+        $response->assertDontSee('·', false);
+        $response->assertDontSee('badge-dot', false);
+        $response->assertDontSee('list-disc', false);
+        $response->assertSee('Terhambat');
     }
 }
