@@ -1,6 +1,24 @@
 <header class="app-topbar sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-    <button type="button" class="icon-btn -ml-1 lg:hidden" @click="mobileNav = true" aria-label="Buka menu">
+    <button
+        type="button"
+        class="icon-btn -ml-1 lg:hidden"
+        @click="mobileNav = true"
+        :aria-expanded="mobileNav"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Buka menu"
+    >
         <x-icon name="menu" class="h-5 w-5" />
+    </button>
+
+    <button
+        type="button"
+        class="icon-btn -ml-1 hidden"
+        :class="sidebarCollapsed ? 'lg:inline-flex' : 'lg:hidden'"
+        @click="sidebarCollapsed = false"
+        title="Buka sidebar"
+        aria-label="Buka sidebar"
+    >
+        <x-icon name="chevron-right" class="h-5 w-5" />
     </button>
 
     <div class="hidden items-center gap-2 text-xs sm:flex">

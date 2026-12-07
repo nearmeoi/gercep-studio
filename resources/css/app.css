@@ -141,23 +141,31 @@
     .badge-teal { @apply bg-teal-soft text-[#206A83]; }
 
     .sidebar-label {
-        @apply px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-[0.12em] text-faint;
+        @apply px-3 pb-2 text-[12px] font-bold uppercase leading-5 tracking-[0.08em] text-[#64748B];
     }
 
     .sidebar-link {
-        @apply flex items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] font-medium text-subtle transition hover:bg-[#F1F2F4] hover:text-ink;
+        @apply relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium leading-[1.5] text-[#334155] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD];
     }
 
     .sidebar-link-active {
-        @apply bg-info-soft font-semibold text-brand-600 hover:bg-info-soft hover:text-brand-600;
+        @apply bg-[#DBEAFE] font-bold text-[#1D4ED8] hover:bg-[#DBEAFE] hover:text-[#1D4ED8];
     }
 
-    .rail-link {
-        @apply relative flex h-10 w-10 items-center justify-center rounded-lg text-[#9EA9BC] transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300;
+    .sidebar-badge {
+        @apply ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FEE2E2] px-1.5 text-[12px] font-bold tabular-nums text-[#B91C1C];
     }
 
-    .rail-link-active {
-        @apply bg-white/[0.12] text-white;
+    .rail-action {
+        @apply relative flex h-12 w-12 items-center justify-center rounded-xl text-[#CBD5E1] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1220];
+    }
+
+    .rail-action:hover {
+        @apply bg-white/10 text-white;
+    }
+
+    .rail-action-active {
+        @apply bg-[#1E293B] text-white hover:bg-[#1E293B] hover:text-white;
     }
 
     .tab-link {

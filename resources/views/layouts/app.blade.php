@@ -13,13 +13,20 @@
 </head>
 <body
     class="min-h-screen bg-canvas"
-    x-data="{ mobileNav: false, quickCreate: false, userMenu: false, help: false }"
+    :class="mobileNav ? 'overflow-hidden' : ''"
+    x-data="{ mobileNav: false, quickCreate: false, userMenu: false, help: false, sidebarCollapsed: false, globalSearch: false, searchQuery: '', notificationsOpen: false, scheduleOpen: false, settingsOpen: false }"
     @open-help.window="help = true"
+    @keydown.escape.window="mobileNav = false; globalSearch = false; notificationsOpen = false; scheduleOpen = false; settingsOpen = false"
 >
     <x-app-rail />
     <x-app-sidebar />
+    <x-global-search />
 
-    <div class="app-main-wrap min-h-screen lg:pl-[320px]">
+    <div
+        class="app-main-wrap min-h-screen transition-[padding-left] duration-200 lg:pl-[var(--sidebar-offset)]"
+        style="--sidebar-offset: 328px"
+        :style="`--sidebar-offset: ${sidebarCollapsed ? '64px' : '328px'}`"
+    >
         <x-topbar />
 
         <main class="app-main mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
