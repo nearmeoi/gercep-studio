@@ -1,0 +1,437 @@
+# Gercep Studio
+
+Aplikasi web ringan untuk tim kecil: **Client Tracker** dan **Project Management** dalam satu login, plus **halaman progres proyek publik** yang bisa dibagikan ke klien tanpa perlu akun.
+
+Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jakarta Sans** dibundel lokal agar tidak bergantung pada Google Fonts saat runtime. Tidak memerlukan Node.js di server produksi — CSS dan JavaScript sudah dikompilasi ke folder `public/`. Cocok untuk cPanel / shared hosting dengan Apache, PHP, dan MySQL.
+
+---
+
+## Daftar isi
+
+1. [Fitur](#fitur)
+2. [Akun demo](#akun-demo)
+3. [Menjalankan di lokal](#menjalankan-di-lokal)
+4. [Environment variables](#environment-variables)
+5. [Login Google](#login-google)
+6. [Deploy ke shared hosting / cPanel](#deploy-ke-shared-hosting--cpanel)
+7. [Peran & hak akses](#peran--hak-akses)
+8. [Halaman publik](#halaman-publik)
+9. [Asumsi & aturan bisnis](#asumsi--aturan-bisnis)
+10. [Verifikasi](#verifikasi)
+11. [Struktur proyek](#struktur-proyek)
+
+---
+
+## Fitur
+
+### Modul 1 — Client Tracker
+- CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan/catatan, sumber (`Direct` / `Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
+- Pencarian dan filter berdasarkan status, sumber, serta follow-up terlambat.
+- Timeline follow-up per klien: tanggal, catatan, tanggal follow-up berikutnya, status.
+- Follow-up terlambat tampil di dashboard dan sidebar.
+- Khusus referral: direferensikan oleh, penerima komisi, tarif komisi (default 10%), status komisi, dan nilai proyek. Nominal komisi dihitung otomatis.
+- Detail klien menampilkan riwayat follow-up dan proyek yang terhubung.
+
+### Modul 2 — Project Management
+- CRUD proyek: nama, klien, deskripsi, tujuan, ruang lingkup, di luar ruang lingkup, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`).
+- Tugas per proyek: judul, fase, PIC, status (`Belum`, `Berjalan`, `Done`, `Terhambat`), tenggat, dan waktu selesai.
+- Fase berurutan: **Analisis Kebutuhan → Desain → Development → Pengujian → Deployment/Serah Terima**.
+- Progres proyek dihitung otomatis: `tugas Done / total tugas × 100%`, ditampilkan dengan progress bar dan progress ring.
+- Tampilan mingguan: tugas selesai minggu ini vs belum selesai, dikelompokkan per fase.
+- Laporan mingguan otomatis: **Selesai minggu ini**, **Sedang dikerjakan**, **Terhambat**, **Rencana minggu depan** — tanpa menulis manual. Bisa dicetak / disimpan sebagai PDF lewat dialog print browser.
+- Milestone proyek untuk kebutuhan halaman publik.
+
+### Halaman publik
+- URL `/p/{token}` dengan token acak 48 karakter, hanya-baca, tanpa login.
+- Bisa diaktifkan / dinonaktifkan per proyek. Menonaktifkan langsung memblokir akses.
+- Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, milestone, daftar tugas (judul/fase/PIC/status), laporan mingguan, dan waktu pembaruan terakhir.
+- Tidak pernah menampilkan harga, komisi, catatan internal, data klien, follow-up, atau kontak staf.
+
+---
+
+## Akun demo
+
+Seeder membuat data contoh: 1 direktur, 2 staff, 3 klien (1 referral 10%), dan 2 proyek (1 berjalan dengan tugas di semua fase, 1 selesai).
+
+| Kode Karyawan | Nama | Role | Password |
+|---|---|---|---|
+| `DIR-001` | Rizky Pratama | Direktur/Admin | `password` |
+| `KRY-001` | Salsabila Putri | Staff | `password` |
+| `KRY-002` | Bagas Nugroho | Staff | `password` |
+
+> Login utama memakai **Kode Karyawan**, bukan email. Email hanya dipakai untuk mencocokkan akun saat login Google.
+
+---
+
+## Menjalankan di lokal
+
+### Prasyarat
+- PHP **8.2+** dengan ekstensi `pdo`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `curl`.
+- Composer 2.
+- MySQL/MariaDB **atau** SQLite untuk percobaan cepat.
+- Node.js 18+ **hanya** jika ingin mengubah CSS/JS. Build terbaru sudah tersedia di `public/css/app.css` dan `public/js/alpine.min.js`.
+
+### Langkah
+
+```bash
+composer install
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
+```
+
+**Opsi A — SQLite (paling cepat):**
+
+```bash
+# Windows (PowerShell)
+New-Item database/database.sqlite -ItemType File -Force
+
+# macOS/Linux
+touch database/database.sqlite
+```
+
+Ubah `.env`:
+
+```dotenv
+DB_CONNECTION=sqlite
+# DB_DATABASE boleh dikosongkan; Laravel memakai database/database.sqlite
+```
+
+**Opsi B — MySQL:**
+
+Buat database `gercep`, lalu sesuaikan:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=gercep
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+**Migrasi + data demo:**
+
+```bash
+php artisan migrate --seed
+```
+
+**Jalankan server:**
+
+```bash
+php artisan serve
+```
+
+Buka `http://127.0.0.1:8000`, login dengan `DIR-001` / `password`.
+
+### Aset frontend
+
+Aset sudah dikomit. Jika mengubah `resources/css/app.css` atau class Tailwind baru di Blade:
+
+```bash
+npm install
+npm run build
+```
+
+Untuk pengembangan CSS otomatis: `npm run dev`.
+
+### Menjalankan tes
+
+```bash
+php artisan test
+```
+
+Tes memakai SQLite in-memory (lihat `phpunit.xml`) dan tidak menyentuh database lokal.
+
+---
+
+## Environment variables
+
+| Variabel | Keterangan |
+|---|---|
+| `APP_NAME` | Nama aplikasi, default `Gercep`. |
+| `APP_ENV` | `local` saat pengembangan, `production` di server. |
+| `APP_KEY` | Wajib, hasil `php artisan key:generate`. |
+| `APP_DEBUG` | `true` hanya di lokal. **Wajib `false` di produksi.** |
+| `APP_URL` | URL lengkap aplikasi, mis. `https://gercep.domainanda.com`. |
+| `APP_TIMEZONE` | Default `Asia/Jakarta`. |
+| `APP_LOCALE` | Default `id`. |
+| `DB_*` | Koneksi MySQL produksi. |
+| `SESSION_DRIVER` | `database` (disarankan) atau `file`. |
+| `CACHE_STORE` | `database` atau `file`. |
+| `QUEUE_CONNECTION` | `database`; aplikasi ini tidak memakai job antrean, jadi tidak wajib ada worker. |
+| `GOOGLE_CLIENT_ID` | Opsional. Isi untuk mengaktifkan login Google. |
+| `GOOGLE_CLIENT_SECRET` | Opsional, pasangan dari client ID. |
+| `GOOGLE_REDIRECT_URI` | Opsional. Default: `${APP_URL}/auth/google/callback`. |
+
+---
+
+## Login Google
+
+Login Google bersifat **opsional**. Tombol tetap tampil di halaman login meskipun belum dikonfigurasi; saat diklik akan muncul pesan “Segera hadir”.
+
+Untuk mengaktifkan:
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → **Create Credentials** → **OAuth client ID** → **Web application**.
+2. Tambahkan **Authorized redirect URI**:
+   ```
+   https://domainanda.com/auth/google/callback
+   ```
+   Untuk lokal: `http://127.0.0.1:8000/auth/google/callback`.
+3. Isi `.env`:
+   ```dotenv
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   # opsional, jika URL callback berbeda dari APP_URL
+   GOOGLE_REDIRECT_URI=
+   ```
+4. Bersihkan cache konfigurasi:
+   ```bash
+   php artisan config:clear
+   ```
+5. Pastikan email akun Google **sama** dengan email pengguna yang sudah dibuat Direktur/Admin dan statusnya aktif.
+
+Perilaku keamanan:
+- Hanya pengguna terdaftar dan aktif yang boleh masuk.
+- Email yang tidak terdaftar ditolak.
+- Login Google tidak membuat akun baru.
+- `google_id` disimpan setelah login pertama untuk mempercepat pencocokan berikutnya.
+
+---
+
+## Deploy ke shared hosting / cPanel
+
+### 1. Upload & dependency
+Upload repo ke server (mis. `/home/user/gercep`), lalu:
+
+```bash
+composer install --no-dev --optimize-autoloader
+```
+
+Jika Composer tidak tersedia di cPanel, jalankan `composer install --no-dev` di lokal lalu upload folder `vendor/`.
+
+### 2. Arahkan document root ke `public/` (disarankan)
+
+Di cPanel → **Domains** → **Document Root**, ubah menjadi:
+
+```
+/home/user/gercep/public
+```
+
+Ini praktik paling aman: hanya isi `public/` yang dapat diakses dari web.
+
+### 3. Jika document root tidak bisa diubah
+
+Upload seluruh proyek ke `public_html`. File `.htaccess` di root proyek akan meneruskan permintaan ke `public/` (memerlukan `mod_rewrite` aktif). Cara ini berfungsi, tetapi mengarahkan document root ke `public/` tetap lebih aman.
+
+Alternatif lanjutan: taruh aplikasi di luar `public_html`, salin isi `public/` ke `public_html`, lalu sesuaikan path di `public_html/index.php`:
+
+```php
+require __DIR__.'/../gercep/vendor/autoload.php';
+$app = require_once __DIR__.'/../gercep/bootstrap/app.php';
+```
+
+### 4. Konfigurasi `.env` produksi
+
+```dotenv
+APP_NAME=Gercep
+APP_ENV=production
+APP_KEY=base64:...
+APP_DEBUG=false
+APP_URL=https://domainanda.com
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nama_database
+DB_USERNAME=nama_user
+DB_PASSWORD=password_database
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=
+```
+
+### 5. Migrasi & akun direktur pertama
+
+```bash
+php artisan migrate --force
+php artisan gercep:create-director
+```
+
+Perintah interaktif tersebut meminta kode karyawan, nama, email, dan password. Untuk non-interaktif:
+
+```bash
+php artisan gercep:create-director \
+  --code=DIR-001 \
+  --name="Nama Direktur" \
+  --email=direktur@domainanda.com \
+  --password="password-yang-kuat"
+```
+
+> Jangan jalankan `db:seed` di produksi kecuali memang ingin data demo. `DemoSeeder` membuat akun dengan password `password`.
+
+### 6. Permission
+
+Pastikan folder berikut dapat ditulis oleh user web server (biasanya `775` atau `755` tergantung konfigurasi hosting):
+
+```
+storage/
+bootstrap/cache/
+```
+
+### 7. Optimasi
+
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+Jika mengubah `.env` setelah `config:cache`, jalankan `php artisan config:clear` lalu cache ulang.
+
+### 8. Queue & cron (opsional)
+
+Aplikasi ini tidak membuat job antrean, jadi worker tidak wajib. Jika nanti menambahkan job/email antrean, tambahkan cron cPanel setiap menit:
+
+```
+* * * * * cd /home/user/gercep && php artisan queue:work --stop-when-empty >> /dev/null 2>&1
+```
+
+### 9. HTTPS
+
+Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`. Setelah HTTPS aktif, cookie sesi otomatis aman karena Laravel mengikuti `APP_URL` dan konfigurasi `SESSION_SECURE_COOKIE`.
+
+---
+
+## Peran & hak akses
+
+| Aksi | Direktur/Admin | Staff |
+|---|---|---|
+| Login dengan Kode Karyawan | ✅ | ✅ |
+| Login Google (jika aktif & email terdaftar) | ✅ | ✅ |
+| Lihat dashboard, klien, proyek | ✅ | ✅ |
+| Buat / edit klien, follow-up, proyek, tugas, milestone | ✅ | ✅ |
+| Hapus klien / proyek / tugas | ✅ | ❌ |
+| Kelola pengguna, kode karyawan, role, reset password | ✅ | ❌ |
+| Aktifkan / nonaktifkan halaman publik | ✅ | ✅ |
+
+Aturan tambahan:
+- Tidak ada pendaftaran mandiri.
+- Tidak ada fitur lupa password. Direktur/Admin mereset password lewat menu **Pengguna**.
+- Direktur tidak dapat menurunkan role atau menonaktifkan akunnya sendiri.
+- Minimal satu Direktur aktif harus tetap ada.
+- Klien yang masih memiliki proyek tidak dapat dihapus (relasi `restrictOnDelete`).
+
+---
+
+## Halaman publik
+
+- URL: `https://domainanda.com/p/{token}`.
+- Token dibuat otomatis saat proyek dibuat (48 karakter alfanumerik acak) dan dapat diregenerasi dari halaman proyek.
+- Default: **nonaktif**. Aktifkan lewat panel “Tautan publik” di halaman detail proyek.
+- Menonaktifkan tautan langsung memblokir akses (respons 404, `Cache-Control: no-store`).
+- Tidak memerlukan login dan tidak dapat diubah pengunjung.
+- Data yang dikirim ke view publik dibentuk eksplisit (allow-list), bukan mengirim model proyek/klien secara utuh.
+
+Data yang **tidak pernah** tampil di halaman publik:
+- Nama/ perusahaan/ WhatsApp/ email klien.
+- Harga proyek, nilai proyek, komisi, penerima komisi.
+- Catatan internal klien, `out_of_scope`.
+- Riwayat follow-up.
+- Email/telepon staf.
+- Proyek atau klien lain.
+
+---
+
+## Asumsi & aturan bisnis
+
+1. **Progres otomatis** dihitung dari jumlah tugas berstatus `Done` dibagi total tugas. Proyek tanpa tugas bernilai 0%. Perubahan status tugas langsung memperbarui progres proyek.
+2. **Laporan mingguan** dibuat otomatis dari status dan tanggal tugas:
+   - *Selesai minggu ini*: tugas `Done` dengan `completed_at` di minggu terpilih.
+   - *Sedang dikerjakan*: tugas `Berjalan`.
+   - *Terhambat*: tugas `Terhambat`.
+   - *Rencana minggu depan*: tugas dengan tenggat di minggu berikutnya.
+   - Jika tidak ada tugas bertenggat minggu depan, sistem menampilkan tugas tertunda terdekat sebagai fallback dan memberi catatan pada laporan.
+3. **Follow-up** yang disimpan akan memperbarui status klien dan `next_follow_up_date`. Status `Deal`/`Gagal` menutup follow-up berikutnya (dikosongkan).
+4. **Komisi referral** dihitung `project_value × commission_rate / 100`, default tarif 10%. Nominal komisi hanya tampil di halaman internal.
+5. **Milestone** ditambahkan sebagai tabel ringan agar halaman publik dapat menampilkan tonggak proyek. Milestone dikelola dari halaman detail proyek.
+6. **Hapus data** hanya untuk Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan milestone terkait (cascade). Klien yang masih punya proyek tidak bisa dihapus.
+7. **Zona waktu** aplikasi `Asia/Jakarta`; tanggal ditampilkan dalam format Indonesia.
+8. **Login** hanya memakai kode karyawan. Email tidak dapat dipakai sebagai identifier login.
+9. **Google login** mencocokkan email dengan akun aktif yang sudah ada; tidak membuat akun baru.
+10. **Aset** dikomit ke repo agar server produksi tidak perlu Node.js.
+
+---
+
+## Verifikasi
+
+### Otomatis
+
+```bash
+php artisan test
+```
+
+Mencakup 39 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, dan manajemen pengguna.
+
+### Manual
+
+1. Buka `/login` — tombol **Login dengan Google** tampil paling atas, diikuti divider **“atau login dengan Kode Karyawan”**, lalu form kode karyawan + password.
+2. Klik tombol Google tanpa konfigurasi — muncul pesan “Segera hadir”, halaman tetap di login.
+3. Login `DIR-001` / `password` — dashboard tampil.
+4. Tambah klien baru, cari, filter status/sumber, dan tambahkan follow-up. Cek follow-up terlambat di dashboard.
+5. Buat proyek untuk klien, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
+6. Buka **Mingguan** dan **Laporan mingguan** — bagian terisi otomatis; tombol cetak menyembunyikan navigasi aplikasi.
+7. Aktifkan tautan publik di halaman proyek, buka `/p/{token}` di jendela incognito — data internal tidak terlihat.
+8. Nonaktifkan tautan — halaman publik langsung 404.
+9. Login sebagai staff (`KRY-001`) — menu **Pengguna** tidak muncul dan akses langsung ke `/users` menghasilkan 403.
+
+---
+
+## Struktur proyek
+
+```
+app/
+  Console/Commands/       # gercep:create-director
+  Http/Controllers/       # Auth, Dashboard, Client, Project, Task, User, PublicProject
+  Http/Middleware/        # SecurityHeaders
+  Http/Requests/          # Validasi form
+  Models/                 # User, Client, FollowUp, Project, Task, Milestone
+  Policies/               # UserPolicy, ClientPolicy, ProjectPolicy, TaskPolicy
+  Services/               # WeeklyReportService
+database/
+  factories/              # Data uji
+  migrations/             # Skema MySQL/SQLite
+  seeders/                # DemoSeeder
+lang/id/                  # Pesan validasi & auth Bahasa Indonesia
+public/
+  css/app.css             # Tailwind hasil build (dikomit)
+  js/alpine.min.js        # Alpine.js (dikomit)
+  fonts/                  # Plus Jakarta Sans (dikomit)
+resources/
+  css/app.css             # Sumber Tailwind
+  views/                  # Blade: layouts, components, clients, projects, users, public
+routes/web.php            # Semua route internal + publik
+```
+
+---
+
+## Keamanan
+
+- Semua halaman internal memakai middleware `auth`.
+- Password di-hash dengan bcrypt.
+- CSRF protection aktif untuk seluruh form POST/PUT/PATCH/DELETE.
+- Escape output Blade (`{{ }}`) mencegah XSS.
+- Otorisasi terpusat lewat policy (role Direktur vs Staff).
+- Token publik 48 karakter acak, hanya bisa diakses jika `public_enabled = true`.
+- Rate limit login: 5 percobaan per menit per kode + IP.
+- Akun nonaktif tidak dapat login (kode karyawan maupun Google).
+- Security header: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- Halaman publik mengirim `Cache-Control: no-store` agar perubahan langsung terlihat dan tidak tersimpan di cache publik.
+
+---
+
+Dibuat untuk kebutuhan internal tim kecil. Silakan sesuaikan warna, logo, dan teks pada `resources/views/components/` dan `tailwind.config.js`.

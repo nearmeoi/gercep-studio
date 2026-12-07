@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Project;
+use App\Services\WeeklyReportService;
+use Illuminate\Http\Response;
+
+class PublicProjectController extends Controller
+{
+    public function show(string $token, WeeklyReportService $weeklyReport): Response
+    {
+        $project = Project::query()
+            ->where('public_token', $token)
+            ->where('public_enabled', true)
+            ->with([
+                'tasks' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'),
+                'tasks.assignee:id,name',
+                'milestones',
+            ])
+            ->firstOrFail();
+
+        $report = $weeklyReport->forWeek($project);
+
+        /*
+         * Build a deliberately explicit read-only payload. Only fields listed in
+         * the public-view requirements are exposed; client, pricing, commission,
+         * follow-ups, staff contacts, internal notes, and out_of_scope are omitted.
+         */
+        $publicProject = [
+            'name' => $project->name,
+            'description' => $project->description,
+            'goal' => $project->goal,
+            'in_scope' => $project->in_scope,
+            'progress_percent' => $project->progress_percent,
+            'start_date' => $project->start_date,
+            'deadline' => $project->deadline,
+            'updated_at' => $project->updated_at,
+            'milestones' => $project->milestones->map(fn ($milestone) => [
+                'title' => $milestone->title,
+                'due_date' => $milestone->due_date,
+                'is_completed' => $milestone->is_completed,
+            ])->values(),
+            'phases' => collect(Project::PHASES)
+                ->map(function ($label, $key) use ($project) {
+                    return [
+                        'key' => $key,
+                        'label' => $label,
+                        'tasks' => $project->tasks
+                            ->where('phase', $key)
+                            ->map(fn ($task) => [
+                                'title' => $task->title,
+                                'phase' => $label,
+                                'pic' => $task->assignee?->name,
+                                'status' => $task->status_label,
+                            ])
+                            ->values(),
+                    ];
+                })
+                ->filter(fn ($phase) => $phase['tasks']->isNotEmpty())
+                ->values(),
+            'report' => [
+                'week_start' => $report['week_start'],
+                'week_end' => $report['week_end'],
+                'done' => $report['done']->pluck('title')->values(),
+                'in_progress' => $report['in_progress']->pluck('title')->values(),
+                'blocked' => $report['blocked']->pluck('title')->values(),
+                'plan' => $report['plan']->pluck('title')->values(),
+                'plan_is_fallback' => $report['plan_is_fallback'],
+            ],
+        ];
+
+        return response()
+            ->view('public.project', ['project' => $publicProject])
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
+    }
+}

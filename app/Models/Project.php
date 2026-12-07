@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+class Project extends Model
+{
+    use HasFactory;
+
+    public const STATUS_BERJALAN = 'berjalan';
+
+    public const STATUS_SELESAI = 'selesai';
+
+    public const STATUS_TERTUNDA = 'tertunda';
+
+    public const STATUSES = [
+        self::STATUS_BERJALAN => 'Berjalan',
+        self::STATUS_SELESAI => 'Selesai',
+        self::STATUS_TERTUNDA => 'Tertunda',
+    ];
+
+    /**
+     * The canonical phase order used everywhere in the UI.
+     */
+    public const PHASES = [
+        'analisis' => 'Analisis Kebutuhan',
+        'desain' => 'Desain',
+        'development' => 'Development',
+        'pengujian' => 'Pengujian',
+        'deployment' => 'Deployment/Serah Terima',
+    ];
+
+    public const PHASE_SHORT = [
+        'analisis' => 'Analisis',
+        'desain' => 'Desain',
+        'development' => 'Dev',
+        'pengujian' => 'QA',
+        'deployment' => 'Deploy',
+    ];
+
+    protected $fillable = [
+        'client_id',
+        'name',
+        'description',
+        'goal',
+        'in_scope',
+        'out_of_scope',
+        'start_date',
+        'deadline',
+        'status',
+        'progress_percent',
+        'public_enabled',
+        'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'deadline' => 'date',
+            'progress_percent' => 'integer',
+            'public_enabled' => 'boolean',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Project $project) {
+            if (! $project->public_token) {
+                $project->public_token = static::newPublicToken();
+            }
+        });
+    }
+
+    public static function newPublicToken(): string
+    {
+        do {
+            $token = Str::random(48);
+        } while (static::where('public_token', $token)->exists());
+
+        return $token;
+    }
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class)->orderBy('sort_order')->orderBy('due_date');
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        $term = trim((string) $term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term) {
+            $query->where('name', 'like', "%{$term}%")
+                ->orWhere('description', 'like', "%{$term}%")
+                ->orWhereHas('client', fn (Builder $client) => $client->where('name', 'like', "%{$term}%")
+                    ->orWhere('company', 'like', "%{$term}%"));
+        });
+    }
+
+    public function syncProgress(): void
+    {
+        $total = $this->tasks()->count();
+        $done = $this->tasks()->where('status', Task::STATUS_DONE)->count();
+
+        $this->forceFill([
+            'progress_percent' => $total > 0 ? (int) round(($done / $total) * 100) : 0,
+        ])->saveQuietly();
+    }
+
+    public function phaseStats(): array
+    {
+        $tasks = $this->relationLoaded('tasks') ? $this->tasks : $this->tasks()->get();
+
+        return collect(self::PHASES)->map(function ($label, $key) use ($tasks) {
+            $phaseTasks = $tasks->where('phase', $key);
+            $done = $phaseTasks->where('status', Task::STATUS_DONE)->count();
+
+            return [
+                'key' => $key,
+                'label' => $label,
+                'short' => self::PHASE_SHORT[$key],
+                'total' => $phaseTasks->count(),
+                'done' => $done,
+                'percent' => $phaseTasks->count() > 0 ? (int) round(($done / $phaseTasks->count()) * 100) : 0,
+                'tasks' => $phaseTasks,
+            ];
+        })->all();
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    public function getPublicUrlAttribute(): ?string
+    {
+        return $this->public_token ? route('public.projects.show', $this->public_token) : null;
+    }
+
+    public function isPublic(): bool
+    {
+        return $this->public_enabled && $this->public_token !== null;
+    }
+
+    public function doneTasksCount(): int
+    {
+        return $this->tasks()->where('status', Task::STATUS_DONE)->count();
+    }
+
+    public function isOverdue(): bool
+    {
+        return $this->deadline !== null
+            && $this->deadline->lt(today())
+            && $this->status !== self::STATUS_SELESAI;
+    }
+}

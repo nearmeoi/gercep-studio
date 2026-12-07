@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Requests\UpdateTaskStatusRequest;
+use App\Models\Project;
+use App\Models\Task;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class TaskController extends Controller
+{
+    public function create(Request $request, Project $project): View
+    {
+        $this->authorize('create', Task::class);
+
+        $phase = in_array($request->query('phase'), array_keys(Project::PHASES), true)
+            ? $request->query('phase')
+            : array_key_first(Project::PHASES);
+
+        $users = User::query()->active()->orderBy('name')->get(['id', 'name']);
+
+        return view('tasks.create', [
+            'project' => $project,
+            'task' => new Task([
+                'phase' => $phase,
+                'status' => Task::STATUS_BELUM,
+                'due_date' => null,
+            ]),
+            'users' => $users,
+        ]);
+    }
+
+    public function store(StoreTaskRequest $request, Project $project): RedirectResponse
+    {
+        $this->authorize('create', Task::class);
+
+        $data = $request->validated();
+        $data['project_id'] = $project->id;
+        $data['created_by'] = $request->user()->id;
+        $data['sort_order'] = $data['sort_order'] ?? (($project->tasks()->max('sort_order') ?? 0) + 1);
+
+        $task = Task::create($data);
+
+        return redirect()
+            ->to(route('projects.show', $project).'#fase-'.$task->phase)
+            ->with('success', 'Tugas berhasil ditambahkan.');
+    }
+
+    public function edit(Task $task): View
+    {
+        $this->authorize('update', $task);
+
+        $task->load('project');
+        $users = User::query()->active()->orderBy('name')->get(['id', 'name']);
+
+        return view('tasks.edit', compact('task', 'users'));
+    }
+
+    public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
+    {
+        $this->authorize('update', $task);
+
+        $task->update($request->validated());
+
+        return redirect()
+            ->to(route('projects.show', $task->project_id).'#fase-'.$task->phase)
+            ->with('success', 'Tugas berhasil diperbarui.');
+    }
+
+    public function updateStatus(UpdateTaskStatusRequest $request, Task $task): RedirectResponse
+    {
+        $this->authorize('update', $task);
+
+        $task->update(['status' => $request->validated('status')]);
+
+        return back()->with('success', 'Status tugas "'.$task->title.'" diperbarui menjadi '.$task->status_label.'.');
+    }
+
+    public function destroy(Task $task): RedirectResponse
+    {
+        $this->authorize('delete', $task);
+
+        $project = $task->project;
+        $task->delete();
+
+        return redirect()
+            ->to(route('projects.show', $project).'#fase-'.$task->phase)
+            ->with('success', 'Tugas berhasil dihapus.');
+    }
+}

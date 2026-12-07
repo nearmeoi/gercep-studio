@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------------
+# Fallback untuk shared hosting yang document root-nya TIDAK bisa diarahkan
+# ke folder public/. Jika Anda bisa mengubah document root (disarankan),
+# arahkan ke public/ dan file ini tidak diperlukan.
+# ---------------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Jangan pernah menyajikan file aplikasi secara langsung.
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|\.git)(/|$) - [R=404,L]
+
+    # Teruskan seluruh permintaan lain ke folder public/.
+    RewriteRule ^(?!public/)(.*)$ public/$1 [L]
+</IfModule>
+
+# Lindungi file sensitif jika mod_rewrite tidak aktif.
+<FilesMatch "^(\.env(\..*)?|\.htaccess|artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|tailwind\.config\.js|vite\.config\.js)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes

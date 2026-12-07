@@ -1,0 +1,20 @@
+@props(['mobile' => false])
+
+<aside class="app-sidebar fixed inset-y-0 left-14 z-30 hidden w-[264px] border-r border-line bg-white lg:block">
+    <x-sidebar-content />
+</aside>
+
+<div x-show="mobileNav" x-cloak class="app-sidebar-mobile fixed inset-0 z-50 lg:hidden">
+    <div class="absolute inset-0 bg-navy-950/45 backdrop-blur-[1px]" @click="mobileNav = false"></div>
+    <aside
+        class="absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col bg-white shadow-pop"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="-translate-x-full"
+        x-transition:enter-end="translate-x-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="translate-x-0"
+        x-transition:leave-end="-translate-x-full"
+    >
+        <x-sidebar-content :mobile="true" />
+    </aside>
+</div>
