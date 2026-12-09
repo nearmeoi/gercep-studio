@@ -56,9 +56,9 @@ class ProjectBoardController extends Controller
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
 
                 $query->where(function ($query) use ($like) {
-                    $query->where('title', 'like', $like)
-                        ->orWhereHas('project', fn ($query) => $query->where('name', 'like', $like))
-                        ->orWhereHas('assignee', fn ($query) => $query->where('name', 'like', $like));
+                    $query->whereLike('title', $like)
+                        ->orWhereHas('project', fn ($query) => $query->whereLike('name', $like))
+                        ->orWhereHas('assignee', fn ($query) => $query->whereLike('name', $like));
                 });
             })
             ->orderBy('sort_order')

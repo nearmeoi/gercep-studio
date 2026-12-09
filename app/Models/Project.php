@@ -166,10 +166,10 @@ class Project extends Model
         }
 
         return $query->where(function (Builder $query) use ($term) {
-            $query->where('name', 'like', "%{$term}%")
-                ->orWhere('description', 'like', "%{$term}%")
-                ->orWhereHas('client', fn (Builder $client) => $client->where('name', 'like', "%{$term}%")
-                    ->orWhere('company', 'like', "%{$term}%"));
+            $query->whereLike('name', "%{$term}%")
+                ->orWhereLike('description', "%{$term}%")
+                ->orWhereHas('client', fn (Builder $client) => $client->whereLike('name', "%{$term}%")
+                    ->orWhereLike('company', "%{$term}%"));
         });
     }
 

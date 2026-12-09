@@ -26,6 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'tutorial' => EnsureTutorialStep::class,
         ]);
 
+        // Render, Cloudflare Tunnel, and most PaaS proxies terminate TLS.
+        // Trust their forwarded headers so URLs, redirects, and secure cookies
+        // use HTTPS. Restrict this if the app is ever exposed directly.
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('portal'));
     })

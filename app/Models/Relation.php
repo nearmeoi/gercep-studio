@@ -88,7 +88,7 @@ class Relation extends Model
     public static function generateNextCode(): string
     {
         $latest = static::query()
-            ->where('relation_code', 'like', 'REL-%')
+            ->whereLike('relation_code', 'REL-%')
             ->orderByDesc('id')
             ->value('relation_code');
 
@@ -152,14 +152,14 @@ class Relation extends Model
         }
 
         return $query->where(function (Builder $query) use ($term) {
-            $query->where('relation_code', 'like', "%{$term}%")
-                ->orWhere('full_name', 'like', "%{$term}%")
-                ->orWhere('nickname', 'like', "%{$term}%")
-                ->orWhere('company', 'like', "%{$term}%")
-                ->orWhere('position', 'like', "%{$term}%")
-                ->orWhere('industry_expertise', 'like', "%{$term}%")
-                ->orWhere('whatsapp_number', 'like', "%{$term}%")
-                ->orWhere('email_linkedin', 'like', "%{$term}%");
+            $query->whereLike('relation_code', "%{$term}%")
+                ->orWhereLike('full_name', "%{$term}%")
+                ->orWhereLike('nickname', "%{$term}%")
+                ->orWhereLike('company', "%{$term}%")
+                ->orWhereLike('position', "%{$term}%")
+                ->orWhereLike('industry_expertise', "%{$term}%")
+                ->orWhereLike('whatsapp_number', "%{$term}%")
+                ->orWhereLike('email_linkedin', "%{$term}%");
         });
     }
 

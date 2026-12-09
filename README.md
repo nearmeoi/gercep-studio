@@ -13,7 +13,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 3. [Menjalankan di lokal](#menjalankan-di-lokal)
 4. [Environment variables](#environment-variables)
 5. [Login Google](#login-google)
-6. [Deploy ke shared hosting / cPanel](#deploy-ke-shared-hosting--cpanel)
+6. [Deploy](#deploy)
 7. [Peran & hak akses](#peran--hak-akses)
 8. [Halaman publik](#halaman-publik)
 9. [Asumsi & aturan bisnis](#asumsi--aturan-bisnis)
@@ -91,7 +91,7 @@ Seeder membuat data contoh: 1 superadmin, 1 direktur, 2 staff, 3 klien (1 referr
 ## Menjalankan di lokal
 
 ### Prasyarat
-- PHP **8.2+** dengan ekstensi `pdo`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `curl`.
+- PHP **8.4+** dengan ekstensi `pdo`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `curl`.
 - Composer 2.
 - MySQL/MariaDB **atau** SQLite untuk percobaan cepat.
 - Node.js 18+ **hanya** jika ingin mengubah CSS/JS. Build terbaru sudah tersedia di `public/css/app.css` dan `public/js/alpine.min.js`.
@@ -223,7 +223,18 @@ Perilaku keamanan:
 
 ---
 
-## Deploy ke shared hosting / cPanel
+## Deploy
+
+Panduan lengkap untuk **Render Free + Neon + Cloudflare R2**, **Oracle Cloud Always Free + Docker Compose**, perbandingan Cloudflare/Vercel, backup, dan checklist go-live ada di **[DEPLOYMENT.md](DEPLOYMENT.md)**.
+
+Ringkasnya:
+
+- Laravel **tidak bisa** dijalankan langsung di Cloudflare Pages/Workers atau Vercel. Keduanya hanya cocok untuk aset statis/frontend; aplikasi PHP tetap butuh host seperti Render, Railway, Fly.io, VPS, atau cPanel.
+- Cloudflare berguna untuk DNS/SSL/CDN, **Cloudflare Tunnel**, **R2** (dokumen privat), dan **Access**.
+- Host tanpa disk persisten (Render/Railway/Fly) wajib memakai `PRIVATE_FILESYSTEM_DISK=r2` atau `s3`.
+- Database produksi memakai PostgreSQL/MySQL, bukan SQLite.
+
+Bagian berikut khusus **shared hosting / cPanel**.
 
 ### 1. Upload & dependency
 Upload repo ke server (mis. `/home/user/gercep`), lalu:
@@ -405,7 +416,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 89 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tutorial awal, dan pembaruan status Kanban.
+Mencakup 156 tes dan 1048 assertion: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tutorial awal, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 

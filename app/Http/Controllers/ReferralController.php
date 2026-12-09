@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateReferralCommissionRequest;
 use App\Models\Client;
 use App\Models\Relation;
+use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -57,10 +57,10 @@ class ReferralController extends Controller
 
         if ($request->hasFile('commission_proof')) {
             if ($client->commission_proof_path) {
-                Storage::disk('local')->delete($client->commission_proof_path);
+                PrivateStorage::disk()->delete($client->commission_proof_path);
             }
 
-            $data['commission_proof_path'] = $request->file('commission_proof')->store('commission-proofs', 'local');
+            $data['commission_proof_path'] = $request->file('commission_proof')->store('commission-proofs', PrivateStorage::diskName());
         }
 
         unset($data['commission_proof']);
@@ -83,12 +83,12 @@ class ReferralController extends Controller
         $this->authorize('view', $client);
 
         abort_unless($client->isReferral() && $client->commission_proof_path, 404);
-        abort_unless(Storage::disk('local')->exists($client->commission_proof_path), 404);
+        abort_unless(PrivateStorage::disk()->exists($client->commission_proof_path), 404);
 
         $extension = pathinfo($client->commission_proof_path, PATHINFO_EXTENSION) ?: 'pdf';
         $name = 'bukti-komisi-'.($client->referral_code ?: $client->id).'.'.$extension;
 
-        return Storage::disk('local')->download($client->commission_proof_path, $name);
+        return PrivateStorage::disk()->download($client->commission_proof_path, $name);
     }
 
     public function slip(Client $client): View
@@ -182,15 +182,15 @@ class ReferralController extends Controller
                 $term = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $filters['q']).'%';
 
                 $query->where(function (Builder $query) use ($term): void {
-                    $query->where('name', 'like', $term)
-                        ->orWhere('company', 'like', $term)
-                        ->orWhere('whatsapp', 'like', $term)
-                        ->orWhere('email', 'like', $term)
-                        ->orWhere('referral_code', 'like', $term)
-                        ->orWhere('referred_by', 'like', $term)
+                    $query->whereLike('name', $term)
+                        ->orWhereLike('company', $term)
+                        ->orWhereLike('whatsapp', $term)
+                        ->orWhereLike('email', $term)
+                        ->orWhereLike('referral_code', $term)
+                        ->orWhereLike('referred_by', $term)
                         ->orWhereHas('relation', fn (Builder $relation) => $relation
-                            ->where('full_name', 'like', $term)
-                            ->orWhere('company', 'like', $term));
+                            ->whereLike('full_name', $term)
+                            ->orWhereLike('company', $term));
                 });
             })
             ->when($filters['status'], fn (Builder $query, string $value) => $query->where('status', $value))

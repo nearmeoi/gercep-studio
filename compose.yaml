@@ -1,0 +1,51 @@
+name: gercep
+
+services:
+  app:
+    build:
+      context: .
+    image: gercep:local
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    env_file:
+      - .env.production
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - gercep-storage:/var/www/html/storage/app
+      - gercep-logs:/var/www/html/storage/logs
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-gercep}
+      MYSQL_USER: ${DB_USERNAME:-gercep}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
+    volumes:
+      - gercep-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Optional: expose the app through a free Cloudflare Tunnel instead of
+  # opening ports on the VPS. Enable with: --profile tunnel
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - app
+    profiles: ["tunnel"]
+
+volumes:
+  gercep-storage:
+  gercep-logs:
+  gercep-mysql:

@@ -25,8 +25,8 @@ class FinanceProjectController extends Controller
             ->when($q !== '', function (Builder $query) use ($q): void {
                 $term = '%'.$q.'%';
                 $query->where(function (Builder $query) use ($term): void {
-                    $query->where('name', 'like', $term)
-                        ->orWhereHas('client', fn (Builder $client) => $client->where('name', 'like', $term)->orWhere('company', 'like', $term));
+                    $query->whereLike('name', $term)
+                        ->orWhereHas('client', fn (Builder $client) => $client->whereLike('name', $term)->orWhereLike('company', $term));
                 });
             })
             ->when($status !== '', fn (Builder $query) => $query->where('status', $status))

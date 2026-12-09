@@ -242,10 +242,10 @@ class GlobalSearchService
             ->visibleTo($user)
             ->with(['project:id,name', 'assignee:id,name'])
             ->where(function (Builder $query) use ($like) {
-                $query->where('title', 'like', $like)
-                    ->orWhere('status', 'like', $like)
-                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like))
-                    ->orWhereHas('assignee', fn (Builder $assignee) => $assignee->where('name', 'like', $like));
+                $query->whereLike('title', $like)
+                    ->orWhereLike('status', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->whereLike('name', $like))
+                    ->orWhereHas('assignee', fn (Builder $assignee) => $assignee->whereLike('name', $like));
             })
             ->latest('updated_at')
             ->limit(self::GROUP_LIMIT)
@@ -275,8 +275,8 @@ class GlobalSearchService
             ->with('project:id,name')
             ->whereHas('project', fn (Builder $project) => $project->visibleTo($user))
             ->where(function (Builder $query) use ($like) {
-                $query->where('title', 'like', $like)
-                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
+                $query->whereLike('title', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->whereLike('name', $like));
             })
             ->orderBy('due_date')
             ->limit(self::GROUP_LIMIT)
@@ -306,9 +306,9 @@ class GlobalSearchService
             ->with('project:id,name')
             ->whereHas('project', fn (Builder $project) => $project->visibleTo($user))
             ->where(function (Builder $query) use ($like) {
-                $query->where('title', 'like', $like)
-                    ->orWhere('description', 'like', $like)
-                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
+                $query->whereLike('title', $like)
+                    ->orWhereLike('description', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->whereLike('name', $like));
             })
             ->latest('submitted_at')
             ->limit(self::GROUP_LIMIT)
@@ -338,9 +338,9 @@ class GlobalSearchService
             ->with('project:id,name')
             ->whereHas('project', fn (Builder $project) => $project->visibleTo($user))
             ->where(function (Builder $query) use ($like) {
-                $query->where('title', 'like', $like)
-                    ->orWhere('original_name', 'like', $like)
-                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
+                $query->whereLike('title', $like)
+                    ->orWhereLike('original_name', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->whereLike('name', $like));
             })
             ->latest('created_at')
             ->limit(self::GROUP_LIMIT)
@@ -373,10 +373,10 @@ class GlobalSearchService
         $users = User::query()
             ->when(! $actor->isSuperadmin(), fn (Builder $query) => $query->where('role', '!=', User::ROLE_SUPERADMIN))
             ->where(function (Builder $query) use ($like, $roleKeys) {
-                $query->where('name', 'like', $like)
-                    ->orWhere('employee_code', 'like', $like)
-                    ->orWhere('email', 'like', $like)
-                    ->orWhere('role', 'like', $like)
+                $query->whereLike('name', $like)
+                    ->orWhereLike('employee_code', $like)
+                    ->orWhereLike('email', $like)
+                    ->orWhereLike('role', $like)
                     ->orWhereIn('role', $roleKeys);
             })
             ->orderBy('name')

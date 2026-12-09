@@ -16,12 +16,19 @@ class CreateDirectorCommand extends Command
         {--code=DIR-001 : Kode karyawan direktur}
         {--name= : Nama lengkap}
         {--email= : Email untuk login Google (opsional di masa depan)}
-        {--password= : Password minimal 8 karakter}';
+        {--password= : Password minimal 8 karakter}
+        {--if-empty : Hanya buat akun jika database belum memiliki user}';
 
     protected $description = 'Membuat akun Direktur/Admin pertama untuk Gercep';
 
     public function handle(): int
     {
+        if ($this->option('if-empty') && User::query()->exists()) {
+            $this->info('Database sudah memiliki user; pembuatan akun dilewati.');
+
+            return self::SUCCESS;
+        }
+
         $code = strtoupper($this->option('code') ?: text('Kode karyawan', default: 'DIR-001', required: true));
         $name = $this->option('name') ?: text('Nama lengkap', required: true);
         $email = strtolower($this->option('email') ?: text('Email', required: true));
@@ -60,6 +67,8 @@ class CreateDirectorCommand extends Command
             'password' => $plainPassword,
             'is_active' => true,
         ]);
+
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $this->info("Akun Direktur berhasil dibuat: {$user->employee_code} ({$user->name}).");
 

@@ -151,11 +151,11 @@ class FinanceTransactionController extends Controller
                 $term = '%'.$filters['q'].'%';
 
                 $query->where(function (Builder $query) use ($term): void {
-                    $query->where('label', 'like', $term)
-                        ->orWhere('notes', 'like', $term)
-                        ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $term))
-                        ->orWhereHas('category', fn (Builder $category) => $category->where('name', 'like', $term))
-                        ->orWhereHas('user', fn (Builder $user) => $user->where('name', 'like', $term));
+                    $query->whereLike('label', $term)
+                        ->orWhereLike('notes', $term)
+                        ->orWhereHas('project', fn (Builder $project) => $project->whereLike('name', $term))
+                        ->orWhereHas('category', fn (Builder $category) => $category->whereLike('name', $term))
+                        ->orWhereHas('user', fn (Builder $user) => $user->whereLike('name', $term));
                 });
             })
             ->when($filters['type'] !== '', fn (Builder $query) => $query->where('type', $filters['type']))

@@ -6,10 +6,10 @@ use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
 use App\Models\Relation;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ClientController extends Controller
@@ -125,7 +125,7 @@ class ClientController extends Controller
         $data = $this->normalizeCommissionData($request->validated());
 
         if ($client->commission_proof_path && $data['source'] === Client::SOURCE_DIRECT) {
-            Storage::disk('local')->delete($client->commission_proof_path);
+            PrivateStorage::disk()->delete($client->commission_proof_path);
         }
 
         $client->update($data);

@@ -99,7 +99,7 @@ class Client extends Model
         $prefix = 'REF-'.($year ?? now()->format('Y')).'-';
 
         $latest = static::query()
-            ->where('referral_code', 'like', $prefix.'%')
+            ->whereLike('referral_code', $prefix.'%')
             ->orderByDesc('id')
             ->value('referral_code');
 
@@ -160,12 +160,12 @@ class Client extends Model
         }
 
         return $query->where(function (Builder $query) use ($term) {
-            $query->where('name', 'like', "%{$term}%")
-                ->orWhere('company', 'like', "%{$term}%")
-                ->orWhere('whatsapp', 'like', "%{$term}%")
-                ->orWhere('email', 'like', "%{$term}%")
-                ->orWhere('needs_notes', 'like', "%{$term}%")
-                ->orWhere('prospective_project_name', 'like', "%{$term}%");
+            $query->whereLike('name', "%{$term}%")
+                ->orWhereLike('company', "%{$term}%")
+                ->orWhereLike('whatsapp', "%{$term}%")
+                ->orWhereLike('email', "%{$term}%")
+                ->orWhereLike('needs_notes', "%{$term}%")
+                ->orWhereLike('prospective_project_name', "%{$term}%");
         });
     }
 

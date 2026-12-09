@@ -22,7 +22,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 2. Stack & arsitektur
 
-- **Backend:** Laravel 12, PHP 8.2+
+- **Backend:** Laravel 12, PHP 8.4+
 - **Frontend:** Blade + Alpine.js + Tailwind CSS 3.4 (CSS sudah dikompilasi ke `public/css/app.css`)
 - **Database:** MySQL/MariaDB, atau SQLite untuk lokal
 - **Font:** Plus Jakarta Sans, dibundel lokal
@@ -157,15 +157,20 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `tests/Feature/FinanceModuleTest.php` — akses, masking, CRUD, CSV, cadangan, mocking referral, publik, dan migrasi.
 - `tests/Feature/ProjectVisibilityTest.php` — regresi Paket C: daftar proyek, halaman/tugas/arsip/kanban, pencarian, dashboard, dan tutorial hanya untuk proyek yang diikuti.
 - `public/images/portal/` — ilustrasi kartu modul Portal: Dashboard, Klien, Proyek, Arsip, Keuangan, dan Pengguna. Kartu Relasi memakai tint ikon, bukan ilustrasi.
-- `qa_sheet.jpg` — QA sheet visual Paket B, 18 tangkapan + varian staf, 0 temuan.
+- `Dockerfile`, `docker/` — image produksi PHP 8.4/Apache, entrypoint migrasi/cache, konfigurasi Apache/PHP.
+- `compose.yaml` — stack MySQL + app + volume untuk VPS/Oracle Cloud; profil `tunnel` untuk Cloudflare Tunnel.
+- `render.yaml` — blueprint Render Free (Docker + Neon + R2).
+- `.env.production.example` — template environment produksi.
+- `DEPLOYMENT.md` — perbandingan Cloudflare/Vercel/Render/Oracle, langkah deploy, R2, backup, dan checklist go-live.
 - `public/design-preview.html` + `public/css/design-preview.css` — preview statis terpisah dari aplikasi.
 
 ---
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **154 test lulus, 1042 assertion**.
+- `php artisan test`: **156 test lulus, 1048 assertion**.
 - `npm run build`: sukses.
+- Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.
 - QA visual Paket C: dashboard, portal, daftar proyek, Kanban lintas proyek, arsip, dan daftar klien diperiksa sebagai staff `KRY-002`; proyek yang tidak diikuti tidak muncul, tidak ada console error, dan tidak ada overflow horizontal.
 - QA visual Paket B: **18 tangkapan** (Ringkasan, Transaksi, tab keuangan proyek × Blue/Purple/dark × 1440/390) + varian staf baca-saja; **0 temuan**.
@@ -174,7 +179,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Akses terverifikasi: staf 403 di seluruh route `/keuangan`; anggota/PM hanya read-only di tab proyek; staf non-anggota 403; gaji rekan tersamar; total tetap utuh.
 - Migrasi `project_finances` terverifikasi: total sebelum/sesudah sama per proyek, nilai kontrak sesuai, rerun tidak menduplikasi entri, dan tabel lama tetap ada.
 - Halaman publik terverifikasi tidak menampilkan nilai kontrak, entri, catatan keuangan, atau data sensitif lain.
-- `qa_sheet.jpg` sudah diperbarui: 2200 × 6298, 18 tangkapan final + varian staf.
+- Artefak QA sheet tidak disimpan di repo; tangkapan layar hanya dipakai selama pemeriksaan.
 
 ---
 
@@ -224,4 +229,4 @@ Demo publik hanya mengekspos preview statis; `/login` mengembalikan 404. Jangan 
 
 ## 9. Ringkasan satu paragraf
 
-Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai shell 64px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 154 test (1042 assertion) lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan.
+Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai shell 64px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 156 test (1048 assertion) lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan. Deployment disiapkan lewat Docker/Render/Oracle, Cloudflare R2 untuk file privat, dan dokumentasi di `DEPLOYMENT.md`.

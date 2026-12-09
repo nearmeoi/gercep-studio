@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProjectDocumentRequest;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -29,7 +29,7 @@ class ProjectDocumentController extends Controller
         $file = $request->file('file');
         $directory = 'project-documents/'.$project->id;
         $storedName = uniqid('doc-', true).'.'.$file->getClientOriginalExtension();
-        $path = $file->storeAs($directory, $storedName, 'local');
+        $path = $file->storeAs($directory, $storedName, PrivateStorage::diskName());
 
         $project->documents()->create([
             'category' => $request->validated('category'),
@@ -49,9 +49,9 @@ class ProjectDocumentController extends Controller
         $this->authorize('view', $project);
 
         abort_unless($document->project_id === $project->id, 404);
-        abort_unless(Storage::disk('local')->exists($document->path), 404);
+        abort_unless(PrivateStorage::disk()->exists($document->path), 404);
 
-        return Storage::disk('local')->download($document->path, $document->original_name);
+        return PrivateStorage::disk()->download($document->path, $document->original_name);
     }
 
     public function destroy(Request $request, Project $project, ProjectDocument $document): RedirectResponse
@@ -61,7 +61,7 @@ class ProjectDocumentController extends Controller
         abort_unless($document->project_id === $project->id, 404);
         abort_unless($request->user()->isAdmin() || $document->uploaded_by === $request->user()->id, 403);
 
-        Storage::disk('local')->delete($document->path);
+        PrivateStorage::disk()->delete($document->path);
         $document->delete();
 
         return back()->with('success', 'Dokumen berhasil dihapus dari arsip.');

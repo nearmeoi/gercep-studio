@@ -17,6 +17,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Private Upload Disk
+    |--------------------------------------------------------------------------
+    |
+    | Project documents and commission proofs are private files. On a host
+    | without persistent disk (Render, Railway, Fly) point this at "r2" or
+    | "s3" so uploads survive restarts and redeploys.
+    |
+    */
+
+    'private_disk' => env('PRIVATE_FILESYSTEM_DISK', 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |
@@ -57,6 +70,21 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
+            'report' => false,
+        ],
+
+        // Cloudflare R2 is S3-compatible. Keep the bucket private; files are
+        // streamed through authorized Laravel routes, never exposed publicly.
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => env('R2_REGION', 'auto'),
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', true),
+            // Surface upload failures instead of silently saving an empty path.
+            'throw' => true,
             'report' => false,
         ],
 
