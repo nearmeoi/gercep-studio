@@ -10,6 +10,7 @@
     $searchIcons = collect([
         'dashboard', 'users', 'folder', 'calendar', 'user', 'user-plus', 'list', 'bell',
         'check-square', 'flag', 'refresh', 'archive', 'columns', 'wallet', 'upload', 'plus', 'search',
+        'link', 'trending-up',
     ])->mapWithKeys(fn (string $name) => [
         $name => view('components.icon', [
             'name' => $name,
@@ -23,6 +24,8 @@
     $favoriteCurrentIcon = match (true) {
         request()->routeIs('dashboard') => 'dashboard',
         request()->routeIs('clients.*') => 'users',
+        request()->routeIs('relations.*') => 'link',
+        request()->routeIs('referrals.*') => 'trending-up',
         request()->routeIs('projects.*') => 'folder',
         request()->routeIs('tasks.*') => 'check-square',
         request()->routeIs('team.calendar') => 'calendar',
@@ -193,6 +196,10 @@
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="folder" class="h-4 w-4 text-faint" /> Project Management</p>
                     <p class="mt-1 text-[12px] leading-5 text-muted">Tugas dikelompokkan per fase. Progres proyek dihitung otomatis dari jumlah tugas yang berstatus Done. Laporan mingguan juga dibuat otomatis.</p>
+                </div>
+                <div class="rounded-xl border border-line p-3.5">
+                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="link" class="h-4 w-4 text-faint" /> Relasi &amp; Referral</p>
+                    <p class="mt-1 text-[12px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi 10% dihitung otomatis dari nilai proyek.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>

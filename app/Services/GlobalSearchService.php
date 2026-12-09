@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Models\Relation;
 use App\Models\Revision;
 use App\Models\Task;
 use App\Models\User;
@@ -47,6 +48,7 @@ class GlobalSearchService
             $this->menuGroup($user, $term),
             $this->projectGroup($term, $user),
             $this->clientGroup($term),
+            $this->relationGroup($term),
         ];
 
         if ($user->isAdmin()) {
@@ -202,6 +204,32 @@ class GlobalSearchService
                 'Klien',
                 route('clients.show', $client),
                 'users',
+            );
+        })->all());
+    }
+
+    private function relationGroup(string $term): ?array
+    {
+        $relations = Relation::query()
+            ->search($term)
+            ->withCount(['clients as referrals_count' => fn (Builder $query) => $query->where('source', Client::SOURCE_REFERRAL)])
+            ->orderBy('full_name')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('relations', 'Relasi', $relations->map(function (Relation $relation) {
+            return $this->item(
+                'relation-'.$relation->id,
+                $relation->full_name,
+                $this->meta([
+                    $relation->relation_code,
+                    $relation->company,
+                    $relation->relation_category,
+                    $relation->referrals_count.' referral',
+                ]),
+                'Relasi',
+                route('relations.show', $relation),
+                'link',
             );
         })->all());
     }

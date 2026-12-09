@@ -1,7 +1,7 @@
 # Briefing Proyek — Gercep Studio
 
 > Dokumen ini ditujukan untuk AI atau developer lain yang akan melanjutkan pekerjaan.
-> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), dan ilustrasi Portal sudah di-commit. Working tree bersih.
+> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral sudah diintegrasikan.
 
 ---
 
@@ -10,6 +10,7 @@
 **Gercep Studio** adalah aplikasi web internal untuk tim kecil yang menggabungkan:
 
 - **Client Tracker** — pencatatan klien, follow-up, status, dan komisi referral.
+- **Relasi & Referral** — database jaringan relasi, log interaksi, dan pipeline komisi referral.
 - **Project Management** — proyek, tugas per fase, milestone, revisi klien, dan laporan mingguan.
 - **Keuangan** — ringkasan arus kas, transaksi lintas proyek, cadangan, kategori, dan tab keuangan per proyek.
 - **Halaman progres publik** — tautan read-only yang bisa dibagikan ke klien tanpa login.
@@ -27,7 +28,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - **Font:** Plus Jakarta Sans, dibundel lokal
 - **Tanpa** Vite/Node di server produksi, tanpa realtime, tanpa queue worker
 - **Login:** kode karyawan + password; login Google opsional (hanya untuk email terdaftar)
-- **Keamanan:** policy untuk client, project, task, user, dan finance; halaman publik memakai token acak 48 karakter
+- **Keamanan:** policy untuk client, project, task, user, relation, dan finance; halaman publik memakai token acak 48 karakter
 - **Uang:** semua nominal disimpan sebagai **integer rupiah** (bukan float); persentase cadangan memakai `decimal(5,2)`
 
 ---
@@ -42,8 +43,18 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan, sumber (`Direct`/`Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
 - Timeline follow-up: tanggal, catatan, next follow-up, status.
 - Filter status/sumber, pencarian, dan filter follow-up terlambat.
-- Referral: pereferensi, penerima komisi, tarif default 10%, status komisi, nilai proyek; nominal dihitung otomatis.
-- Detail klien menampilkan riwayat follow-up dan proyek terkait.
+- Referral: perujuk, penerima komisi, tarif default 10%, status komisi, nilai proyek; nominal dihitung otomatis.
+- Detail klien menampilkan riwayat follow-up, relasi perujuk, kode referral, status komisi, bukti bayar, dan proyek terkait.
+
+### Relasi & Referral
+- Database relasi: nama, panggilan, perusahaan, jabatan, industri/keahlian, WhatsApp, email/LinkedIn, sumber kenal, kategori, tingkat kedekatan, kebutuhan, catatan personal, dan status follow-up.
+- Kode relasi otomatis `REL-001`; kode referral klien otomatis `REF-2026-001`.
+- Timeline interaksi per relasi: tanggal, bentuk interaksi, ringkasan, dan jadwal follow-up berikutnya; log terbaru memperbarui status relasi.
+- Pipeline referral hanya membaca `clients` dengan `source = referral`: nilai proyek, nominal komisi, status klien, status komisi, tanggal dibayar, dan bukti pembayaran privat.
+- Ekspor/impor CSV relasi (dengan template), ekspor CSV pipeline referral, dan slip komisi siap cetak/PDF.
+- Klien referral dapat ditautkan ke relasi; nama perujuk dan penerima komisi terisi otomatis dari relasi.
+- Modul terbuka untuk semua staf; hapus relasi hanya Direktur/Admin dan ditolak selama masih ada klien terkait.
+- Tidak ada tabel `referrals` terpisah dan tidak ada duplikasi logika komisi; nominal tetap memakai `Client::commissionAmount()` dan ringkasan keuangan yang ada.
 
 ### Project Management
 - CRUD proyek: klien, deskripsi, tujuan, ruang lingkup, out-of-scope, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`), nilai kontrak, dan catatan keuangan.
@@ -116,8 +127,14 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 ## 5. Struktur file penting
 
 - `routes/web.php` — seluruh rute internal, publik, auth, modul `/keuangan`, dan tab keuangan proyek.
-- `app/Models/` — `User`, `Client`, `FollowUp`, `Project`, `Task`, `Milestone`, `Revision`, `FinanceCategory`, `FinanceEntry`.
-- `app/Policies/` — `ClientPolicy`, `ProjectPolicy`, `TaskPolicy`, `UserPolicy`.
+- `app/Models/` — `User`, `Client`, `Relation`, `InteractionLog`, `FollowUp`, `Project`, `Task`, `Milestone`, `Revision`, `FinanceCategory`, `FinanceEntry`.
+- `app/Policies/` — `ClientPolicy`, `RelationPolicy`, `ProjectPolicy`, `TaskPolicy`, `UserPolicy`.
+- `app/Http/Controllers/RelationController.php` — CRUD relasi, log interaksi, CSV impor/ekspor/template.
+- `app/Http/Controllers/ReferralController.php` — pipeline referral, update komisi, bukti bayar, slip cetak, ekspor CSV.
+- `resources/views/relations/` — daftar, form tambah/edit, dan detail relasi.
+- `resources/views/referrals/` — pipeline referral dan slip komisi.
+- `database/migrations/2026_12_09_2000*` — tabel `relations`, `interaction_logs`, field referral klien, dan backfill kode referral.
+- `tests/Feature/RelationModuleTest.php` + `tests/Feature/ReferralModuleTest.php` — akses, CRUD, guard hapus, interaksi, CSV, pipeline, komisi, slip, dan auto-fill klien.
 - `app/Services/FinanceService.php` — ringkasan, agregasi proyek, seri arus kas, dan persiapan entri.
 - `app/Services/TutorialService.php` — filter tutorial berdasarkan role, modul, dan akses proyek.
 - `app/Models/Project.php` — `scopeVisibleTo`, `isMember`, `isVisibleTo` untuk visibilitas proyek staff/admin.
@@ -139,7 +156,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `tailwind.config.js` — mapping warna brand/semantik.
 - `tests/Feature/FinanceModuleTest.php` — akses, masking, CRUD, CSV, cadangan, mocking referral, publik, dan migrasi.
 - `tests/Feature/ProjectVisibilityTest.php` — regresi Paket C: daftar proyek, halaman/tugas/arsip/kanban, pencarian, dashboard, dan tutorial hanya untuk proyek yang diikuti.
-- `public/images/portal/` — ilustrasi kartu modul Portal: Dashboard, Klien, Proyek, Arsip, Keuangan, dan Pengguna.
+- `public/images/portal/` — ilustrasi kartu modul Portal: Dashboard, Klien, Proyek, Arsip, Keuangan, dan Pengguna. Kartu Relasi memakai tint ikon, bukan ilustrasi.
 - `qa_sheet.jpg` — QA sheet visual Paket B, 18 tangkapan + varian staf, 0 temuan.
 - `public/design-preview.html` + `public/css/design-preview.css` — preview statis terpisah dari aplikasi.
 
@@ -147,8 +164,9 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **137 test lulus, 932 assertion**.
+- `php artisan test`: **154 test lulus, 1042 assertion**.
 - `npm run build`: sukses.
+- QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.
 - QA visual Paket C: dashboard, portal, daftar proyek, Kanban lintas proyek, arsip, dan daftar klien diperiksa sebagai staff `KRY-002`; proyek yang tidak diikuti tidak muncul, tidak ada console error, dan tidak ada overflow horizontal.
 - QA visual Paket B: **18 tangkapan** (Ringkasan, Transaksi, tab keuangan proyek × Blue/Purple/dark × 1440/390) + varian staf baca-saja; **0 temuan**.
 - Semua tangkapan memenuhi `scrollWidth = innerWidth`, tanpa error console, di tiga tema.
@@ -193,11 +211,17 @@ Demo publik hanya mengekspos preview statis; `/login` mengembalikan 404. Jangan 
 8. **Jangan menampilkan data keuangan apa pun di halaman publik.**
 9. **Jangan hapus `project_finances` atau datanya** sampai ada instruksi cleanup terpisah; migrasi harus tetap idempoten.
 10. Setelah mengubah CSS/Blade, jalankan `npm run build` dan `php artisan test`.
-11. Paket B, ilustrasi Portal, dan Paket C sudah di-commit; mulai perubahan baru dari working tree yang bersih dan jangan menimpa commit yang ada.
+11. Paket B, ilustrasi Portal, Paket C, dan modul Relasi & Referral sudah di-commit; mulai perubahan baru dari working tree yang bersih dan jangan menimpa commit yang ada.
 12. `qa_sheet.jpg` harus tetap menunjukkan **0 temuan** setelah perubahan UI.
+13. **Relasi & Referral:**
+    - Pipeline referral adalah turunan dari `clients` (`source = referral`); jangan membuat tabel `referrals` terpisah atau menyimpan ulang nominal komisi.
+    - Nominal komisi tetap memakai `Client::commissionAmount()`; ringkasan keuangan tetap memakai `FinanceService`.
+    - Modul `module.relations` terbuka untuk semua staf; hapus relasi hanya Direktur/Admin dan harus ditolak bila masih ada klien terkait.
+    - Bukti pembayaran komisi disimpan di disk `local` (privat) dan hanya diunduh lewat route berizin.
+    - Jangan menambah dependensi Excel/PDF baru; ekspor memakai CSV native dan slip memakai halaman cetak HTML.
 
 ---
 
 ## 9. Ringkasan satu paragraf
 
-Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai shell 64px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 137 test (932 assertion) lulus, `npm run build` sukses, dan QA visual Paket C pada enam halaman utama dengan 0 temuan.
+Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai shell 64px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 154 test (1042 assertion) lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan.

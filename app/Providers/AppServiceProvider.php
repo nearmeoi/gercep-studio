@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\Models\Client;
 use App\Models\Project;
+use App\Models\Relation;
 use App\Models\Task;
 use App\Models\User;
 use App\Policies\ClientPolicy;
 use App\Policies\ProjectPolicy;
+use App\Policies\RelationPolicy;
 use App\Policies\TaskPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Support\Carbon;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Client::class, ClientPolicy::class);
         Gate::policy(Project::class, ProjectPolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);
+        Gate::policy(Relation::class, RelationPolicy::class);
 
         Gate::define('view-finance', fn (User $user): bool => $user->isFinanceTeam());
         Gate::define('manage-finance', fn (User $user): bool => $user->isFinanceTeam());
@@ -37,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('module.dashboard', fn (User $user): bool => true);
         Gate::define('module.clients', fn (User $user): bool => true);
+        Gate::define('module.relations', fn (User $user): bool => true);
         Gate::define('module.projects', fn (User $user): bool => true);
         Gate::define('module.archive', fn (User $user): bool => true);
         Gate::define('module.finance', fn (User $user): bool => $user->isFinanceTeam());

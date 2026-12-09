@@ -62,10 +62,14 @@ class Client extends Model
         'prospective_project_description',
         'source',
         'status',
+        'relation_id',
+        'referral_code',
         'referred_by',
         'commission_eligible_to',
         'commission_rate',
         'commission_status',
+        'commission_paid_date',
+        'commission_proof_path',
         'project_value',
         'next_follow_up_date',
         'created_by',
@@ -77,7 +81,39 @@ class Client extends Model
             'commission_rate' => 'decimal:2',
             'project_value' => 'decimal:2',
             'next_follow_up_date' => 'date',
+            'commission_paid_date' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Client $client): void {
+            if ($client->source === self::SOURCE_REFERRAL && empty($client->referral_code)) {
+                $client->referral_code = static::generateReferralCode();
+            }
+        });
+    }
+
+    public static function generateReferralCode(?string $year = null): string
+    {
+        $prefix = 'REF-'.($year ?? now()->format('Y')).'-';
+
+        $latest = static::query()
+            ->where('referral_code', 'like', $prefix.'%')
+            ->orderByDesc('id')
+            ->value('referral_code');
+
+        $nextNumber = 1;
+
+        if ($latest && preg_match('/REF-\d{4}-(\d+)/', $latest, $matches)) {
+            $nextNumber = ((int) $matches[1]) + 1;
+        }
+
+        do {
+            $code = sprintf('%s%03d', $prefix, $nextNumber++);
+        } while (static::query()->where('referral_code', $code)->exists());
+
+        return $code;
     }
 
     public function followUps(): HasMany
@@ -103,6 +139,16 @@ class Client extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function relation(): BelongsTo
+    {
+        return $this->belongsTo(Relation::class);
+    }
+
+    public function scopeReferral(Builder $query): Builder
+    {
+        return $query->where('source', self::SOURCE_REFERRAL);
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder

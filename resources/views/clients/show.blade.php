@@ -376,12 +376,22 @@
                     </div>
                     <div class="space-y-3 px-5 py-4">
                         <div class="flex items-center justify-between gap-3">
+                            <span class="text-[11px] text-muted">Kode referral</span>
+                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->referral_code ?: '-' }}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
                             <span class="text-[11px] text-muted">Penerima</span>
-                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->commission_eligible_to ?: '—' }}</span>
+                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->commission_eligible_to ?: '-' }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[11px] text-muted">Perujuk</span>
-                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->referred_by ?: '—' }}</span>
+                            @if ($client->relation)
+                                <a href="{{ route('relations.show', $client->relation) }}" class="text-right text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">
+                                    {{ $client->relation->full_name }}
+                                </a>
+                            @else
+                                <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->referred_by ?: '-' }}</span>
+                            @endif
                         </div>
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-[11px] text-muted">Nilai proyek</span>
@@ -391,6 +401,18 @@
                             <span class="text-[11px] text-muted">Rate komisi</span>
                             <span class="text-right text-[11.5px] font-semibold text-ink">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</span>
                         </div>
+                        @if ($client->commission_paid_date)
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="text-[11px] text-muted">Dibayar pada</span>
+                                <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->commission_paid_date->translatedFormat('d M Y') }}</span>
+                            </div>
+                        @endif
+                        @if ($client->commission_proof_path)
+                            <a href="{{ route('referrals.proof', $client) }}" class="flex items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[10.5px] font-semibold text-subtle transition hover:border-line-strong hover:bg-surface-muted">
+                                <x-icon name="download" class="h-3.5 w-3.5" />
+                                Unduh bukti komisi
+                            </a>
+                        @endif
                         <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-[10.5px] font-semibold text-muted">Total komisi</span>

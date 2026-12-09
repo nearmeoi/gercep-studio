@@ -17,7 +17,8 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'employee_code' => 'KRY-'.str_pad((string) fake()->unique()->numberBetween(1, 999), 3, '0', STR_PAD_LEFT),
+            // Keep generated codes clear of fixed fixture codes used by feature tests.
+            'employee_code' => 'KRY-'.str_pad((string) fake()->unique()->numberBetween(500, 999), 3, '0', STR_PAD_LEFT),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'role' => User::ROLE_STAFF,

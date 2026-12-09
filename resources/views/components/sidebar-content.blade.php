@@ -27,6 +27,8 @@
     $navBadges = [
         'overdue' => $navOverdueCount,
         'clients' => \App\Models\Client::query()->count(),
+        'relations' => \App\Models\Relation::query()->count(),
+        'referrals' => \App\Models\Client::query()->referral()->count(),
         'projects' => $navActiveProjects,
         'documents' => $navDocumentCount,
         'users' => $navActiveUsers,

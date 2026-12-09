@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
+use App\Models\Relation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ClientController extends Controller
@@ -39,17 +41,28 @@ class ClientController extends Controller
         return view('clients.index', compact('clients', 'q', 'status', 'source', 'overdue'));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $this->authorize('create', Client::class);
 
+        $source = in_array($request->query('source'), array_keys(Client::SOURCES), true)
+            ? $request->query('source')
+            : Client::SOURCE_DIRECT;
+
+        $relationId = (int) $request->query('relation_id') ?: null;
+        $relation = $relationId ? Relation::query()->find($relationId) : null;
+
         return view('clients.create', [
             'client' => new Client([
-                'source' => Client::SOURCE_DIRECT,
+                'source' => $source,
                 'status' => Client::STATUS_BARU,
+                'relation_id' => $relation?->id,
+                'referred_by' => $source === Client::SOURCE_REFERRAL ? $relation?->full_name : null,
+                'commission_eligible_to' => $source === Client::SOURCE_REFERRAL ? $relation?->full_name : null,
                 'commission_rate' => 10,
                 'commission_status' => Client::COMMISSION_BELUM,
             ]),
+            'relations' => $this->relationOptions(),
         ]);
     }
 
@@ -74,6 +87,7 @@ class ClientController extends Controller
         $hasConvertedProject = $client->convertedProject()->exists();
 
         $client->load([
+            'relation:id,relation_code,full_name,company',
             'followUps.user',
             'latestFollowUp',
             'convertedProject' => fn ($query) => $query->visibleTo($user),
@@ -97,7 +111,11 @@ class ClientController extends Controller
             'convertedProject' => fn ($query) => $query->visibleTo($request->user()),
         ]);
 
-        return view('clients.edit', compact('client', 'hasConvertedProject'));
+        return view('clients.edit', [
+            'client' => $client,
+            'hasConvertedProject' => $hasConvertedProject,
+            'relations' => $this->relationOptions(),
+        ]);
     }
 
     public function update(UpdateClientRequest $request, Client $client): RedirectResponse
@@ -105,6 +123,11 @@ class ClientController extends Controller
         $this->authorize('update', $client);
 
         $data = $this->normalizeCommissionData($request->validated());
+
+        if ($client->commission_proof_path && $data['source'] === Client::SOURCE_DIRECT) {
+            Storage::disk('local')->delete($client->commission_proof_path);
+        }
+
         $client->update($data);
 
         return redirect()->route('clients.show', $client)
@@ -131,12 +154,23 @@ class ClientController extends Controller
             $data['commission_rate'] = $data['commission_rate'] ?? 10;
             $data['commission_status'] = $data['commission_status'] ?? Client::COMMISSION_BELUM;
         } else {
+            $data['relation_id'] = null;
+            $data['referral_code'] = null;
             $data['referred_by'] = null;
             $data['commission_eligible_to'] = null;
             $data['commission_rate'] = null;
             $data['commission_status'] = null;
+            $data['commission_paid_date'] = null;
+            $data['commission_proof_path'] = null;
         }
 
         return $data;
+    }
+
+    private function relationOptions()
+    {
+        return Relation::query()
+            ->orderBy('full_name')
+            ->get(['id', 'relation_code', 'full_name', 'company']);
     }
 }

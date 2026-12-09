@@ -7,8 +7,19 @@
     class="grid gap-4 xl:grid-cols-12"
     x-data="{
         source: @js(old('source', $client->source ?? 'direct')),
+        relationId: @js((string) old('relation_id', $client->relation_id ?? '')),
         projectValue: @js((float) old('project_value', $client->project_value ?? 0)),
         rate: @js((float) old('commission_rate', $client->commission_rate ?? 10)),
+        applyRelation(event) {
+            const name = event.target.selectedOptions[0]?.dataset.name || '';
+
+            if (name === '') {
+                return;
+            }
+
+            this.$refs.referredBy.value = name;
+            this.$refs.commissionTo.value = name;
+        },
         get commissionAmount() {
             return (Number(this.projectValue) || 0) * ((Number(this.rate) || 0) / 100);
         },
@@ -172,13 +183,26 @@
             </div>
             <div class="field-section space-y-4">
                 <div>
+                    <label for="relation_id" class="label">Tautkan ke relasi</label>
+                    <select id="relation_id" name="relation_id" x-model="relationId" @change="applyRelation($event)" class="select @error('relation_id') border-danger @enderror">
+                        <option value="">Tanpa relasi</option>
+                        @foreach ($relations as $relation)
+                            <option value="{{ $relation->id }}" data-name="{{ $relation->full_name }}" @selected((string) old('relation_id', $client->relation_id) === (string) $relation->id)>
+                                {{ $relation->relation_code }} · {{ $relation->full_name }}{{ $relation->company ? ' — '.$relation->company : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <x-field-error name="relation_id" />
+                    <p class="help-text">Opsional. Pilih relasi agar perujuk dan penerima komisi terisi otomatis.</p>
+                </div>
+                <div>
                     <label for="referred_by" class="label">Direferensikan oleh</label>
-                    <input id="referred_by" name="referred_by" type="text" value="{{ old('referred_by', $client->referred_by) }}" maxlength="120" class="input @error('referred_by') border-danger @enderror" placeholder="Nama perujuk">
+                    <input id="referred_by" name="referred_by" type="text" x-ref="referredBy" value="{{ old('referred_by', $client->referred_by) }}" maxlength="120" class="input @error('referred_by') border-danger @enderror" placeholder="Nama perujuk">
                     <x-field-error name="referred_by" />
                 </div>
                 <div>
                     <label for="commission_eligible_to" class="label">Penerima komisi</label>
-                    <input id="commission_eligible_to" name="commission_eligible_to" type="text" value="{{ old('commission_eligible_to', $client->commission_eligible_to) }}" maxlength="120" class="input @error('commission_eligible_to') border-danger @enderror" placeholder="Nama penerima komisi">
+                    <input id="commission_eligible_to" name="commission_eligible_to" type="text" x-ref="commissionTo" value="{{ old('commission_eligible_to', $client->commission_eligible_to) }}" maxlength="120" class="input @error('commission_eligible_to') border-danger @enderror" placeholder="Nama penerima komisi">
                     <x-field-error name="commission_eligible_to" />
                 </div>
                 <div class="grid grid-cols-2 gap-3">

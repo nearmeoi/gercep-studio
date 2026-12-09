@@ -25,6 +25,8 @@ class UserFavorite extends Model
         'file-text',
         'chart',
         'briefcase',
+        'link',
+        'trending-up',
     ];
 
     protected $fillable = [

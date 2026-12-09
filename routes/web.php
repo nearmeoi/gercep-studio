@@ -23,6 +23,8 @@ use App\Http\Controllers\ProjectFinanceController;
 use App\Http\Controllers\ProjectTeamController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\PublicRevisionController;
+use App\Http\Controllers\ReferralController;
+use App\Http\Controllers\RelationController;
 use App\Http\Controllers\RevisionController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamCalendarController;
@@ -99,6 +101,28 @@ Route::middleware(['auth', 'tutorial'])->group(function () {
         ->name('clients.projects.create');
     Route::post('clients/{client}/jadikan-proyek', [ProjectController::class, 'storeFromClient'])
         ->name('clients.projects.store');
+
+    // Module 1b - Relasi & pipeline referral
+    Route::get('relations/export', [RelationController::class, 'export'])
+        ->name('relations.export');
+    Route::get('relations/template', [RelationController::class, 'template'])
+        ->name('relations.template');
+    Route::post('relations/import', [RelationController::class, 'import'])
+        ->name('relations.import');
+    Route::resource('relations', RelationController::class);
+    Route::post('relations/{relation}/interaksi', [RelationController::class, 'logInteraction'])
+        ->name('relations.interactions.store');
+
+    Route::get('referrals/export', [ReferralController::class, 'export'])
+        ->name('referrals.export');
+    Route::get('referrals', [ReferralController::class, 'index'])
+        ->name('referrals.index');
+    Route::get('referrals/{client}/slip', [ReferralController::class, 'slip'])
+        ->name('referrals.slip');
+    Route::get('referrals/{client}/bukti', [ReferralController::class, 'proof'])
+        ->name('referrals.proof');
+    Route::put('referrals/{client}', [ReferralController::class, 'update'])
+        ->name('referrals.update');
 
     // Module 2 — Projects & tasks
     Route::get('projects/kanban', [ProjectBoardController::class, 'all'])

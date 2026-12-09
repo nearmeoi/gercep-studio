@@ -87,6 +87,49 @@ return [
             ],
         ],
 
+        'relations' => [
+            'key' => 'relations',
+            'label' => 'Relasi',
+            'description' => 'Kelola jaringan kontak, interaksi, dan pipeline referral.',
+            'icon' => 'link',
+            'route' => 'relations.index',
+            'gate' => 'module.relations',
+            'enabled' => true,
+            'tint' => 'teal',
+            'routes' => ['relations.*', 'referrals.*'],
+            'sidebar' => [
+                [
+                    'label' => 'Database relasi',
+                    'route' => 'relations.index',
+                    'icon' => 'users',
+                    'active' => ['relations.index', 'relations.show', 'relations.edit'],
+                    'exclude_query' => ['import'],
+                    'badge' => 'relations',
+                ],
+                [
+                    'label' => 'Pipeline referral',
+                    'route' => 'referrals.index',
+                    'icon' => 'trending-up',
+                    'active' => ['referrals.*'],
+                    'badge' => 'referrals',
+                ],
+                [
+                    'label' => 'Tambah relasi',
+                    'route' => 'relations.create',
+                    'icon' => 'user-plus',
+                    'active' => ['relations.create'],
+                ],
+                [
+                    'label' => 'Impor relasi',
+                    'route' => 'relations.index',
+                    'params' => ['import' => 1],
+                    'icon' => 'upload',
+                    'active' => ['relations.index'],
+                    'query' => ['import'],
+                ],
+            ],
+        ],
+
         'projects' => [
             'key' => 'projects',
             'label' => 'Proyek',

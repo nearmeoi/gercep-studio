@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Models\Relation;
 use App\Models\User;
 use App\Support\ModuleRegistry;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ class PortalController extends Controller
 
         $badges = [
             'clients' => Client::overdueFollowUp()->count(),
+            'relations' => Relation::query()->count(),
+            'referrals' => Client::query()->referral()->count(),
             'projects' => Project::query()->visibleTo($user)->where('status', Project::STATUS_BERJALAN)->count(),
             'documents' => ProjectDocument::query()->whereIn('project_id', $viewableProjectIds)->count(),
             'users' => User::query()->where('is_active', true)->count(),
@@ -33,6 +36,7 @@ class PortalController extends Controller
             ->map(function (array $module) use ($badges): array {
                 $badge = match ($module['key']) {
                     'clients' => $badges['clients'] > 0 ? $badges['clients'].' follow-up' : null,
+                    'relations' => $badges['relations'] > 0 ? $badges['relations'].' relasi' : null,
                     'projects' => $badges['projects'].' berjalan',
                     'archive' => $badges['documents'].' dokumen',
                     'users' => $badges['users'].' akun aktif',

@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Client;
+use App\Models\Relation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,8 +16,21 @@ class StoreClientRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $source = $this->input('source', Client::SOURCE_DIRECT);
+
+        if ($source === Client::SOURCE_REFERRAL && $this->filled('relation_id')) {
+            $relation = Relation::query()->find($this->input('relation_id'));
+
+            if ($relation !== null) {
+                $this->merge([
+                    'referred_by' => $this->input('referred_by') ?: $relation->full_name,
+                    'commission_eligible_to' => $this->input('commission_eligible_to') ?: $relation->full_name,
+                ]);
+            }
+        }
+
         $this->merge([
-            'source' => $this->input('source', Client::SOURCE_DIRECT),
+            'source' => $source,
             'status' => $this->input('status', Client::STATUS_BARU),
         ]);
     }
@@ -33,6 +47,7 @@ class StoreClientRequest extends FormRequest
             'prospective_project_description' => ['nullable', 'string', 'max:5000'],
             'source' => ['required', Rule::in(array_keys(Client::SOURCES))],
             'status' => ['required', Rule::in(array_keys(Client::STATUSES))],
+            'relation_id' => ['nullable', 'integer', 'exists:relations,id'],
             'referred_by' => ['nullable', 'required_if:source,referral', 'string', 'max:120'],
             'commission_eligible_to' => ['nullable', 'required_if:source,referral', 'string', 'max:120'],
             'commission_rate' => ['nullable', 'required_if:source,referral', 'numeric', 'min:0', 'max:100'],
@@ -47,6 +62,7 @@ class StoreClientRequest extends FormRequest
         return [
             'name.required' => 'Nama klien wajib diisi.',
             'email.email' => 'Format email tidak valid.',
+            'relation_id.exists' => 'Relasi yang dipilih tidak ditemukan.',
             'referred_by.required_if' => 'Nama perujuk wajib diisi untuk klien referral.',
             'commission_eligible_to.required_if' => 'Penerima komisi wajib diisi untuk klien referral.',
             'commission_rate.required_if' => 'Persentase komisi wajib diisi untuk klien referral.',

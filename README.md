@@ -1,6 +1,6 @@
 # Gercep Studio
 
-Aplikasi web ringan untuk tim kecil: **Client Tracker** dan **Project Management** dalam satu login, plus **halaman progres proyek publik** yang bisa dibagikan ke klien tanpa perlu akun.
+Aplikasi web ringan untuk tim kecil: **Client Tracker**, **Relasi & Referral**, dan **Project Management** dalam satu login, plus **halaman progres proyek publik** yang bisa dibagikan ke klien tanpa perlu akun.
 
 Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jakarta Sans** dibundel lokal agar tidak bergantung pada Google Fonts saat runtime. Tidak memerlukan Node.js di server produksi — CSS dan JavaScript sudah dikompilasi ke folder `public/`. Cocok untuk cPanel / shared hosting dengan Apache, PHP, dan MySQL.
 
@@ -32,6 +32,15 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Khusus referral: direferensikan oleh, penerima komisi, tarif komisi (default 10%), status komisi, dan nilai proyek. Nominal komisi dihitung otomatis.
 - Detail klien menampilkan riwayat follow-up dan proyek yang terhubung.
 
+### Modul 1b — Relasi & Referral
+- Database relasi jaringan: nama, panggilan, perusahaan, jabatan, industri, WhatsApp, email/LinkedIn, sumber kenal, kategori, tingkat kedekatan, kebutuhan, dan catatan personal.
+- Kode relasi otomatis (`REL-001`) dan kode referral otomatis (`REF-2026-001`) untuk klien referral.
+- Timeline interaksi per relasi: tanggal, bentuk interaksi, ringkasan, dan jadwal follow-up berikutnya.
+- Pipeline referral terpusat: nilai proyek, nominal komisi, status klien, status komisi, tanggal dibayar, dan bukti pembayaran.
+- Ekspor/impor CSV relasi, ekspor CSV pipeline referral, dan slip komisi siap cetak/PDF.
+- Klien referral dapat ditautkan ke relasi; nama perujuk dan penerima komisi terisi otomatis.
+- Hapus relasi hanya untuk Direktur/Admin dan ditolak selama masih ada klien yang terhubung.
+
 ### Modul 2 — Project Management
 - CRUD proyek: nama, klien, deskripsi, tujuan, ruang lingkup, di luar ruang lingkup, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`).
 - Tugas per proyek: judul, fase, PIC, status (`Belum`, `Berjalan`, `Done`, `Terhambat`), tenggat, dan waktu selesai.
@@ -45,7 +54,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 
 ### Pencarian global
 - Tombol **Cari cepat** di topbar, ikon pencarian di rail, atau pintasan `Ctrl K` / `⌘ K`.
-- Mengindeks menu dan aksi aplikasi, proyek, klien, tugas, milestone, revisi, dokumen, dan pengguna.
+- Mengindeks menu dan aksi aplikasi, proyek, klien, relasi, tugas, milestone, revisi, dokumen, dan pengguna.
 - Hasil pengguna dan menu manajemen akses hanya muncul untuk Direktur/Admin; Direktur tidak dapat menemukan akun Superadmin.
 - Pencarian dijalankan di server dengan debounce, dibatasi per menit, dan URL hasil tetap mengikuti policy akses aplikasi.
 
