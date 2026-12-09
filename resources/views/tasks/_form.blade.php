@@ -8,9 +8,7 @@
     <div class="space-y-4 xl:col-span-8">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-info-soft text-brand-600">
-                    <x-icon name="list-checks" class="h-4 w-4" />
-                </span>
+                <x-icon name="list-checks" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Detail tugas</h2>
                     <p class="text-[11px] text-muted">Tugas akan muncul pada fase yang dipilih.</p>
@@ -71,9 +69,7 @@
     <div class="space-y-4 xl:col-span-4">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-soft text-[#5E4DB2]">
-                    <x-icon name="user" class="h-4 w-4" />
-                </span>
+                <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Penugasan</h2>
                     <p class="text-[11px] text-muted">PIC dan status pekerjaan.</p>
@@ -108,14 +104,11 @@
             </div>
         </section>
 
-        <section class="card p-4">
-            <button type="submit" class="btn-primary w-full justify-center">
-                <x-icon name="check" class="h-4 w-4" />
-                {{ $isEdit ? 'Simpan perubahan' : 'Tambah tugas' }}
-            </button>
-            <a href="{{ route('projects.show', $project) }}#fase-{{ $selectedPhase }}" class="btn-secondary mt-2 w-full justify-center">Batal</a>
-            @if ($isEdit && auth()->user()->isDirector())
-                <div class="mt-4 border-t border-line-soft pt-3">
+        @if ($isEdit && auth()->user()->isAdmin())
+            <section class="card p-4">
+                <p class="text-[11px] font-semibold text-ink">Zona berbahaya</p>
+                <p class="mt-1 text-[10.5px] leading-4 text-muted">Tugas akan dihapus permanen dan progres proyek dihitung ulang.</p>
+                <div class="mt-3">
                     <x-confirm-form
                         :action="route('tasks.destroy', $task)"
                         title="Hapus tugas ini?"
@@ -125,7 +118,7 @@
                         icon="trash"
                     />
                 </div>
-            @endif
-        </section>
+            </section>
+        @endif
     </div>
 </div>

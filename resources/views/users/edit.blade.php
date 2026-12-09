@@ -34,9 +34,7 @@
 
     <section class="card overflow-hidden">
         <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-warning-soft text-[#7F5F01]">
-                <x-icon name="key" class="h-4 w-4" />
-            </span>
+            <x-icon name="key" class="h-4 w-4 shrink-0 text-faint" />
             <div>
                 <h2 class="card-title">Reset password</h2>
                 <p class="text-[11px] text-muted">Password lama langsung tidak berlaku setelah disimpan.</p>

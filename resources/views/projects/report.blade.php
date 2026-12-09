@@ -46,8 +46,12 @@
         </div>
     </div>
 
+    <div class="no-print">
+        <x-project-tabs :project="$project" />
+    </div>
+
     <article class="card overflow-hidden">
-        <div class="border-b border-line bg-gradient-to-br from-[#F7FAFF] via-white to-white px-6 py-6 sm:px-8">
+        <div class="border-b border-line bg-gradient-to-br from-brand-50/60 via-surface to-surface px-6 py-6 sm:px-8">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <div class="flex items-center gap-2">
@@ -77,11 +81,11 @@
         <div class="grid grid-cols-2 gap-3 border-b border-line px-6 py-4 sm:grid-cols-4 sm:px-8">
             <div>
                 <p class="text-[9.5px] font-bold uppercase tracking-[0.08em] text-faint">Selesai minggu ini</p>
-                <p class="mt-1 text-[20px] font-semibold leading-none tabular-nums text-[#216E4E]">{{ $report['done']->count() }}</p>
+                <p class="mt-1 text-[20px] font-semibold leading-none tabular-nums text-ink">{{ $report['done']->count() }}</p>
             </div>
             <div>
                 <p class="text-[9.5px] font-bold uppercase tracking-[0.08em] text-faint">Sedang berjalan</p>
-                <p class="mt-1 text-[20px] font-semibold leading-none tabular-nums text-brand-600">{{ $report['in_progress']->count() }}</p>
+                <p class="mt-1 text-[20px] font-semibold leading-none tabular-nums text-ink">{{ $report['in_progress']->count() }}</p>
             </div>
             <div>
                 <p class="text-[9.5px] font-bold uppercase tracking-[0.08em] text-faint">Terhambat</p>
@@ -96,7 +100,7 @@
         <div class="space-y-7 px-6 py-6 sm:px-8">
             <section>
                 <div class="flex items-center gap-2 border-b border-line-soft pb-2">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-md bg-success-soft text-[#216E4E]"><x-icon name="check" class="h-3.5 w-3.5" /></span>
+                    <x-icon name="check" class="h-3.5 w-3.5 shrink-0 text-faint" />
                     <h3 class="text-[13px] font-semibold text-ink">Selesai minggu ini</h3>
                     <span class="ml-auto text-[10.5px] font-semibold text-faint">{{ $report['done']->count() }} tugas</span>
                 </div>
@@ -105,8 +109,7 @@
                 @else
                     <ul class="mt-3 space-y-2.5">
                         @foreach ($report['done'] as $task)
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-success"></span>
+                            <li>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12px] font-medium text-ink">{{ $task->title }}</p>
                                     <p class="text-[10px] text-faint">
@@ -123,7 +126,7 @@
 
             <section>
                 <div class="flex items-center gap-2 border-b border-line-soft pb-2">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-md bg-info-soft text-brand-600"><x-icon name="timer" class="h-3.5 w-3.5" /></span>
+                    <x-icon name="timer" class="h-3.5 w-3.5 shrink-0 text-faint" />
                     <h3 class="text-[13px] font-semibold text-ink">Sedang dikerjakan</h3>
                     <span class="ml-auto text-[10.5px] font-semibold text-faint">{{ $report['in_progress']->count() }} tugas</span>
                 </div>
@@ -132,8 +135,7 @@
                 @else
                     <ul class="mt-3 space-y-2.5">
                         @foreach ($report['in_progress'] as $task)
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400"></span>
+                            <li>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12px] font-medium text-ink">{{ $task->title }}</p>
                                     <p class="text-[10px] text-faint">
@@ -150,7 +152,7 @@
 
             <section>
                 <div class="flex items-center gap-2 border-b border-line-soft pb-2">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-md bg-danger-soft text-[#AE2E24]"><x-icon name="alert-triangle" class="h-3.5 w-3.5" /></span>
+                    <x-icon name="alert-triangle" class="h-3.5 w-3.5 shrink-0 text-[#AE2E24]" />
                     <h3 class="text-[13px] font-semibold text-ink">Terhambat</h3>
                     <span class="ml-auto text-[10.5px] font-semibold text-faint">{{ $report['blocked']->count() }} tugas</span>
                 </div>
@@ -159,8 +161,7 @@
                 @else
                     <ul class="mt-3 space-y-2.5">
                         @foreach ($report['blocked'] as $task)
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger"></span>
+                            <li>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12px] font-medium text-ink">{{ $task->title }}</p>
                                     <p class="text-[10px] text-faint">
@@ -177,7 +178,7 @@
 
             <section>
                 <div class="flex items-center gap-2 border-b border-line-soft pb-2">
-                    <span class="flex h-6 w-6 items-center justify-center rounded-md bg-purple-soft text-[#5E4DB2]"><x-icon name="flag" class="h-3.5 w-3.5" /></span>
+                    <x-icon name="flag" class="h-3.5 w-3.5 shrink-0 text-faint" />
                     <h3 class="text-[13px] font-semibold text-ink">Rencana minggu depan</h3>
                     <span class="ml-auto text-[10.5px] font-semibold text-faint">{{ $weekStart->copy()->addWeek()->translatedFormat('d M') }} – {{ $weekEnd->copy()->addWeek()->translatedFormat('d M') }}</span>
                 </div>
@@ -192,8 +193,7 @@
                     @endif
                     <ul class="mt-3 space-y-2.5">
                         @foreach ($report['plan'] as $task)
-                            <li class="flex items-start gap-2.5">
-                                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-purple"></span>
+                            <li>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12px] font-medium text-ink">{{ $task->title }}</p>
                                     <p class="text-[10px] text-faint">

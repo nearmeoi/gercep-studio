@@ -31,8 +31,8 @@
         >
             <div class="absolute inset-0 bg-navy-950/40 backdrop-blur-[2px]" @click="open = false"></div>
             <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-pop" x-transition>
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-danger-soft text-[#AE2E24]">
-                    <x-icon name="alert-triangle" class="h-5 w-5" />
+                <div class="text-[#AE2E24]">
+                    <x-icon name="alert-triangle" class="h-6 w-6" />
                 </div>
                 <h3 id="confirm-title" class="mt-4 text-base font-semibold text-ink">{{ $title }}</h3>
                 <p class="mt-1.5 text-[13px] leading-6 text-muted">{{ $description }}</p>

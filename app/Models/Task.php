@@ -16,6 +16,8 @@ class Task extends Model
 
     public const STATUS_BERJALAN = 'berjalan';
 
+    public const STATUS_DITINJAU = 'ditinjau';
+
     public const STATUS_DONE = 'done';
 
     public const STATUS_TERHAMBAT = 'terhambat';
@@ -23,6 +25,7 @@ class Task extends Model
     public const STATUSES = [
         self::STATUS_BELUM => 'Belum',
         self::STATUS_BERJALAN => 'Berjalan',
+        self::STATUS_DITINJAU => 'Ditinjau',
         self::STATUS_DONE => 'Done',
         self::STATUS_TERHAMBAT => 'Terhambat',
     ];

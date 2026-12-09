@@ -21,12 +21,19 @@
         </a>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 {{ auth()->user()->isSuperadmin() ? 'md:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4' }}">
         <div class="card p-4">
             <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Total akun</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['total'] }}</p>
             <p class="mt-1.5 text-[10.5px] text-faint">terdaftar di sistem</p>
         </div>
+        @if (auth()->user()->isSuperadmin())
+            <div class="card p-4">
+                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Superadmin</p>
+                <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['superadmins'] }}</p>
+                <p class="mt-1.5 text-[10.5px] text-faint">akses tertinggi</p>
+            </div>
+        @endif
         <div class="card p-4">
             <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Direktur / Admin</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['directors'] }}</p>
@@ -44,7 +51,7 @@
         </div>
     </div>
 
-    <div class="card overflow-hidden">
+    <div class="card overflow-hidden" data-tour="users">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
             <div class="flex items-center gap-2">
                 <h2 class="text-[13px] font-semibold text-ink">Daftar akun</h2>
@@ -57,22 +64,22 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] text-left">
+            <table class="w-full min-w-[720px] text-left lg:min-w-0">
                 <thead class="table-head">
                     <tr>
                         <th class="px-5 py-2.5">Kode</th>
                         <th class="px-5 py-2.5">Nama &amp; email</th>
                         <th class="px-5 py-2.5">Role</th>
                         <th class="px-5 py-2.5">Status</th>
-                        <th class="hidden px-5 py-2.5 lg:table-cell">Login terakhir</th>
+                        <th class="hidden px-5 py-2.5 xl:table-cell">Login terakhir</th>
                         <th class="px-5 py-2.5"></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($users as $user)
-                        <tr class="table-row {{ $user->id === auth()->id() ? 'bg-[#F7FAFF]' : '' }}">
+                        <tr class="table-row {{ $user->id === auth()->id() ? 'bg-surface-muted' : '' }}">
                             <td class="px-5 py-3.5">
-                                <span class="inline-flex items-center gap-1.5 rounded-md bg-[#F1F2F4] px-2 py-1 font-mono text-[11px] font-semibold text-subtle">
+                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F1F2F4] px-2 py-1 font-mono text-[11px] font-semibold text-subtle">
                                     {{ $user->employee_code }}
                                 </span>
                             </td>
@@ -83,7 +90,7 @@
                                         <p class="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
                                             {{ $user->name }}
                                             @if ($user->id === auth()->id())
-                                                <span class="rounded bg-info-soft px-1 text-[9px] font-bold uppercase tracking-[0.06em] text-brand-600">Anda</span>
+                                                <span class="rounded bg-surface-hover px-1 text-[9px] font-bold uppercase tracking-[0.06em] text-faint">Anda</span>
                                             @endif
                                         </p>
                                         <p class="truncate text-[10.5px] text-muted">{{ $user->email }}</p>
@@ -93,19 +100,21 @@
                             <td class="px-5 py-3.5"><x-status-badge type="role" :status="$user->role" /></td>
                             <td class="px-5 py-3.5">
                                 @if ($user->is_active)
-                                    <span class="badge badge-green"><span class="badge-dot"></span>Aktif</span>
+                                    <span class="badge badge-green">Aktif</span>
                                 @else
-                                    <span class="badge badge-gray"><span class="badge-dot"></span>Nonaktif</span>
+                                    <span class="badge badge-gray">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="hidden px-5 py-3.5 lg:table-cell">
+                            <td class="hidden px-5 py-3.5 xl:table-cell">
                                 <span class="text-[11px] text-muted">{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? 'Belum pernah login' }}</span>
                             </td>
-                            <td class="px-5 py-3.5 text-right">
-                                <a href="{{ route('users.edit', $user) }}" class="btn-secondary btn-sm">
-                                    <x-icon name="pencil" class="h-3 w-3" />
-                                    Edit
-                                </a>
+                            <td class="px-5 py-3.5">
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('users.edit', $user) }}" class="btn-secondary btn-sm">
+                                        <x-icon name="pencil" class="h-3 w-3" />
+                                        Edit
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -118,20 +127,6 @@
                 {{ $users->links() }}
             </div>
         @endif
-    </div>
-
-    <div class="card border-dashed bg-[#FAFBFC] p-4">
-        <div class="flex items-start gap-2.5">
-            <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm">
-                <x-icon name="shield" class="h-4 w-4" />
-            </span>
-            <div>
-                <p class="text-[11.5px] font-semibold text-ink">Kebijakan akun</p>
-                <p class="mt-0.5 text-[10.5px] leading-5 text-muted">
-                    Tidak ada pendaftaran mandiri. Direktur/Admin membuat akun, menentukan kode karyawan, dan mereset password. Email hanya dipakai untuk mencocokkan akun saat login Google — bukan untuk login utama.
-                </p>
-            </div>
-        </div>
     </div>
 </div>
 @endsection

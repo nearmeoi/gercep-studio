@@ -15,7 +15,7 @@
             <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Proyek</h1>
             <p class="mt-1 text-[13px] text-muted">Pantau progres, fase pekerjaan, dan laporan mingguan otomatis.</p>
         </div>
-        <a href="{{ route('projects.create') }}" class="btn-primary self-start sm:self-auto">
+        <a href="{{ route('projects.create') }}" class="btn-primary self-start sm:self-auto" data-tour="project-add">
             <x-icon name="plus" class="h-4 w-4" />
             Proyek baru
         </a>
@@ -58,7 +58,7 @@
             @foreach ($projects as $project)
                 <a href="{{ route('projects.show', $project) }}" class="card group flex flex-col p-5 transition hover:border-[#C1C7D0] hover:shadow-pop">
                     <div class="flex items-start justify-between gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-info-soft text-[12px] font-bold text-brand-600">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-[12px] font-bold text-subtle">
                             {{ strtoupper(mb_substr($project->name, 0, 2)) }}
                         </span>
                         <div class="flex items-center gap-1.5">
@@ -81,7 +81,7 @@
                             <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Progres</span>
                             <span class="text-[11px] font-semibold tabular-nums text-subtle">{{ $project->progress_percent }}%</span>
                         </div>
-                        <x-progress-bar :value="$project->progress_percent" :tone="$project->status === 'selesai' ? 'green' : 'brand'" />
+                        <x-progress-bar :value="$project->progress_percent" />
                     </div>
 
                     <div class="mt-auto flex items-center justify-between gap-2 border-t border-line-soft pt-3.5 text-[10.5px]">

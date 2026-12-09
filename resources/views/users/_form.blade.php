@@ -6,9 +6,7 @@
     <div class="space-y-4 xl:col-span-8">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-info-soft text-brand-600">
-                    <x-icon name="user" class="h-4 w-4" />
-                </span>
+                <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Identitas akun</h2>
                     <p class="text-[11px] text-muted">Data dasar untuk login dan profil tim.</p>
@@ -38,9 +36,7 @@
         @unless ($isEdit)
             <section class="card">
                 <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-warning-soft text-[#7F5F01]">
-                        <x-icon name="key" class="h-4 w-4" />
-                    </span>
+                    <x-icon name="key" class="h-4 w-4 shrink-0 text-faint" />
                     <div>
                         <h2 class="card-title">Password awal</h2>
                         <p class="text-[11px] text-muted">Sampaikan password ini secara aman kepada pengguna.</p>
@@ -64,9 +60,7 @@
     <div class="space-y-4 xl:col-span-4">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-soft text-[#5E4DB2]">
-                    <x-icon name="shield" class="h-4 w-4" />
-                </span>
+                <x-icon name="shield" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Akses</h2>
                     <p class="text-[11px] text-muted">Role dan status akun.</p>
@@ -77,11 +71,18 @@
                     <label for="role" class="label">Role <span class="text-danger">*</span></label>
                     <select id="role" name="role" required class="select @error('role') border-danger @enderror">
                         @foreach (\App\Models\User::ROLES as $key => $label)
+                            @continue($key === \App\Models\User::ROLE_SUPERADMIN && ! auth()->user()->isSuperadmin())
                             <option value="{{ $key }}" @selected(old('role', $user->role) === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
                     <x-field-error name="role" />
-                    <p class="help-text">Direktur/Admin dapat mengelola pengguna dan menghapus data.</p>
+                    <p class="help-text">
+                        @if (auth()->user()->isSuperadmin())
+                            Superadmin dapat mengelola seluruh akun, termasuk akun Superadmin lain.
+                        @else
+                            Direktur/Admin dapat mengelola akun Direktur/Admin dan Staff. Akun Superadmin hanya dapat dikelola oleh Superadmin.
+                        @endif
+                    </p>
                 </div>
                 <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line p-3 transition hover:bg-[#FAFBFC]">
                     <input type="checkbox" name="is_active" value="1" class="mt-0.5 h-4 w-4 rounded border-[#C1C7D0] text-brand-500 focus:ring-brand-300" @checked(old('is_active', $user->is_active))>
@@ -91,20 +92,13 @@
                     </span>
                 </label>
                 @if ($isEdit && $user->id === auth()->id())
-                    <p class="flex items-start gap-1.5 rounded-lg bg-warning-soft p-2.5 text-[10px] leading-4 text-[#7F5F01]">
-                        <x-icon name="alert-circle" class="mt-px h-3 w-3 shrink-0" />
+                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-[10px] leading-4 text-muted">
+                        <x-icon name="alert-circle" class="mt-px h-3 w-3 shrink-0 text-warning" />
                         Anda tidak dapat menonaktifkan akun sendiri atau menurunkan role sendiri.
                     </p>
                 @endif
             </div>
         </section>
 
-        <section class="card p-4">
-            <button type="submit" class="btn-primary w-full justify-center">
-                <x-icon name="check" class="h-4 w-4" />
-                {{ $isEdit ? 'Simpan perubahan' : 'Buat akun' }}
-            </button>
-            <a href="{{ route('users.index') }}" class="btn-secondary mt-2 w-full justify-center">Batal</a>
-        </section>
     </div>
 </div>

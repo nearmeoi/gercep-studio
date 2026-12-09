@@ -53,6 +53,9 @@
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
             @break
+        @case('star')
+            <path d="m12 3 2.7 5.47 6.03.88-4.36 4.25 1.03 6.01L12 16.77l-5.4 2.84 1.03-6.01L3.27 9.35l6.03-.88L12 3Z" />
+            @break
         @case('plus')
             <path d="M5 12h14" />
             <path d="M12 5v14" />
@@ -142,6 +145,16 @@
         @case('copy')
             <rect x="9" y="9" width="13" height="13" rx="2" />
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            @break
+        @case('download')
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M12 15V3" />
+            @break
+        @case('upload')
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="m17 8-5-5-5 5" />
+            <path d="M12 3v12" />
             @break
         @case('external-link')
             <path d="M15 3h6v6" />
@@ -304,6 +317,16 @@
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
             <path d="m9 12 2 2 4-4" />
             @break
+        @case('columns')
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M9 4v16" />
+            <path d="M15 4v16" />
+            @break
+        @case('archive')
+            <rect x="3" y="4" width="18" height="5" rx="1" />
+            <path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9" />
+            <path d="M10 13h4" />
+            @break
         @case('wallet')
             <path d="M20 12V8H6a2 2 0 0 1 0-4h12v4" />
             <path d="M4 6v12a2 2 0 0 0 2 2h14v-4" />
@@ -332,6 +355,20 @@
             <circle cx="8.5" cy="7.5" r=".5" />
             <circle cx="6.5" cy="12.5" r=".5" />
             <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.1 2.5-.4.8-.3 1.2-1.2.8-2-.2-.5-.1-1.1.3-1.5.4-.4 1-.5 1.5-.3.8.4 1.7 0 2-.8.2-.8.4-1.6.4-2.5 0-5.5-4.5-10-10-10Z" />
+            @break
+        @case('moon')
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            @break
+        @case('sun')
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
             @break
         @case('flask')
             <path d="M9 3h6" />

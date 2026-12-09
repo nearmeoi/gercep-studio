@@ -100,6 +100,34 @@ class ProjectManagementTest extends TestCase
         $this->assertNull($first->fresh()->completed_at);
     }
 
+    public function test_kanban_drag_update_returns_json_status_and_progress(): void
+    {
+        $staff = User::factory()->create();
+        $project = Project::factory()->create();
+
+        $task = Task::factory()->create([
+            'project_id' => $project->id,
+            'status' => Task::STATUS_BELUM,
+        ]);
+        Task::factory()->create([
+            'project_id' => $project->id,
+            'status' => Task::STATUS_BERJALAN,
+        ]);
+
+        $this->actingAs($staff)
+            ->patchJson(route('tasks.status', $task), ['status' => Task::STATUS_DONE])
+            ->assertOk()
+            ->assertJsonPath('task.status', Task::STATUS_DONE)
+            ->assertJsonPath('task.status_label', 'Done')
+            ->assertJsonPath('project.task_count', 2)
+            ->assertJsonPath('project.done_count', 1)
+            ->assertJsonPath('project.progress_percent', 50);
+
+        $this->assertSame(Task::STATUS_DONE, $task->fresh()->status);
+        $this->assertNotNull($task->fresh()->completed_at);
+        $this->assertSame(50, $project->fresh()->progress_percent);
+    }
+
     public function test_task_can_be_edited_and_moved_to_another_phase(): void
     {
         $staff = User::factory()->create();
@@ -199,6 +227,19 @@ class ProjectManagementTest extends TestCase
         $staff = User::factory()->create();
         $project = Project::factory()->create();
         $originalToken = $project->public_token;
+
+        Task::factory()->create(['project_id' => $project->id]);
+
+        $this->actingAs($staff)
+            ->patch(route('projects.public.toggle', $project))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertFalse($project->fresh()->public_enabled);
+
+        $this->actingAs($staff)
+            ->patch(route('projects.final.toggle', $project))
+            ->assertRedirect();
 
         $this->actingAs($staff)
             ->patch(route('projects.public.toggle', $project))

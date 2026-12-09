@@ -21,13 +21,16 @@
 
         <div class="mt-3 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
             <div class="flex items-start gap-3.5">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-info-soft text-[15px] font-bold text-brand-600">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-[15px] font-bold text-subtle">
                     {{ strtoupper(mb_substr($project->name, 0, 2)) }}
                 </span>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <h1 class="text-[24px] font-semibold tracking-[-0.03em] text-ink">{{ $project->name }}</h1>
                         <x-status-badge type="project" :status="$project->status" />
+                        @if ($project->is_conversion)
+                            <span class="badge badge-purple">Dari Deal</span>
+                        @endif
                         @if ($project->isPublic())
                             <span class="badge badge-green"><x-icon name="globe" class="h-3 w-3" />Publik aktif</span>
                         @endif
@@ -63,7 +66,7 @@
                     <x-icon name="settings" class="h-4 w-4" />
                     Pengaturan
                 </a>
-                @if (auth()->user()->isDirector())
+                @if (auth()->user()->isAdmin())
                     <x-confirm-form
                         :action="route('projects.destroy', $project)"
                         title="Hapus proyek ini?"
@@ -77,22 +80,7 @@
         </div>
     </div>
 
-    <div class="border-b border-line">
-        <nav class="flex items-center gap-6">
-            <a href="{{ route('projects.show', $project) }}" class="tab-link tab-link-active">
-                <x-icon name="list-checks" class="h-4 w-4" />
-                Semua tugas
-            </a>
-            <a href="{{ route('projects.weekly', $project) }}" class="tab-link">
-                <x-icon name="calendar" class="h-4 w-4" />
-                Minggu ini
-            </a>
-            <a href="{{ route('projects.report', $project) }}" class="tab-link">
-                <x-icon name="file-text" class="h-4 w-4" />
-                Laporan mingguan
-            </a>
-        </nav>
-    </div>
+    <x-project-tabs :project="$project" />
 
     <div class="grid gap-4 xl:grid-cols-12">
         <div class="space-y-4 xl:col-span-8">
@@ -109,10 +97,10 @@
                         <div class="rounded-lg border border-line-soft bg-[#FAFBFC] p-3">
                             <div class="flex items-center justify-between gap-2">
                                 <p class="truncate text-[10.5px] font-semibold text-subtle" title="{{ $phase['label'] }}">{{ $phase['short'] }}</p>
-                                <span class="text-[10px] font-semibold tabular-nums {{ $phase['percent'] === 100 ? 'text-[#216E4E]' : 'text-faint' }}">{{ $phase['percent'] }}%</span>
+                                <span class="text-[10px] font-semibold tabular-nums text-faint">{{ $phase['percent'] }}%</span>
                             </div>
                             <div class="mt-2">
-                                <x-progress-bar :value="$phase['percent']" :tone="$phase['percent'] === 100 ? 'green' : 'brand'" height="h-1" />
+                                <x-progress-bar :value="$phase['percent']" height="h-1" />
                             </div>
                             <p class="mt-1.5 text-[9.5px] text-faint">{{ $phase['done'] }}/{{ $phase['total'] }} tugas</p>
                         </div>
@@ -120,7 +108,7 @@
                 </div>
             </section>
 
-            <div class="space-y-4">
+            <div class="space-y-4" data-tour="project-tasks">
                 @foreach ($phaseStats as $phase)
                     <section class="card overflow-hidden" id="fase-{{ $phase['key'] }}" x-data="{ open: true }">
                         <div class="flex items-center gap-3 border-b border-line-soft px-5 py-3.5">
@@ -136,7 +124,7 @@
                                     @endif
                                 </div>
                                 <div class="mt-1.5 flex max-w-xs items-center gap-2">
-                                    <x-progress-bar :value="$phase['percent']" :tone="$phase['percent'] === 100 ? 'green' : 'brand'" height="h-1" />
+                                    <x-progress-bar :value="$phase['percent']" height="h-1" />
                                     <span class="w-7 text-right text-[9.5px] font-semibold tabular-nums text-faint">{{ $phase['percent'] }}%</span>
                                 </div>
                             </div>
@@ -164,7 +152,7 @@
                                                     onchange="this.form.submit()"
                                                     aria-label="Status tugas {{ $task->title }}"
                                                     class="w-[92px] cursor-pointer rounded-md border-0 py-1 pl-2 pr-6 text-[10.5px] font-semibold shadow-sm focus:ring-2 focus:ring-brand-300
-                                                        {{ $task->status === 'done' ? 'bg-success-soft text-[#216E4E]' : ($task->status === 'berjalan' ? 'bg-info-soft text-brand-700' : ($task->status === 'terhambat' ? 'bg-danger-soft text-[#AE2E24]' : 'bg-[#F1F2F4] text-subtle')) }}"
+                                                        {{ $task->status === 'terhambat' ? 'bg-surface-hover text-[#AE2E24]' : 'bg-surface-hover text-subtle' }}"
                                                     style="background-position: right 0.3rem center; background-size: 12px;"
                                                 >
                                                     @foreach (\App\Models\Task::STATUSES as $key => $label)
@@ -198,7 +186,7 @@
                                                         </span>
                                                     @endif
                                                     @if ($task->status === 'done' && $task->completed_at)
-                                                        <span class="flex items-center gap-1 text-[#216E4E]">
+                                                        <span class="flex items-center gap-1 text-subtle">
                                                             <x-icon name="check" class="h-3 w-3" />
                                                             Selesai {{ $task->completed_at->translatedFormat('d M') }}
                                                         </span>
@@ -210,7 +198,7 @@
                                                 <a href="{{ route('tasks.edit', $task) }}" class="icon-btn h-7 w-7" title="Edit tugas" aria-label="Edit tugas {{ $task->title }}">
                                                     <x-icon name="pencil" class="h-3.5 w-3.5" />
                                                 </a>
-                                                @if (auth()->user()->isDirector())
+                                                @if (auth()->user()->isAdmin())
                                                     <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('Hapus tugas ini? Progres proyek akan dihitung ulang.')">
                                                         @csrf
                                                         @method('DELETE')
@@ -237,9 +225,7 @@
 
             <section class="card">
                 <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-soft text-[#5E4DB2]">
-                        <x-icon name="file-text" class="h-4 w-4" />
-                    </span>
+                    <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
                     <div>
                         <h2 class="card-title">Ringkasan proyek</h2>
                         <p class="text-[11px] text-muted">Tujuan dan ruang lingkup pekerjaan.</p>
@@ -273,13 +259,13 @@
                 <div class="flex items-center gap-5">
                     <div class="relative h-28 w-28 shrink-0">
                         <svg viewBox="0 0 120 120" class="h-28 w-28 -rotate-90">
-                            <circle cx="60" cy="60" r="52" fill="none" stroke="#EBECF0" stroke-width="10" />
+                            <circle class="donut-track" cx="60" cy="60" r="52" fill="none" stroke-width="10" />
                             <circle
                                 cx="60"
                                 cy="60"
                                 r="52"
                                 fill="none"
-                                stroke="{{ $project->status === 'selesai' ? '#22A06B' : '#0C66E4' }}"
+                                stroke="rgb(var(--brand-500))"
                                 stroke-width="10"
                                 stroke-linecap="round"
                                 stroke-dasharray="{{ round($circumference, 2) }}"
@@ -295,7 +281,7 @@
                         <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Penyelesaian</p>
                         <p class="mt-1 text-[22px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-ink">{{ $doneTasks }}<span class="text-[13px] font-medium text-faint">/{{ $totalTasks }}</span></p>
                         <p class="mt-1 text-[11px] text-muted">tugas selesai</p>
-                        <p class="mt-2 flex items-center gap-1.5 text-[10.5px] font-medium text-[#216E4E]">
+                        <p class="mt-2 flex items-center gap-1.5 text-[10.5px] font-medium text-faint">
                             <x-icon name="trending-up" class="h-3.5 w-3.5" />
                             {{ $doneThisWeek }} selesai minggu ini
                         </p>
@@ -323,16 +309,50 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card" data-tour="project-final">
+                <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
+                    <div>
+                        <h2 class="card-title">Rencana task final</h2>
+                        <p class="mt-0.5 text-[11px] text-muted">Kunci susunan tugas sebelum dibagikan.</p>
+                    </div>
+                    @if ($project->isFinalized())
+                        <span class="badge badge-green"><x-icon name="lock" class="h-2.5 w-2.5" />Final</span>
+                    @else
+                        <span class="badge badge-amber">Draft</span>
+                    @endif
+                </div>
+                <div class="space-y-3 px-5 py-4">
+                    <p class="text-[11.5px] leading-5 text-muted">
+                        @if ($project->isFinalized())
+                            Rencana tugas sudah dikunci pada {{ $project->tasks_finalized_at->translatedFormat('d M Y, H:i') }}. Tautan publik dapat dibagikan.
+                        @else
+                            Pastikan seluruh tugas dan fase sudah sesuai. Setelah final, susunan rencana dapat dibuka kembali bila ada perubahan.
+                        @endif
+                    </p>
+                    <form method="POST" action="{{ route('projects.final.toggle', $project) }}">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="{{ $project->isFinalized() ? 'btn-secondary' : 'btn-primary' }} btn-sm">
+                            <x-icon :name="$project->isFinalized() ? 'refresh' : 'check-circle'" class="h-3.5 w-3.5" />
+                            {{ $project->isFinalized() ? 'Buka rencana final' : 'Tandai rencana final' }}
+                        </button>
+                    </form>
+                    @if (! $project->tasks()->exists())
+                        <p class="text-[10px] leading-4 text-faint">Tambahkan minimal satu tugas sebelum menandai rencana final.</p>
+                    @endif
+                </div>
+            </section>
+
+            <section class="card" data-tour="project-share">
                 <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
                     <div>
                         <h2 class="card-title">Tautan publik</h2>
                         <p class="mt-0.5 text-[11px] text-muted">Bagikan progres tanpa login.</p>
                     </div>
                     @if ($project->isPublic())
-                        <span class="badge badge-green"><span class="badge-dot"></span>Aktif</span>
+                        <span class="badge badge-green">Aktif</span>
                     @else
-                        <span class="badge badge-gray"><span class="badge-dot"></span>Nonaktif</span>
+                        <span class="badge badge-gray">Nonaktif</span>
                     @endif
                 </div>
                 <div class="space-y-3 px-5 py-4" x-data="{ copied: false }">
@@ -354,14 +374,20 @@
                             Buka halaman publik
                         </a>
                     @else
-                        <p class="text-[11.5px] leading-5 text-muted">Aktifkan tautan agar klien dapat memantau progres. Data internal tidak akan pernah ditampilkan.</p>
+                        <p class="text-[11.5px] leading-5 text-muted">
+                            @if ($project->isFinalized())
+                                Aktifkan tautan agar klien dapat memantau progres. Data internal tidak akan pernah ditampilkan.
+                            @else
+                                Kunci rencana task final terlebih dahulu sebelum mengaktifkan tautan publik.
+                            @endif
+                        </p>
                     @endif
 
                     <div class="flex flex-wrap items-center gap-2 border-t border-line-soft pt-3">
                         <form method="POST" action="{{ route('projects.public.toggle', $project) }}">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="{{ $project->isPublic() ? 'btn-danger-soft btn-sm' : 'btn-primary btn-sm' }}">
+                            <button type="submit" class="{{ $project->isPublic() ? 'btn-danger-soft btn-sm' : 'btn-primary btn-sm' }}" @disabled(! $project->isFinalized() && ! $project->isPublic())>
                                 <x-icon :name="$project->isPublic() ? 'eye-off' : 'eye'" class="h-3.5 w-3.5" />
                                 {{ $project->isPublic() ? 'Nonaktifkan' : 'Aktifkan tautan' }}
                             </button>
@@ -383,7 +409,7 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card scroll-mt-24" id="milestone">
                 <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
                     <div>
                         <h2 class="card-title">Milestone</h2>
@@ -401,7 +427,7 @@
                                     <form method="POST" action="{{ route('milestones.toggle', $milestone) }}" class="mt-0.5 shrink-0">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="flex h-4 w-4 items-center justify-center rounded-full border transition {{ $milestone->is_completed ? 'border-success bg-success text-white' : 'border-[#C1C7D0] bg-white text-transparent hover:border-success' }}" aria-label="Tandai milestone">
+                                        <button type="submit" class="flex h-4 w-4 items-center justify-center rounded-full border transition {{ $milestone->is_completed ? 'border-ink bg-ink text-surface' : 'border-[#C1C7D0] bg-white text-transparent hover:border-line-strong' }}" aria-label="Tandai milestone">
                                             <x-icon name="check" class="h-2.5 w-2.5" />
                                         </button>
                                     </form>
@@ -442,7 +468,7 @@
                 </div>
             </section>
 
-            <section class="card">
+            <section class="card scroll-mt-24" id="revisi">
                 <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
                     <div>
                         <h2 class="card-title">Revisi</h2>
@@ -518,7 +544,7 @@
                     <span class="badge badge-gray"><x-icon name="lock" class="h-2.5 w-2.5" />Internal</span>
                 </div>
                 <div class="px-5 py-4">
-                    <a href="{{ route('clients.show', $project->client) }}" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-brand-200 hover:bg-info-soft/40">
+                    <a href="{{ route('clients.show', $project->client) }}" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-line-strong hover:bg-surface-muted">
                         <x-avatar :user="null" :name="$project->client?->name ?? '?'" size="h-8 w-8" text="text-[10px]" />
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-[12px] font-semibold text-ink">{{ $project->client?->name ?? 'Tanpa klien' }}</p>
@@ -531,6 +557,23 @@
                             <span class="text-muted">Status klien</span>
                             <x-status-badge type="client" :status="$project->client->status" />
                         </div>
+                        @if ($project->isReferralProject())
+                            <div class="mt-3 space-y-2 border-t border-line-soft pt-3 text-[10.5px]">
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted">Sumber klien</span>
+                                    <x-status-badge type="source" status="referral" />
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted">Perujuk</span>
+                                    <span class="text-right font-medium text-ink">{{ $project->client->referred_by ?: '—' }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3">
+                                    <span class="text-muted">Penerima komisi</span>
+                                    <span class="text-right font-medium text-ink">{{ $project->client->commission_eligible_to ?: '—' }}</span>
+                                </div>
+                                <p class="pt-1 text-[10px] leading-4 text-faint">Data referral ini terbaca dari klien dan dipakai pada perhitungan keuangan proyek.</p>
+                            </div>
+                        @endif
                     @endif
                 </div>
             </section>
@@ -540,6 +583,10 @@
                     <h2 class="card-title">Detail</h2>
                 </div>
                 <dl class="space-y-3 px-5 py-4 text-[11.5px]">
+                    <div class="flex items-center justify-between gap-3">
+                        <dt class="text-muted">Project Manager</dt>
+                        <dd class="text-right font-medium text-ink">{{ $project->manager?->name ?? 'Belum ditentukan' }}</dd>
+                    </div>
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-muted">Dibuat oleh</dt>
                         <dd class="font-medium text-ink">{{ $project->creator?->name ?? '—' }}</dd>
@@ -554,7 +601,7 @@
                     </div>
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-muted">Anggota terlibat</dt>
-                        <dd class="font-medium text-ink">{{ $members->count() }} orang</dd>
+                        <dd class="font-medium text-ink"><a href="{{ route('projects.team', $project) }}" class="text-brand-600 hover:text-brand-700">{{ $members->count() }} orang</a></dd>
                     </div>
                 </dl>
             </section>

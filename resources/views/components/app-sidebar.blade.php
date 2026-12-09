@@ -1,16 +1,23 @@
 @props(['mobile' => false])
 
 <aside
-    class="app-sidebar fixed inset-y-0 left-16 z-30 hidden w-[264px] border-r border-[#E2E8F0] bg-white lg:block"
+    class="app-sidebar fixed inset-y-0 left-16 z-30 hidden w-[264px] border-r border-line lg:block"
     :style="sidebarCollapsed ? 'display: none' : ''"
 >
     <x-sidebar-content />
 </aside>
 
-<div x-show="mobileNav" x-cloak id="mobile-nav-drawer" class="app-sidebar-mobile fixed inset-0 z-50 lg:hidden">
-    <div class="absolute inset-0 bg-navy-950/45 backdrop-blur-[1px]" @click="mobileNav = false"></div>
+<div
+    x-show="mobileNav"
+    x-cloak
+    id="mobile-nav-drawer"
+    class="app-sidebar-mobile fixed inset-0 z-50 lg:hidden"
+    @keydown.tab="trapFocus($event, 'mobileNavPanel')"
+>
+    <div class="absolute inset-0 bg-navy-950/45 backdrop-blur-[1px]" @click="closeMobileNav()"></div>
     <aside
-        class="absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col bg-white shadow-pop"
+        x-ref="mobileNavPanel"
+        class="app-sidebar-mobile absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col bg-surface shadow-pop"
         role="dialog"
         aria-modal="true"
         aria-label="Menu navigasi"

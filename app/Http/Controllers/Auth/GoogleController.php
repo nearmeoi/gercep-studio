@@ -78,7 +78,7 @@ class GoogleController extends Controller
 
         $user->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        return redirect()->intended(route('dashboard'))
+        return redirect()->intended(route('portal'))
             ->with('success', 'Selamat datang, '.$user->name.'.');
     }
 

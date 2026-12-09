@@ -15,7 +15,7 @@
             <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Klien</h1>
             <p class="mt-1 text-[13px] text-muted">Kelola pipeline, follow-up, dan hubungan klien dalam satu tempat.</p>
         </div>
-        <a href="{{ route('clients.create') }}" class="btn-primary self-start sm:self-auto">
+        <a href="{{ route('clients.create') }}" class="btn-primary self-start sm:self-auto" data-tour="client-add">
             <x-icon name="plus" class="h-4 w-4" />
             Tambah klien
         </a>
@@ -59,7 +59,7 @@
         @if ($overdue)
             <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-line-soft pt-2">
                 <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Filter aktif</span>
-                <span class="badge badge-red"><span class="badge-dot"></span>Follow-up terlambat</span>
+                <span class="badge badge-red">Follow-up terlambat</span>
                 <a href="{{ route('clients.index') }}" class="text-[10.5px] font-semibold text-brand-600 hover:text-brand-700">Hapus filter</a>
             </div>
         @endif
@@ -100,13 +100,23 @@
                                 </a>
                             </td>
                             <td class="hidden px-5 py-3.5 md:table-cell">
-                                <p class="text-[11.5px] font-medium text-subtle">{{ $client->whatsapp }}</p>
+                                @if ($client->whatsapp)
+                                    <p class="text-[11.5px] font-medium text-subtle">{{ $client->whatsapp }}</p>
+                                @else
+                                    <p class="text-[10.5px] text-faint">Belum ada nomor</p>
+                                @endif
+                                @if ($client->whatsappUrl())
+                                    <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#216E4E] hover:underline">
+                                        <x-icon name="message" class="h-2.5 w-2.5" />
+                                        Hubungi WA
+                                    </a>
+                                @endif
                                 <p class="max-w-[180px] truncate text-[10.5px] text-muted">{{ $client->email ?: 'Tanpa email' }}</p>
                             </td>
                             <td class="px-5 py-3.5">
                                 <x-status-badge type="source" :status="$client->source" />
                             </td>
-                            <td class="px-5 py-3.5">
+                            <td class="px-5 py-3.5" data-tour="client-status">
                                 <x-status-badge type="client" :status="$client->status" />
                             </td>
                             <td class="px-5 py-3.5">
@@ -135,9 +145,16 @@
                                 </span>
                             </td>
                             <td class="px-5 py-3.5 text-right">
-                                <a href="{{ route('clients.show', $client) }}" class="icon-btn" title="Buka klien" aria-label="Buka klien">
-                                    <x-icon name="chevron-right" class="h-4 w-4" />
-                                </a>
+                                <div class="flex items-center justify-end gap-1">
+                                    @if ($client->whatsappUrl())
+                                        <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="icon-btn text-[#216E4E]" title="Hubungi WA" aria-label="Hubungi WA">
+                                            <x-icon name="message" class="h-4 w-4" />
+                                        </a>
+                                    @endif
+                                    <a href="{{ route('clients.show', $client) }}" class="icon-btn" title="Buka klien" aria-label="Buka klien">
+                                        <x-icon name="chevron-right" class="h-4 w-4" />
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

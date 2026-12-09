@@ -1,16 +1,27 @@
 <?php
 
+use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\MilestoneController;
+use App\Http\Controllers\ProjectBoardController;
+use App\Http\Controllers\ProjectCalendarController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectDocumentController;
+use App\Http\Controllers\ProjectFinanceController;
+use App\Http\Controllers\ProjectTeamController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\PublicRevisionController;
 use App\Http\Controllers\RevisionController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TeamCalendarController;
+use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,21 +56,77 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
+Route::get('search', GlobalSearchController::class)
+    ->middleware(['auth', 'throttle:120,1'])
+    ->name('search');
+
+Route::post('favorites/toggle', [FavoriteController::class, 'toggle'])
+    ->middleware(['auth', 'throttle:60,1'])
+    ->name('favorites.toggle');
+
+Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])
+    ->middleware(['auth', 'throttle:60,1'])
+    ->name('favorites.destroy');
+
 /*
 |--------------------------------------------------------------------------
 | Internal application
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'tutorial'])->group(function () {
+    Route::get('/portal', PortalController::class)->name('portal');
     Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::post('tutorial/progress', [TutorialController::class, 'progress'])
+        ->name('tutorial.progress');
+    Route::post('tutorial/complete', [TutorialController::class, 'complete'])
+        ->name('tutorial.complete');
+    Route::post('tutorial/replay', [TutorialController::class, 'replay'])
+        ->name('tutorial.replay');
+    Route::post('tutorial/stop', [TutorialController::class, 'stopReplay'])
+        ->name('tutorial.stop');
 
     // Module 1 — Client Tracker
     Route::resource('clients', ClientController::class);
     Route::post('clients/{client}/follow-ups', [FollowUpController::class, 'store'])
         ->name('clients.follow-ups.store');
+    Route::get('clients/{client}/jadikan-proyek', [ProjectController::class, 'createFromClient'])
+        ->name('clients.projects.create');
+    Route::post('clients/{client}/jadikan-proyek', [ProjectController::class, 'storeFromClient'])
+        ->name('clients.projects.store');
 
     // Module 2 — Projects & tasks
+    Route::get('projects/kanban', [ProjectBoardController::class, 'all'])
+        ->name('projects.kanban.all');
     Route::resource('projects', ProjectController::class);
+    Route::get('projects/{project}/kanban', [ProjectBoardController::class, 'kanban'])
+        ->name('projects.kanban');
+    Route::get('projects/{project}/kalender', [ProjectCalendarController::class, 'show'])
+        ->name('projects.calendar');
+    Route::get('projects/{project}/tim', [ProjectTeamController::class, 'edit'])
+        ->name('projects.team');
+    Route::post('projects/{project}/tim', [ProjectTeamController::class, 'store'])
+        ->name('projects.team.store');
+    Route::patch('projects/{project}/tim/manager', [ProjectTeamController::class, 'updateManager'])
+        ->name('projects.team.manager');
+    Route::delete('projects/{project}/tim/{user}', [ProjectTeamController::class, 'destroy'])
+        ->name('projects.team.destroy');
+    Route::get('projects/{project}/arsip', [ProjectDocumentController::class, 'index'])
+        ->name('projects.archive');
+    Route::post('projects/{project}/arsip', [ProjectDocumentController::class, 'store'])
+        ->name('projects.archive.store');
+    Route::get('projects/{project}/arsip/{document}/unduh', [ProjectDocumentController::class, 'download'])
+        ->name('projects.archive.download');
+    Route::delete('projects/{project}/arsip/{document}', [ProjectDocumentController::class, 'destroy'])
+        ->name('projects.archive.destroy');
+    Route::get('projects/{project}/keuangan', [ProjectFinanceController::class, 'show'])
+        ->name('projects.finance');
+    Route::put('projects/{project}/keuangan', [ProjectFinanceController::class, 'update'])
+        ->name('projects.finance.update');
+    Route::patch('projects/{project}/final', [ProjectController::class, 'toggleFinal'])
+        ->name('projects.final.toggle');
+    Route::get('kalender-tim', [TeamCalendarController::class, 'index'])
+        ->name('team.calendar');
     Route::get('projects/{project}/mingguan', [ProjectController::class, 'weekly'])
         ->name('projects.weekly');
     Route::get('projects/{project}/laporan', [ProjectController::class, 'report'])
@@ -87,6 +154,12 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('revisions/{revision}', [RevisionController::class, 'update'])
         ->name('revisions.update');
+
+    // Module — Arsip lintas proyek
+    Route::get('arsip', [ArchiveController::class, 'index'])
+        ->name('archive.index');
+    Route::post('arsip', [ArchiveController::class, 'store'])
+        ->name('archive.store');
 
     // Director-only user management (policy enforced)
     Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);

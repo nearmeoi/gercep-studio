@@ -1,0 +1,402 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Client;
+use App\Models\Milestone;
+use App\Models\Project;
+use App\Models\ProjectDocument;
+use App\Models\Revision;
+use App\Models\Task;
+use App\Models\User;
+use App\Support\ModuleRegistry;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
+
+class GlobalSearchService
+{
+    private const GROUP_LIMIT = 5;
+
+    private const MAX_TERM_LENGTH = 80;
+
+    /**
+     * The menu groups shown before the user types a keyword.
+     */
+    public function menuGroups(User $user): array
+    {
+        return $this->presentGroups([$this->menuGroup($user)]);
+    }
+
+    /**
+     * Search every indexed area the user is allowed to see.
+     */
+    public function search(?string $term, User $user): array
+    {
+        $term = $this->normalizeTerm($term);
+
+        if ($term === '') {
+            $groups = $this->menuGroups($user);
+
+            return [
+                'groups' => $groups,
+                'total' => $this->countGroups($groups),
+            ];
+        }
+
+        $groups = [
+            $this->menuGroup($user, $term),
+            $this->projectGroup($term),
+            $this->clientGroup($term),
+        ];
+
+        if ($user->isAdmin()) {
+            $groups[] = $this->userGroup($term, $user);
+        }
+
+        $groups = array_merge($groups, [
+            $this->taskGroup($term),
+            $this->milestoneGroup($term),
+            $this->revisionGroup($term),
+            $this->documentGroup($term),
+        ]);
+
+        $groups = $this->presentGroups($groups);
+
+        return [
+            'groups' => $groups,
+            'total' => $this->countGroups($groups),
+        ];
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, items: array<int, array<string, string>>}>
+     */
+    private function presentGroups(array $groups): array
+    {
+        return collect($groups)
+            ->filter(fn (?array $group) => $group !== null && $group['items'] !== [])
+            ->values()
+            ->all();
+    }
+
+    private function countGroups(array $groups): int
+    {
+        return collect($groups)->sum(fn (array $group) => count($group['items']));
+    }
+
+    private function normalizeTerm(?string $term): string
+    {
+        $term = preg_replace('/\s+/', ' ', trim((string) $term)) ?? '';
+
+        return mb_substr($term, 0, self::MAX_TERM_LENGTH);
+    }
+
+    private function menuGroup(User $user, string $term = ''): ?array
+    {
+        $items = collect($this->menuItems($user));
+
+        if ($term !== '') {
+            $needle = mb_strtolower($term);
+
+            $items = $items->filter(function (array $item) use ($needle) {
+                $haystack = mb_strtolower($item['label'].' '.$item['meta'].' '.$item['badge']);
+
+                return str_contains($haystack, $needle);
+            });
+        }
+
+        return $this->makeGroup('menu', 'Menu & fungsi', $items->values()->all());
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    private function menuItems(User $user): array
+    {
+        $registry = app(ModuleRegistry::class);
+        $items = [];
+
+        foreach ($registry->accessible($user) as $module) {
+            $items[] = $this->item(
+                'module-'.$module['key'],
+                $module['label'],
+                $module['description'],
+                'Modul',
+                route($module['route']),
+                $module['icon'],
+            );
+
+            foreach ($registry->sidebarItems($module, $user, request()) as $sidebar) {
+                if ($sidebar['route'] === $module['route'] && $sidebar['params'] === []) {
+                    continue;
+                }
+
+                $items[] = $this->item(
+                    'menu-'.$module['key'].'-'.Str::slug($sidebar['label']),
+                    $sidebar['label'],
+                    $module['label'].' · '.$module['description'],
+                    ! empty($sidebar['params']) ? 'Fungsi' : 'Halaman',
+                    $sidebar['url'],
+                    $sidebar['icon'],
+                );
+            }
+        }
+
+        foreach ($registry->accountItems($user) as $account) {
+            $items[] = $this->item(
+                'account-'.Str::slug($account['label']),
+                $account['label'],
+                $account['description'],
+                'Akun',
+                $account['url'],
+                $account['icon'],
+            );
+        }
+
+        return $items;
+    }
+
+    private function projectGroup(string $term): ?array
+    {
+        $projects = Project::query()
+            ->with('client:id,name,company')
+            ->search($term)
+            ->latest('updated_at')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('projects', 'Proyek', $projects->map(function (Project $project) {
+            return $this->item(
+                'project-'.$project->id,
+                $project->name,
+                $this->meta([
+                    $project->client?->company ?: $project->client?->name,
+                    $project->status_label,
+                    $project->progress_percent.'% selesai',
+                ]),
+                'Proyek',
+                route('projects.show', $project),
+                'folder',
+            );
+        })->all());
+    }
+
+    private function clientGroup(string $term): ?array
+    {
+        $clients = Client::query()
+            ->search($term)
+            ->latest('updated_at')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('clients', 'Klien', $clients->map(function (Client $client) {
+            return $this->item(
+                'client-'.$client->id,
+                $client->name,
+                $this->meta([
+                    $client->company,
+                    $client->status_label,
+                    $client->prospective_project_name,
+                ]),
+                'Klien',
+                route('clients.show', $client),
+                'users',
+            );
+        })->all());
+    }
+
+    private function taskGroup(string $term): ?array
+    {
+        $like = $this->like($term);
+
+        $tasks = Task::query()
+            ->with(['project:id,name', 'assignee:id,name'])
+            ->where(function (Builder $query) use ($like) {
+                $query->where('title', 'like', $like)
+                    ->orWhere('status', 'like', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like))
+                    ->orWhereHas('assignee', fn (Builder $assignee) => $assignee->where('name', 'like', $like));
+            })
+            ->latest('updated_at')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('tasks', 'Tugas', $tasks->map(function (Task $task) {
+            return $this->item(
+                'task-'.$task->id,
+                $task->title,
+                $this->meta([
+                    $task->project?->name,
+                    Task::STATUSES[$task->status] ?? $task->status,
+                    $task->assignee?->name,
+                ]),
+                'Tugas',
+                route('tasks.edit', $task),
+                'check-square',
+            );
+        })->all());
+    }
+
+    private function milestoneGroup(string $term): ?array
+    {
+        $like = $this->like($term);
+
+        $milestones = Milestone::query()
+            ->with('project:id,name')
+            ->where(function (Builder $query) use ($like) {
+                $query->where('title', 'like', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
+            })
+            ->orderBy('due_date')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('milestones', 'Milestone', $milestones->map(function (Milestone $milestone) {
+            return $this->item(
+                'milestone-'.$milestone->id,
+                $milestone->title,
+                $this->meta([
+                    $milestone->project?->name,
+                    $milestone->due_date?->translatedFormat('d M Y'),
+                    $milestone->is_completed ? 'Selesai' : 'Belum selesai',
+                ]),
+                'Milestone',
+                route('projects.show', $milestone->project_id).'#milestone',
+                'flag',
+            );
+        })->all());
+    }
+
+    private function revisionGroup(string $term): ?array
+    {
+        $like = $this->like($term);
+
+        $revisions = Revision::query()
+            ->with('project:id,name')
+            ->where(function (Builder $query) use ($like) {
+                $query->where('title', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
+            })
+            ->latest('submitted_at')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('revisions', 'Revisi', $revisions->map(function (Revision $revision) {
+            return $this->item(
+                'revision-'.$revision->id,
+                $revision->title,
+                $this->meta([
+                    $revision->project?->name,
+                    'Revisi #'.$revision->number,
+                    $revision->status_label,
+                ]),
+                'Revisi',
+                route('projects.show', $revision->project_id).'#revisi',
+                'refresh',
+            );
+        })->all());
+    }
+
+    private function documentGroup(string $term): ?array
+    {
+        $like = $this->like($term);
+
+        $documents = ProjectDocument::query()
+            ->with('project:id,name')
+            ->where(function (Builder $query) use ($like) {
+                $query->where('title', 'like', $like)
+                    ->orWhere('original_name', 'like', $like)
+                    ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
+            })
+            ->latest('created_at')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('documents', 'Dokumen', $documents->map(function (ProjectDocument $document) {
+            return $this->item(
+                'document-'.$document->id,
+                $document->title,
+                $this->meta([
+                    $document->project?->name,
+                    $document->category_label,
+                    $document->original_name,
+                ]),
+                'Dokumen',
+                route('projects.archive', $document->project_id),
+                'archive',
+            );
+        })->all());
+    }
+
+    private function userGroup(string $term, User $actor): ?array
+    {
+        $like = $this->like($term);
+        $roleKeys = collect(User::ROLES)
+            ->filter(fn (string $label) => str_contains(mb_strtolower($label), mb_strtolower($term)))
+            ->keys()
+            ->all();
+
+        $users = User::query()
+            ->when(! $actor->isSuperadmin(), fn (Builder $query) => $query->where('role', '!=', User::ROLE_SUPERADMIN))
+            ->where(function (Builder $query) use ($like, $roleKeys) {
+                $query->where('name', 'like', $like)
+                    ->orWhere('employee_code', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('role', 'like', $like)
+                    ->orWhereIn('role', $roleKeys);
+            })
+            ->orderBy('name')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+
+        return $this->makeGroup('users', 'Pengguna', $users->map(function (User $user) {
+            return $this->item(
+                'user-'.$user->id,
+                $user->name,
+                $this->meta([
+                    $user->employee_code,
+                    $user->role_label,
+                    $user->email,
+                ]),
+                'Pengguna',
+                route('users.edit', $user),
+                'user',
+            );
+        })->all());
+    }
+
+    private function makeGroup(string $key, string $label, array $items): ?array
+    {
+        if ($items === []) {
+            return null;
+        }
+
+        return [
+            'key' => $key,
+            'label' => $label,
+            'items' => $items,
+        ];
+    }
+
+    /**
+     * @param  array<int, string|null>  $parts
+     */
+    private function meta(array $parts): string
+    {
+        return collect($parts)->filter(fn ($part) => $part !== null && $part !== '')->implode(' · ');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function item(string $key, string $label, string $meta, string $badge, string $url, string $icon): array
+    {
+        return compact('key', 'label', 'meta', 'badge', 'url', 'icon');
+    }
+
+    private function like(string $term): string
+    {
+        return '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+    }
+}

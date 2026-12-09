@@ -17,18 +17,18 @@ class AuthenticationTest extends TestCase
         $this->get(route('projects.index'))->assertRedirect(route('login'));
     }
 
-    public function test_login_page_puts_google_before_employee_code_form(): void
+    public function test_login_page_shows_google_and_employee_code_form(): void
     {
         $response = $this->get(route('login'));
 
         $response->assertOk();
         $response->assertSeeInOrder([
+            'Masuk ke akun Anda',
             'Login dengan Google',
-            'atau login dengan Kode Karyawan',
             'id="employee_code"',
         ], false);
-        $response->assertSee('Login dengan Google');
         $response->assertSee('Masuk');
+        $response->assertSee('GercepTech 2026');
     }
 
     public function test_google_button_stays_visible_and_explains_when_not_configured(): void
@@ -39,7 +39,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Login dengan Google')
-            ->assertSee('Segera hadir');
+            ->assertSee('Login Google belum tersedia');
 
         $this->get(route('auth.google'))
             ->assertRedirect(route('login'))
@@ -56,10 +56,19 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [
             'employee_code' => 'kry-101',
             'password' => 'secret-password',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('portal'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login_at);
+    }
+
+    public function test_authenticated_user_is_sent_to_the_portal_instead_of_the_login_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('login'))
+            ->assertRedirect(route('portal'));
     }
 
     public function test_email_cannot_be_used_as_login_identifier(): void

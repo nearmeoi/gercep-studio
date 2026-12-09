@@ -29,6 +29,7 @@
             'referral' => 'badge-purple',
         ],
         'role' => [
+            'superadmin' => 'badge-teal',
             'director' => 'badge-purple',
             'staff' => 'badge-blue',
         ],
@@ -40,13 +41,11 @@
         'task' => ['belum' => 'Belum', 'berjalan' => 'Berjalan', 'done' => 'Done', 'terhambat' => 'Terhambat'],
         'commission' => ['belum_dibayar' => 'Belum Dibayar', 'sudah_dibayar' => 'Sudah Dibayar'],
         'source' => ['direct' => 'Direct', 'referral' => 'Referral'],
-        'role' => ['director' => 'Direktur / Admin', 'staff' => 'Staff'],
+        'role' => ['superadmin' => 'Superadmin', 'director' => 'Direktur / Admin', 'staff' => 'Staff'],
     ];
 
     $class = $classes[$type][$status] ?? 'badge-gray';
     $text = $label ?? ($labels[$type][$status] ?? ucfirst((string) $status));
 @endphp
 
-<span {{ $attributes->merge(['class' => "badge {$class}"]) }}>
-    <span class="badge-dot"></span>{{ $text }}
-</span>
+<span {{ $attributes->merge(['class' => "badge {$class}"]) }}>{{ $text }}</span>

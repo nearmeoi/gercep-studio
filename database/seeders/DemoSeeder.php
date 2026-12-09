@@ -16,6 +16,19 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        User::updateOrCreate(
+            ['employee_code' => 'SUP-001'],
+            [
+                'name' => 'Raka Pratama',
+                'email' => 'superadmin@gercep.id',
+                'role' => User::ROLE_SUPERADMIN,
+                'password' => 'password',
+                'is_active' => true,
+                'tutorial_completed_at' => null,
+                'tutorial_step' => null,
+            ]
+        );
+
         $director = User::updateOrCreate(
             ['employee_code' => 'DIR-001'],
             [
@@ -24,6 +37,8 @@ class DemoSeeder extends Seeder
                 'role' => User::ROLE_DIRECTOR,
                 'password' => 'password',
                 'is_active' => true,
+                'tutorial_completed_at' => null,
+                'tutorial_step' => null,
             ]
         );
 
@@ -35,6 +50,8 @@ class DemoSeeder extends Seeder
                 'role' => User::ROLE_STAFF,
                 'password' => 'password',
                 'is_active' => true,
+                'tutorial_completed_at' => null,
+                'tutorial_step' => null,
             ]
         );
 
@@ -46,6 +63,8 @@ class DemoSeeder extends Seeder
                 'role' => User::ROLE_STAFF,
                 'password' => 'password',
                 'is_active' => true,
+                'tutorial_completed_at' => null,
+                'tutorial_step' => null,
             ]
         );
 
@@ -56,6 +75,8 @@ class DemoSeeder extends Seeder
                 'company' => 'Kopi Nusa',
                 'whatsapp' => '+62 812-3456-7890',
                 'needs_notes' => 'Membutuhkan website company profile untuk memperkenalkan brand kopi lokal, katalog menu, dan integrasi pemesanan via WhatsApp. Ingin tampilan hangat dan mudah diperbarui sendiri.',
+                'prospective_project_name' => 'Website Company Profile Kopi Nusa',
+                'prospective_project_description' => 'Website profil brand Kopi Nusa dengan katalog menu, cerita brand, dan integrasi pemesanan WhatsApp.',
                 'source' => Client::SOURCE_REFERRAL,
                 'status' => Client::STATUS_DEAL,
                 'referred_by' => 'Andra Wijaya',

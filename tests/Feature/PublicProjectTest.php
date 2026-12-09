@@ -195,6 +195,29 @@ class PublicProjectTest extends TestCase
         $this->assertDatabaseCount('revisions', 0);
     }
 
+    public function test_public_weekly_report_caps_lists_at_three_items_with_see_all(): void
+    {
+        $project = Project::factory()->create(['public_enabled' => true]);
+
+        foreach (range(1, 4) as $index) {
+            Task::factory()->done()->create([
+                'project_id' => $project->id,
+                'title' => 'Tugas selesai '.$index,
+                'phase' => 'desain',
+                'completed_at' => now(),
+            ]);
+        }
+
+        $response = $this->get(route('public.projects.show', $project->public_token));
+
+        $response->assertOk();
+        $response->assertSee('Selesai Minggu Ini');
+        $response->assertSee('Tugas selesai 4');
+        $response->assertSee('Lihat semua');
+        $response->assertSee('x-show="open"', false);
+        $response->assertSee('x-cloak', false);
+    }
+
     public function test_public_page_uses_no_dot_bullets_or_dot_status_markers(): void
     {
         $project = Project::factory()->create(['public_enabled' => true]);
@@ -217,6 +240,9 @@ class PublicProjectTest extends TestCase
         $response->assertDontSee('·', false);
         $response->assertDontSee('badge-dot', false);
         $response->assertDontSee('list-disc', false);
-        $response->assertSee('Terhambat');
+        $response->assertSee('Selesai');
+        $response->assertSee('Tertunda');
+        $response->assertDontSee('Terhambat');
+        $response->assertDontSee('Done');
     }
 }

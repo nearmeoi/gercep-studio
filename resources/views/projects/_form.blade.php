@@ -1,5 +1,6 @@
 @php
     $isEdit = $project->exists;
+    $conversionClient = $conversionClient ?? null;
     $selectedClient = old('client_id', $project->client_id);
 @endphp
 
@@ -7,9 +8,7 @@
     <div class="space-y-4 xl:col-span-8">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-info-soft text-brand-600">
-                    <x-icon name="folder" class="h-4 w-4" />
-                </span>
+                <x-icon name="folder" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Informasi proyek</h2>
                     <p class="text-[11px] text-muted">Ringkasan singkat yang juga tampil di halaman publik.</p>
@@ -22,17 +21,41 @@
                     <x-field-error name="name" />
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="client_id" class="label">Klien <span class="text-danger">*</span></label>
-                    <select id="client_id" name="client_id" required class="select @error('client_id') border-danger @enderror">
-                        <option value="">Pilih klien...</option>
-                        @foreach ($clients as $client)
-                            <option value="{{ $client->id }}" @selected((int) $selectedClient === $client->id)>
-                                {{ $client->name }}{{ $client->company ? ' — '.$client->company : '' }}{{ $client->status === 'deal' ? ' (Deal)' : '' }}
-                            </option>
+                    @if ($conversionClient)
+                        <label class="label">Klien</label>
+                        <div class="flex items-center gap-2.5 rounded-lg border border-line bg-surface-muted p-3">
+                            <x-avatar :user="null" :name="$conversionClient->name" size="h-8 w-8" text="text-[10px]" />
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-[12.5px] font-semibold text-ink">{{ $conversionClient->name }}</p>
+                                <p class="truncate text-[10.5px] text-muted">{{ $conversionClient->company ?: 'Tanpa perusahaan' }}</p>
+                            </div>
+                            <x-status-badge type="client" :status="$conversionClient->status" />
+                        </div>
+                        <p class="help-text">Proyek ini akan terhubung permanen dengan klien tersebut. Data referral klien otomatis terbaca di proyek.</p>
+                    @else
+                        <label for="client_id" class="label">Klien <span class="text-danger">*</span></label>
+                        <select id="client_id" name="client_id" required class="select @error('client_id') border-danger @enderror">
+                            <option value="">Pilih klien...</option>
+                            @foreach ($clients as $client)
+                                <option value="{{ $client->id }}" @selected((int) $selectedClient === $client->id)>
+                                    {{ $client->name }}{{ $client->company ? ' — '.$client->company : '' }}{{ $client->status === 'deal' ? ' (Deal)' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <x-field-error name="client_id" />
+                        <p class="help-text">Hanya nama klien yang disimpan untuk kebutuhan internal. Nama klien tidak tampil di halaman publik.</p>
+                    @endif
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="manager_id" class="label">Project Manager</label>
+                    <select id="manager_id" name="manager_id" class="select @error('manager_id') border-danger @enderror">
+                        <option value="">Belum ditentukan</option>
+                        @foreach (($managers ?? collect()) as $managerOption)
+                            <option value="{{ $managerOption->id }}" @selected((int) old('manager_id', $project->manager_id) === $managerOption->id)>{{ $managerOption->name }}</option>
                         @endforeach
                     </select>
-                    <x-field-error name="client_id" />
-                    <p class="help-text">Hanya nama klien yang disimpan untuk kebutuhan internal. Nama klien tidak tampil di halaman publik.</p>
+                    <x-field-error name="manager_id" />
+                    <p class="help-text">Project Manager dapat mengatur anggota tim dari tab Tim di halaman proyek.</p>
                 </div>
                 <div class="sm:col-span-2">
                     <label for="description" class="label">Deskripsi singkat</label>
@@ -63,9 +86,7 @@
 
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-soft text-[#5E4DB2]">
-                    <x-icon name="calendar" class="h-4 w-4" />
-                </span>
+                <x-icon name="calendar" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Jadwal &amp; status</h2>
                     <p class="text-[11px] text-muted">Timeline proyek dan posisi saat ini.</p>
@@ -98,9 +119,7 @@
     <div class="space-y-4 xl:col-span-4">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1F2F4] text-subtle">
-                    <x-icon name="globe" class="h-4 w-4" />
-                </span>
+                <x-icon name="globe" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Halaman publik</h2>
                     <p class="text-[11px] text-muted">Read-only, tanpa login.</p>
@@ -119,15 +138,8 @@
             </div>
         </section>
 
-        <section class="card p-4">
-            <button type="submit" class="btn-primary w-full justify-center">
-                <x-icon name="check" class="h-4 w-4" />
-                {{ $isEdit ? 'Simpan perubahan' : 'Buat proyek' }}
-            </button>
-            <a href="{{ $isEdit ? route('projects.show', $project) : route('projects.index') }}" class="btn-secondary mt-2 w-full justify-center">Batal</a>
-            @if ($isEdit)
-                <p class="mt-3 text-center text-[10px] text-faint">Progres dihitung otomatis dari status tugas.</p>
-            @endif
-        </section>
+        @if ($isEdit)
+            <p class="px-1 text-[10px] leading-4 text-faint">Progres dihitung otomatis dari status tugas.</p>
+        @endif
     </div>
 </div>

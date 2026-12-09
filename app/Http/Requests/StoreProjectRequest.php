@@ -24,6 +24,7 @@ class StoreProjectRequest extends FormRequest
     {
         return [
             'client_id' => ['required', 'integer', 'exists:clients,id'],
+            'manager_id' => ['nullable', 'integer', 'exists:users,id'],
             'name' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:5000'],
             'goal' => ['nullable', 'string', 'max:10000'],

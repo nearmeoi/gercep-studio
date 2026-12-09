@@ -20,9 +20,7 @@
     <div class="space-y-4 xl:col-span-8">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-info-soft text-brand-600">
-                    <x-icon name="user" class="h-4 w-4" />
-                </span>
+                <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Informasi klien</h2>
                     <p class="text-[11px] text-muted">Data utama dan kontak yang bisa dihubungi.</p>
@@ -40,9 +38,10 @@
                     <x-field-error name="company" />
                 </div>
                 <div>
-                    <label for="whatsapp" class="label">Nomor WhatsApp <span class="text-danger">*</span></label>
-                    <input id="whatsapp" name="whatsapp" type="text" value="{{ old('whatsapp', $client->whatsapp) }}" required maxlength="30" class="input @error('whatsapp') border-danger @enderror" placeholder="+62 812-3456-7890">
+                    <label for="whatsapp" class="label">Nomor WhatsApp</label>
+                    <input id="whatsapp" name="whatsapp" type="text" value="{{ old('whatsapp', $client->whatsapp) }}" maxlength="30" class="input @error('whatsapp') border-danger @enderror" placeholder="+62 812-3456-7890">
                     <x-field-error name="whatsapp" />
+                    <p class="help-text">Opsional. Tombol Hubungi WA disembunyikan jika nomor kosong.</p>
                 </div>
                 <div class="sm:col-span-2">
                     <label for="email" class="label">Email</label>
@@ -54,9 +53,30 @@
 
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-soft text-[#5E4DB2]">
-                    <x-icon name="file-text" class="h-4 w-4" />
-                </span>
+                <x-icon name="briefcase" class="h-4 w-4 shrink-0 text-faint" />
+                <div>
+                    <h2 class="card-title">Calon proyek</h2>
+                    <p class="text-[11px] text-muted">Dipakai untuk mengisi form saat klien berstatus Deal.</p>
+                </div>
+            </div>
+            <div class="field-section space-y-4">
+                <div>
+                    <label for="prospective_project_name" class="label">Nama calon proyek</label>
+                    <input id="prospective_project_name" name="prospective_project_name" type="text" value="{{ old('prospective_project_name', $client->prospective_project_name) }}" maxlength="160" class="input @error('prospective_project_name') border-danger @enderror" placeholder="Contoh: Website Company Profile">
+                    <x-field-error name="prospective_project_name" />
+                </div>
+                <div>
+                    <label for="prospective_project_description" class="label">Deskripsi calon proyek</label>
+                    <textarea id="prospective_project_description" name="prospective_project_description" rows="4" maxlength="5000" class="textarea @error('prospective_project_description') border-danger @enderror" placeholder="Gambaran singkat proyek yang diinginkan klien...">{{ old('prospective_project_description', $client->prospective_project_description) }}</textarea>
+                    <x-field-error name="prospective_project_description" />
+                    <p class="help-text">Opsional, boleh dikosongkan saat negosiasi. Data ini tidak tampil di halaman publik.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
+                <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Kebutuhan &amp; catatan</h2>
                     <p class="text-[11px] text-muted">Konteks penting untuk tim — tidak pernah tampil di halaman publik.</p>
@@ -70,22 +90,32 @@
             </div>
         </section>
 
-        @if ($isEdit)
+        @if ($isEdit && $client->status === \App\Models\Client::STATUS_DEAL)
             <section class="card border-dashed bg-[#FAFBFC] p-4">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex items-start gap-2.5">
-                        <span class="mt-0.5 flex h-7 w-7 items-center justify-center rounded-lg bg-white text-brand-600 shadow-sm">
-                            <x-icon name="folder" class="h-4 w-4" />
-                        </span>
+                        <x-icon name="folder" class="mt-0.5 h-4 w-4 shrink-0 text-faint" />
                         <div>
-                            <p class="text-[12px] font-semibold text-ink">Sudah deal? Lanjutkan ke proyek.</p>
-                            <p class="text-[10.5px] leading-5 text-muted">Buat proyek baru yang otomatis terhubung dengan klien ini.</p>
+                            @if ($client->convertedProject)
+                                <p class="text-[12px] font-semibold text-ink">Klien ini sudah dikonversi menjadi proyek.</p>
+                                <p class="text-[10.5px] leading-5 text-muted">Buka proyek hasil konversi untuk melihat progres dan detail pekerjaan.</p>
+                            @else
+                                <p class="text-[12px] font-semibold text-ink">Sudah deal? Lanjutkan ke proyek.</p>
+                                <p class="text-[10.5px] leading-5 text-muted">Nama dan deskripsi proyek akan terisi dari data calon proyek dan bisa diedit sebelum disimpan.</p>
+                            @endif
                         </div>
                     </div>
-                    <a href="{{ route('projects.create', ['client_id' => $client->id]) }}" class="btn-secondary btn-sm self-start sm:self-auto">
-                        <x-icon name="plus" class="h-3.5 w-3.5" />
-                        Buat proyek
-                    </a>
+                    @if ($client->convertedProject)
+                        <a href="{{ route('projects.show', $client->convertedProject) }}" class="btn-secondary btn-sm self-start sm:self-auto">
+                            <x-icon name="external-link" class="h-3.5 w-3.5" />
+                            Lihat proyek
+                        </a>
+                    @else
+                        <a href="{{ route('clients.projects.create', $client) }}" class="btn-secondary btn-sm self-start sm:self-auto">
+                            <x-icon name="plus" class="h-3.5 w-3.5" />
+                            Jadikan Proyek
+                        </a>
+                    @endif
                 </div>
             </section>
         @endif
@@ -94,9 +124,7 @@
     <div class="space-y-4 xl:col-span-4">
         <section class="card">
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#F1F2F4] text-subtle">
-                    <x-icon name="target" class="h-4 w-4" />
-                </span>
+                <x-icon name="target" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Status &amp; pipeline</h2>
                     <p class="text-[11px] text-muted">Posisi klien saat ini.</p>
@@ -132,9 +160,7 @@
 
         <section class="card" x-show="source === 'referral'" x-cloak>
             <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-soft text-[#5E4DB2]">
-                    <x-icon name="sparkles" class="h-4 w-4" />
-                </span>
+                <x-icon name="sparkles" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Referral &amp; komisi</h2>
                     <p class="text-[11px] text-muted">Hanya untuk klien dari referral.</p>
@@ -163,12 +189,12 @@
                         <x-field-error name="commission_rate" />
                     </div>
                 </div>
-                <div class="rounded-lg border border-purple-soft bg-purple-soft/60 p-3">
+                <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10.5px] font-semibold text-[#5E4DB2]">Komisi dihitung</span>
-                        <span class="text-[13px] font-bold tabular-nums text-[#5E4DB2]" x-text="formatRupiah(commissionAmount)">Rp 0</span>
+                        <span class="text-[10.5px] font-semibold text-muted">Komisi dihitung</span>
+                        <span class="text-[13px] font-bold tabular-nums text-ink" x-text="formatRupiah(commissionAmount)">Rp 0</span>
                     </div>
-                    <p class="mt-1 text-[10px] leading-4 text-[#5E4DB2]/70">Rate default 10% dari nilai proyek. Status komisi dapat diperbarui kapan saja.</p>
+                    <p class="mt-1 text-[10px] leading-4 text-faint">Rate default 10% dari nilai proyek. Status komisi dapat diperbarui kapan saja.</p>
                 </div>
                 <div>
                     <label for="commission_status" class="label">Status komisi</label>
@@ -182,18 +208,9 @@
             </div>
         </section>
 
-        <section class="card p-4">
-            <div class="flex flex-col gap-2">
-                <button type="submit" class="btn-primary w-full justify-center">
-                    <x-icon name="check" class="h-4 w-4" />
-                    {{ $isEdit ? 'Simpan perubahan' : 'Simpan klien' }}
-                </button>
-                <a href="{{ $isEdit ? route('clients.show', $client) : route('clients.index') }}" class="btn-secondary w-full justify-center">Batal</a>
-            </div>
-            <p class="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-faint">
-                <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
-                Data komisi dan catatan internal tidak akan pernah ditampilkan pada tautan publik.
-            </p>
-        </section>
+        <p class="flex items-start gap-1.5 px-1 text-[10px] leading-4 text-faint">
+            <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
+            Data komisi dan catatan internal tidak akan pernah ditampilkan pada tautan publik.
+        </p>
     </div>
 </div>

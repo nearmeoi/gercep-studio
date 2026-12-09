@@ -7,6 +7,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -17,16 +18,24 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        $users = User::query()
-            ->orderByRaw("CASE role WHEN 'director' THEN 1 ELSE 2 END")
+        $actor = auth()->user();
+        $visibleUsers = User::query();
+
+        if (! $actor->isSuperadmin()) {
+            $visibleUsers->where('role', '!=', User::ROLE_SUPERADMIN);
+        }
+
+        $users = (clone $visibleUsers)
+            ->orderByRaw("CASE role WHEN 'superadmin' THEN 0 WHEN 'director' THEN 1 ELSE 2 END")
             ->orderBy('name')
             ->paginate(12);
 
         $stats = [
-            'total' => User::count(),
-            'directors' => User::where('role', User::ROLE_DIRECTOR)->count(),
-            'staff' => User::where('role', User::ROLE_STAFF)->count(),
-            'inactive' => User::where('is_active', false)->count(),
+            'total' => (clone $visibleUsers)->count(),
+            'superadmins' => $actor->isSuperadmin() ? User::where('role', User::ROLE_SUPERADMIN)->count() : 0,
+            'directors' => (clone $visibleUsers)->where('role', User::ROLE_DIRECTOR)->count(),
+            'staff' => (clone $visibleUsers)->where('role', User::ROLE_STAFF)->count(),
+            'inactive' => (clone $visibleUsers)->where('is_active', false)->count(),
         ];
 
         return view('users.index', compact('users', 'stats'));
@@ -66,9 +75,16 @@ class UserController extends Controller
         $this->authorize('update', $user);
 
         $data = $request->validated();
+        $actor = $request->user();
 
-        if ($user->id === $request->user()->id) {
-            if ($data['role'] !== User::ROLE_DIRECTOR) {
+        if (! $actor->isSuperadmin() && $data['role'] === User::ROLE_SUPERADMIN) {
+            throw ValidationException::withMessages([
+                'role' => 'Anda tidak dapat menetapkan role Superadmin.',
+            ]);
+        }
+
+        if ($user->id === $actor->id) {
+            if ($data['role'] !== $user->role) {
                 throw ValidationException::withMessages([
                     'role' => 'Anda tidak dapat mengubah role akun sendiri.',
                 ]);
@@ -81,7 +97,7 @@ class UserController extends Controller
             }
         }
 
-        if ($user->role === User::ROLE_DIRECTOR && ($data['role'] !== User::ROLE_DIRECTOR || ! $data['is_active'])) {
+        if ($user->isDirector() && ($data['role'] !== User::ROLE_DIRECTOR || ! $data['is_active'])) {
             $otherActiveDirectors = User::query()
                 ->where('role', User::ROLE_DIRECTOR)
                 ->where('is_active', true)
@@ -91,6 +107,20 @@ class UserController extends Controller
             if ($otherActiveDirectors === 0) {
                 throw ValidationException::withMessages([
                     'role' => 'Minimal harus ada satu akun Direktur/Admin yang aktif.',
+                ]);
+            }
+        }
+
+        if ($user->isSuperadmin() && ($data['role'] !== User::ROLE_SUPERADMIN || ! $data['is_active'])) {
+            $otherActiveSuperadmins = User::query()
+                ->where('role', User::ROLE_SUPERADMIN)
+                ->where('is_active', true)
+                ->whereKeyNot($user->id)
+                ->count();
+
+            if ($otherActiveSuperadmins === 0) {
+                throw ValidationException::withMessages([
+                    'role' => 'Minimal harus ada satu akun Superadmin yang aktif.',
                 ]);
             }
         }

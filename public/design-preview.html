@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gercep Studio — Preview Desain</title>
+
+    <style>
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('./fonts/PlusJakartaSans-latin-ext.woff2') format('woff2');
+            font-weight: 200 800;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'Plus Jakarta Sans';
+            src: url('./fonts/PlusJakartaSans-latin.woff2') format('woff2');
+            font-weight: 200 800;
+            font-style: normal;
+            font-display: swap;
+        }
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+
+    <link rel="stylesheet" href="./css/design-preview.css">
+
+    <style>
+        /* Jira-inspired blue theme for this sandbox preview. */
+        .preview-rail { background: linear-gradient(180deg, #0748A6 0%, #0C3E8A 100%); }
+        .preview-sidebar { background-color: #F4F5F7; }
+
+        .preview-hero { background: linear-gradient(135deg, #0748A6 0%, #0C66E4 58%, #1868DB 100%); }
+        .preview-hero-shadow { box-shadow: 0 16px 40px -12px rgba(9, 30, 66, .45); }
+        .preview-glow-a { background: rgba(76, 154, 255, .32); }
+        .preview-glow-b { background: rgba(12, 102, 228, .38); }
+
+        .preview-hero-eyebrow { color: #B3D4FF; }
+        .preview-hero-sub { color: #DEEBFF; }
+        .preview-hero-muted { color: rgba(255, 255, 255, .8); }
+        .preview-hero-faint { color: rgba(255, 255, 255, .6); }
+        .preview-hero-icon { color: #79B8FF; }
+        .preview-hero-positive { color: #7EE2B8; }
+
+        .kpi-icon-orange { background-color: #C25100; color: #FFFFFF; }
+        .kpi-icon-pink { background-color: #B23A7E; color: #FFFFFF; }
+        .kpi-icon-green { background-color: #1F7A5C; color: #FFFFFF; }
+
+        .preview-sidebar .sidebar-link-active { background-color: #E9F2FF; color: #0C66E4; }
+        .preview-sidebar .sidebar-link-active:hover { background-color: #DEEBFF; color: #0055CC; }
+        .preview-rail .rail-action-active { background-color: rgba(255, 255, 255, .16); }
+        .preview-rail .rail-action:hover { background-color: rgba(255, 255, 255, .12); }
+        .preview-rail-avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, .28); }
+        .preview-rail-avatar:hover { box-shadow: 0 0 0 2px rgba(255, 255, 255, .58); }
+
+        .preview-hero .btn-primary { background-color: #FFFFFF; background-image: none; color: #0C66E4; }
+        .preview-hero .btn-primary:hover { background-color: #F4F5F7; background-image: none; color: #0055CC; }
+        .preview-hero .btn-primary:active { background-color: #EBECF0; background-image: none; color: #09326C; }
+
+        .btn-primary { background-color: #0C66E4; background-image: none; }
+        .btn-primary:hover { background-color: #0055CC; background-image: none; }
+        .btn-primary:active { background-color: #09326C; background-image: none; }
+
+        /* Notification popover */
+        .notif-panel {
+            position: absolute;
+            left: calc(100% + 1.25rem);
+            width: 320px;
+            overflow: hidden;
+            border: 1px solid #DFE1E6;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 12px 32px rgba(9, 30, 66, .14);
+        }
+        .notif-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 12px 12px 16px;
+            border-bottom: 1px solid #EBECF0;
+        }
+        .notif-head-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            line-height: 1.3;
+            color: #172B4D;
+        }
+        .notif-close {
+            display: inline-flex;
+            width: 28px;
+            height: 28px;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            color: #626F86;
+            transition: background-color .15s, color .15s;
+        }
+        .notif-close:hover { background: #F1F2F4; color: #172B4D; }
+        .notif-close:focus-visible { outline: 2px solid #0C66E4; outline-offset: 1px; }
+        .notif-body {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 9px 16px;
+            transition: background-color .15s;
+        }
+        .notif-item:hover { background: #F7F8F9; }
+        .notif-item:focus-visible { outline: 2px solid #0C66E4; outline-offset: -2px; background: #F7FAFF; }
+        .notif-dot-col {
+            display: flex;
+            width: 6px;
+            flex: none;
+            justify-content: center;
+            padding-top: 7px;
+        }
+        .notif-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #0C66E4;
+        }
+        .notif-content { min-width: 0; flex: 1; }
+        .notif-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .notif-title {
+            margin: 0;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #172B4D;
+        }
+        .notif-desc {
+            margin: 1px 0 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 11.5px;
+            line-height: 1.4;
+            color: #626F86;
+        }
+        .notif-time {
+            flex: none;
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #626F86;
+        }
+        .notif-foot {
+            border-top: 1px solid #EBECF0;
+            padding: 6px 10px;
+        }
+        .notif-mark {
+            border-radius: 6px;
+            padding: 5px 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #44546F;
+            transition: background-color .15s, color .15s;
+        }
+        .notif-mark:hover { background: #F1F2F4; color: #172B4D; }
+        .notif-mark:focus-visible { outline: 2px solid #0C66E4; outline-offset: 1px; }
+
+        /* Calendar popover */
+        .cal-panel { width: 320px; }
+        .cal-body { padding: 12px 12px 6px; }
+        .cal-month-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 2px 4px 10px;
+        }
+        .cal-month {
+            margin: 0;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            color: #172B4D;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+        .cal-dow {
+            display: flex;
+            height: 24px;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: #626F86;
+        }
+        .cal-day {
+            position: relative;
+            display: flex;
+            height: 30px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            color: #44546F;
+        }
+        .cal-day-today {
+            background: #0C66E4;
+            color: #fff;
+            font-weight: 700;
+        }
+        .cal-day-has::after {
+            content: "";
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            width: 4px;
+            height: 4px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: #0C66E4;
+        }
+        .cal-day-today.cal-day-has::after { background: #fff; }
+        .cal-agenda {
+            margin-top: 10px;
+            border-top: 1px solid #EBECF0;
+            padding: 10px 0 2px;
+        }
+        .cal-agenda-label {
+            margin: 0 0 4px;
+            padding: 0 4px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #626F86;
+        }
+        .cal-event {
+            display: flex;
+            gap: 10px;
+            border-radius: 8px;
+            padding: 7px 4px;
+            transition: background-color .15s;
+        }
+        .cal-event:hover { background: #F7F8F9; }
+        .cal-event:focus-visible { outline: 2px solid #0C66E4; outline-offset: -2px; background: #F7FAFF; }
+        .cal-event-time {
+            flex: none;
+            width: 36px;
+            padding-top: 1px;
+            font-size: 11px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: #0C66E4;
+        }
+        .cal-event-body { min-width: 0; flex: 1; }
+        .cal-event-title {
+            margin: 0;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #172B4D;
+        }
+        .cal-event-desc {
+            margin: 1px 0 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 11.5px;
+            line-height: 1.35;
+            color: #626F86;
+        }
+
+        /* The compiled preview CSS predates the gradient utility classes,
+           so restore the brand progress fill here. */
+        .progress-fill.bg-gradient-to-r {
+            background-color: #0C66E4;
+            background-image: linear-gradient(90deg, #0055CC 0%, #388BFF 100%);
+        }
+
+        /* ---------------------------------------------------------
+           PURPLE THEME VARIANT
+           Derived from the existing Atlassian purple tokens
+           (#8270DB, #5E4DB2, #F3F0FF), tuned a little stronger.
+           --------------------------------------------------------- */
+        .theme-purple .preview-rail { background: linear-gradient(180deg, #3B2180 0%, #2A1765 100%); }
+        .theme-purple .preview-hero { background: linear-gradient(135deg, #382178 0%, #5B2FBD 55%, #6D3FD6 100%); }
+        .theme-purple .preview-glow-a { background: rgba(167, 139, 250, .35); }
+        .theme-purple .preview-glow-b { background: rgba(109, 63, 214, .45); }
+
+        .theme-purple .preview-hero-eyebrow { color: #DCD2FF; }
+        .theme-purple .preview-hero-sub { color: #EFEAFF; }
+        .theme-purple .preview-hero-icon { color: #C9B8FF; }
+
+        .theme-purple .preview-sidebar .sidebar-link-active { background-color: #F4F0FF; color: #5B2FBD; }
+        .theme-purple .preview-sidebar .sidebar-link-active:hover { background-color: #EAE2FF; color: #4A239E; }
+
+        .theme-purple .bg-brand-500 { background-color: #6D3FD6; }
+        .theme-purple .text-brand-600 { color: #5B2FBD; }
+        .theme-purple .hover\:text-brand-700:hover { color: #4A239E; }
+        .theme-purple .group:hover .group-hover\:text-brand-600 { color: #5B2FBD; }
+        .theme-purple .from-brand-600 {
+            --tw-gradient-from: #5B2FBD var(--tw-gradient-from-position);
+            --tw-gradient-to: rgba(91, 47, 189, 0) var(--tw-gradient-to-position);
+        }
+        .theme-purple .to-brand-400 { --tw-gradient-to: #A78BFA var(--tw-gradient-to-position); }
+
+        .theme-purple .badge-blue { background-color: #F4F0FF; color: #5B2FBD; }
+        .theme-purple .progress-fill.bg-gradient-to-r {
+            background-color: #6D3FD6;
+            background-image: linear-gradient(90deg, #5B2FBD 0%, #A78BFA 100%);
+        }
+
+        .theme-purple .btn-primary {
+            background-color: #6D3FD6;
+            box-shadow: 0 1px 2px rgba(109, 63, 214, .36), inset 0 1px 0 rgba(255, 255, 255, .2);
+        }
+        .theme-purple .btn-primary:hover { background-color: #5B2FBD; }
+        .theme-purple .btn-primary:active { background-color: #4A239E; }
+        .theme-purple .preview-hero .btn-primary {
+            background-color: #FFFFFF;
+            color: #5B2FBD;
+            box-shadow: 0 1px 2px rgba(30, 20, 70, .18);
+        }
+        .theme-purple .preview-hero .btn-primary:hover { background-color: #F4F5F7; color: #4A239E; }
+        .theme-purple .preview-hero .btn-primary:active { background-color: #EBECF0; color: #3B2180; }
+
+        .theme-purple .btn-primary:focus-visible,
+        .theme-purple .btn-secondary:focus-visible,
+        .theme-purple .btn-glass:focus-visible,
+        .theme-purple .btn-ghost:focus-visible { --tw-ring-color: #A78BFA; }
+
+        .theme-purple .input:focus {
+            border-color: #6D3FD6;
+            box-shadow: 0 0 0 3px rgba(109, 63, 214, .2);
+        }
+
+        .theme-purple .notif-dot,
+        .theme-purple .cal-day-has::after { background-color: #6D3FD6; }
+        .theme-purple .cal-day-today { background-color: #6D3FD6; }
+        .theme-purple .cal-event-time { color: #5B2FBD; }
+        .theme-purple .notif-close:focus-visible,
+        .theme-purple .notif-mark:focus-visible,
+        .theme-purple .notif-item:focus-visible,
+        .theme-purple .cal-event:focus-visible { outline-color: #6D3FD6; }
+        .theme-purple .notif-item:focus-visible,
+        .theme-purple .cal-event:focus-visible { background-color: #F6F2FF; }
+
+        .theme-purple path[fill="#0C66E4"] { fill: #6D3FD6; }
+        .theme-purple stop[stop-color="#79B8FF"] { stop-color: #A78BFA; }
+        .theme-purple stop[stop-color="#0748A6"] { stop-color: #382178; }
+        .theme-purple circle[stroke="#79B8FF"] { stroke: #A78BFA; }
+
+        /* Theme switch (preview only) */
+        .theme-swatch {
+            width: 18px;
+            height: 18px;
+            flex: none;
+            border-radius: 999px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #DFE1E6;
+            transition: box-shadow .15s, transform .15s;
+        }
+        .theme-swatch:hover { transform: scale(1.08); }
+        .theme-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px #172B4D; }
+        .theme-swatch:focus-visible { outline: 2px solid #0C66E4; outline-offset: 2px; }
+        .theme-swatch-blue { background-color: #0C66E4; }
+        .theme-swatch-purple { background-color: #6D3FD6; }
+        .theme-purple .theme-swatch:focus-visible { outline-color: #6D3FD6; }
+    </style>
+
+    <script defer src="./js/alpine.min.js"></script>
+</head>
+<body class="min-h-screen bg-canvas" x-data="designSandbox()" :class="theme === 'purple' ? 'theme-purple' : ''">
+
+    <!-- =========================================================
+         INTERNAL APP SHELL
+         ========================================================= -->
+    <template x-if="activePage !== 'login'">
+        <div>
+            <!-- DARK RAIL (64px) -->
+            <aside class="fixed inset-y-0 left-0 z-40 hidden w-16 flex-col items-center preview-rail lg:flex">
+                <a href="#dashboard" @click.prevent="go('dashboard')" class="flex h-16 w-full shrink-0 items-center justify-center border-b border-white/10" title="Gercep Studio">
+                    <svg class="h-8 w-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="40" height="40" rx="11" fill="white" fill-opacity=".98" />
+                        <path d="M10.5 26.8 21.2 11.4h5.7L16.2 26.8h-5.7Z" fill="#0C66E4" fill-opacity=".96" />
+                        <path d="M17.2 29.4 27.9 14h5.7L23 29.4h-5.8Z" fill="#0C66E4" fill-opacity=".72" />
+                        <path d="M23.7 32 30.9 21h5.4l-7.2 11h-5.4Z" fill="#0C66E4" fill-opacity=".48" />
+                    </svg>
+                </a>
+
+                <div class="flex w-full flex-col items-center gap-1.5 px-2 py-4">
+                    <button type="button" class="rail-action" @click="globalSearch = true" title="Pencarian global (⌘K)">
+                        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </button>
+
+                    <div class="relative" @click.outside="notificationsOpen = false" @keydown.escape.window="notificationsOpen = false">
+                        <button type="button" class="rail-action" :class="notificationsOpen ? 'rail-action-active' : ''" @click="notificationsOpen = !notificationsOpen; scheduleOpen = false" :aria-expanded="notificationsOpen" aria-haspopup="dialog" :aria-label="notificationsRead ? 'Notifikasi' : 'Notifikasi, 2 belum dibaca'" title="Notifikasi">
+                            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                            <span x-show="!notificationsRead" aria-hidden="true" class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded bg-danger px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white/15">2</span>
+                        </button>
+
+                        <div x-show="notificationsOpen" x-cloak role="dialog" aria-label="Notifikasi" class="notif-panel absolute top-0 z-50">
+                            <div class="notif-head">
+                                <p class="notif-head-title">Notifikasi</p>
+                                <button type="button" class="notif-close" @click="notificationsOpen = false" aria-label="Tutup notifikasi">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                </button>
+                            </div>
+
+                            <div class="notif-body">
+                                <a href="#clients" @click.prevent="notificationsOpen = false; go('clients')" class="notif-item">
+                                    <span class="notif-dot-col" aria-hidden="true">
+                                        <span x-show="!notificationsRead" class="notif-dot"></span>
+                                    </span>
+                                    <div class="notif-content">
+                                        <div class="notif-row">
+                                            <p class="notif-title">Follow-up terlambat</p>
+                                            <span class="notif-time">3h</span>
+                                        </div>
+                                        <p class="notif-desc">Fajar Ramadhan · PT Sinar Mandiri</p>
+                                    </div>
+                                </a>
+
+                                <a href="#clients" @click.prevent="notificationsOpen = false; go('clients')" class="notif-item">
+                                    <span class="notif-dot-col" aria-hidden="true">
+                                        <span x-show="!notificationsRead" class="notif-dot"></span>
+                                    </span>
+                                    <div class="notif-content">
+                                        <div class="notif-row">
+                                            <p class="notif-title">Follow-up terlambat</p>
+                                            <span class="notif-time">1h</span>
+                                        </div>
+                                        <p class="notif-desc">Dewi Lestari · Kopi Senja Roastery</p>
+                                    </div>
+                                </a>
+
+                                <a href="#project-detail" @click.prevent="notificationsOpen = false; go('project-detail')" class="notif-item">
+                                    <span class="notif-dot-col" aria-hidden="true"></span>
+                                    <div class="notif-content">
+                                        <div class="notif-row">
+                                            <p class="notif-title">Tugas selesai</p>
+                                            <span class="notif-time">2h</span>
+                                        </div>
+                                        <p class="notif-desc">Bagas Nugroho menyelesaikan setup database.</p>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <div class="notif-foot">
+                                <button type="button" class="notif-mark" @click="notificationsRead = true" :disabled="notificationsRead" :class="notificationsRead ? 'cursor-default opacity-60' : ''" x-text="notificationsRead ? 'Semua sudah dibaca' : 'Tandai semua dibaca'">Tandai semua dibaca</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative" @click.outside="scheduleOpen = false" @keydown.escape.window="scheduleOpen = false">
+                        <button type="button" class="rail-action" :class="scheduleOpen ? 'rail-action-active' : ''" @click="scheduleOpen = !scheduleOpen; notificationsOpen = false" :aria-expanded="scheduleOpen" aria-haspopup="dialog" aria-label="Kalender" title="Kalender">
+                            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                        </button>
+
+                        <div x-show="scheduleOpen" x-cloak role="dialog" aria-label="Kalender" class="notif-panel cal-panel absolute top-0 z-50">
+                            <div class="notif-head">
+                                <p class="notif-head-title">Kalender</p>
+                                <button type="button" class="notif-close" @click="scheduleOpen = false" aria-label="Tutup kalender">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                </button>
+                            </div>
+
+                            <div class="cal-body">
+                                <div class="cal-month-row">
+                                    <p class="cal-month">Desember 2026</p>
+                                </div>
+
+                                <div class="cal-grid" role="group" aria-label="Kalender Desember 2026">
+                                    <span class="cal-dow">Sen</span>
+                                    <span class="cal-dow">Sel</span>
+                                    <span class="cal-dow">Rab</span>
+                                    <span class="cal-dow">Kam</span>
+                                    <span class="cal-dow">Jum</span>
+                                    <span class="cal-dow">Sab</span>
+                                    <span class="cal-dow">Min</span>
+
+                                    <span class="cal-day"></span>
+                                    <span class="cal-day">1</span>
+                                    <span class="cal-day">2</span>
+                                    <span class="cal-day">3</span>
+                                    <span class="cal-day">4</span>
+                                    <span class="cal-day">5</span>
+                                    <span class="cal-day">6</span>
+
+                                    <span class="cal-day">7</span>
+                                    <span class="cal-day cal-day-today" aria-current="date">8</span>
+                                    <span class="cal-day cal-day-has">9</span>
+                                    <span class="cal-day">10</span>
+                                    <span class="cal-day">11</span>
+                                    <span class="cal-day">12</span>
+                                    <span class="cal-day">13</span>
+
+                                    <span class="cal-day">14</span>
+                                    <span class="cal-day">15</span>
+                                    <span class="cal-day">16</span>
+                                    <span class="cal-day">17</span>
+                                    <span class="cal-day">18</span>
+                                    <span class="cal-day">19</span>
+                                    <span class="cal-day">20</span>
+
+                                    <span class="cal-day">21</span>
+                                    <span class="cal-day cal-day-has">22</span>
+                                    <span class="cal-day">23</span>
+                                    <span class="cal-day">24</span>
+                                    <span class="cal-day">25</span>
+                                    <span class="cal-day">26</span>
+                                    <span class="cal-day">27</span>
+
+                                    <span class="cal-day">28</span>
+                                    <span class="cal-day">29</span>
+                                    <span class="cal-day cal-day-has">30</span>
+                                    <span class="cal-day">31</span>
+                                    <span class="cal-day"></span>
+                                    <span class="cal-day"></span>
+                                    <span class="cal-day"></span>
+                                </div>
+
+                                <div class="cal-agenda">
+                                    <p class="cal-agenda-label">Agenda hari ini</p>
+
+                                    <a href="#clients" @click.prevent="scheduleOpen = false; go('clients')" class="cal-event">
+                                        <span class="cal-event-time">09.00</span>
+                                        <div class="cal-event-body">
+                                            <p class="cal-event-title">Follow-up Fajar Ramadhan</p>
+                                            <p class="cal-event-desc">PT Sinar Mandiri</p>
+                                        </div>
+                                    </a>
+
+                                    <a href="#project-detail" @click.prevent="scheduleOpen = false; go('project-detail')" class="cal-event">
+                                        <span class="cal-event-time">13.30</span>
+                                        <div class="cal-event-body">
+                                            <p class="cal-event-title">Review desain website</p>
+                                            <p class="cal-event-desc">Website Kopi Nusantara</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-auto flex w-full flex-col items-center gap-2 px-2 pb-4">
+                    <span class="my-1 h-px w-7 bg-white/10"></span>
+                    <button type="button" @click="go('login')" class="preview-rail-avatar flex h-9 w-9 items-center justify-center rounded-full bg-white text-[11px] font-bold text-brand-600 transition" title="Lihat halaman Login">RP</button>
+                </div>
+            </aside>
+
+            <!-- TINTED SIDEBAR (252px) -->
+            <aside class="fixed inset-y-0 left-16 z-30 hidden w-[252px] border-r border-line preview-sidebar lg:block" :style="sidebarCollapsed ? 'display: none' : ''">
+                <div class="flex h-full flex-col">
+                    <div class="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
+                        <div class="min-w-0">
+                            <p class="truncate text-[14.5px] font-bold tracking-[-0.015em] text-ink">Gercep Studio</p>
+                            <p class="truncate text-[11px] font-medium text-muted">Client &amp; Project Hub</p>
+                        </div>
+                        <button type="button" class="icon-btn -mr-1.5 shrink-0" @click="sidebarCollapsed = true" title="Ciutkan sidebar">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                    </div>
+
+                    <nav class="flex-1 overflow-y-auto px-3.5 py-5">
+                        <p class="sidebar-label">MENU</p>
+                        <div class="mt-1 space-y-1">
+                            <a href="#dashboard" @click.prevent="go('dashboard')" class="sidebar-link" :class="activePage === 'dashboard' ? 'sidebar-link-active' : ''">
+                                <span x-show="activePage === 'dashboard'" class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-500"></span>
+                                <svg class="h-[17px] w-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                                <span>Dashboard</span>
+                            </a>
+
+                            <a href="#clients" @click.prevent="go('clients')" class="sidebar-link" :class="activePage === 'clients' ? 'sidebar-link-active' : ''">
+                                <span x-show="activePage === 'clients'" class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-500"></span>
+                                <svg class="h-[17px] w-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                <span>Klien</span>
+                                <span class="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-danger px-1.5 text-[11px] font-bold tabular-nums text-white">2</span>
+                            </a>
+
+                            <a href="#projects" @click.prevent="go('projects')" class="sidebar-link" :class="activePage === 'projects' || activePage === 'project-detail' ? 'sidebar-link-active' : ''">
+                                <span x-show="activePage === 'projects' || activePage === 'project-detail'" class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-500"></span>
+                                <svg class="h-[17px] w-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                                <span>Proyek</span>
+                                <span class="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-brand-500 px-1.5 text-[11px] font-bold tabular-nums text-white">3</span>
+                            </a>
+                        </div>
+
+                        <p class="sidebar-label mt-7">AKSES</p>
+                        <div class="mt-1 space-y-1">
+                            <a href="#login" @click.prevent="go('login')" class="sidebar-link">
+                                <svg class="h-[17px] w-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+                                <span>Halaman Login</span>
+                            </a>
+                        </div>
+                    </nav>
+
+                    <div class="shrink-0 border-t border-line px-5 py-3.5">
+                        <div class="flex items-center justify-between text-[11.5px]">
+                            <span class="font-semibold text-subtle">Direktur / Admin</span>
+                            <span class="badge badge-green">Aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MAIN WRAPPER -->
+            <div class="min-h-screen transition-[padding-left] duration-200 lg:pl-[var(--sidebar-offset)]" :style="`--sidebar-offset: ${sidebarCollapsed ? '64px' : '316px'}`">
+
+                <!-- TOPBAR -->
+                <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+                    <button type="button" class="icon-btn -ml-1 lg:hidden" @click="mobileNav = !mobileNav" aria-label="Buka menu">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+                    </button>
+
+                    <button type="button" class="icon-btn -ml-1 hidden" :class="sidebarCollapsed ? 'lg:inline-flex' : 'lg:hidden'" @click="sidebarCollapsed = false" title="Buka sidebar">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+
+                    <div class="hidden items-center gap-2 text-xs sm:flex">
+                        <span class="font-semibold text-ink">Gercep Studio</span>
+                        <span class="text-faint">/</span>
+                        <span class="font-medium text-muted" x-text="pageLabel()">Dashboard</span>
+                    </div>
+
+                    <button type="button" @click="globalSearch = true" class="hidden md:flex items-center gap-2.5 ml-4 w-56 rounded-xl border border-line bg-slate-50 px-3 py-1.5 text-[12px] text-muted transition hover:border-slate-300 hover:bg-white">
+                        <svg class="h-3.5 w-3.5 text-faint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <span class="flex-1 text-left">Cari cepat...</span>
+                        <kbd class="text-[10px] font-bold text-faint">⌘K</kbd>
+                    </button>
+
+                    <div class="ml-auto flex items-center gap-2">
+                        <div class="relative" @click.outside="quickCreate = false">
+                            <button type="button" class="btn-primary btn-sm" @click="quickCreate = !quickCreate">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                <span class="hidden sm:inline">Buat</span>
+                            </button>
+                            <div x-show="quickCreate" x-cloak x-transition class="absolute right-0 z-50 mt-2 w-48 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-pop">
+                                <a href="#clients" @click.prevent="quickCreate=false; go('clients')" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-subtle hover:bg-slate-50 hover:text-ink">
+                                    Klien baru
+                                </a>
+                                <a href="#projects" @click.prevent="quickCreate=false; go('projects')" class="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-semibold text-subtle hover:bg-slate-50 hover:text-ink">
+                                    Proyek baru
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="h-5 w-px bg-line hidden sm:block"></div>
+
+                        <button type="button" class="flex items-center gap-2.5 rounded-xl py-1 pl-1 pr-2 transition hover:bg-slate-100/80">
+                            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold text-white">RP</span>
+                            <div class="hidden text-left sm:block">
+                                <p class="max-w-[130px] truncate text-[12px] font-semibold leading-4 text-ink">Rizky Pratama</p>
+                                <p class="text-[10px] font-medium leading-3.5 text-muted">DIR-001</p>
+                            </div>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- MOBILE NAV -->
+                <div x-show="mobileNav" x-cloak class="border-b border-line bg-white px-4 py-3 lg:hidden">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" @click="go('dashboard'); mobileNav=false" class="btn-secondary btn-sm">Dashboard</button>
+                        <button type="button" @click="go('clients'); mobileNav=false" class="btn-secondary btn-sm">Klien</button>
+                        <button type="button" @click="go('projects'); mobileNav=false" class="btn-secondary btn-sm">Proyek</button>
+                        <button type="button" @click="go('project-detail'); mobileNav=false" class="btn-secondary btn-sm">Detail</button>
+                        <button type="button" @click="go('login'); mobileNav=false" class="btn-secondary btn-sm">Login</button>
+                    </div>
+                </div>
+
+                <!-- MAIN CONTENT -->
+                <main class="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+
+                    <!-- ==================== PAGE: DASHBOARD ==================== -->
+                    <div x-show="activePage === 'dashboard'" class="space-y-6">
+
+                        <!-- COMPACT HIGH-CONTRAST BLUE HERO HEADER -->
+                        <section class="relative overflow-hidden rounded-2xl preview-hero px-6 py-6 text-white preview-hero-shadow sm:px-8">
+                            <div class="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full preview-glow-a blur-3xl"></div>
+                            <div class="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full preview-glow-b blur-3xl"></div>
+                            <svg class="pointer-events-none absolute right-0 top-0 h-full w-1/2 opacity-20" viewBox="0 0 400 200" fill="none" preserveAspectRatio="none">
+                                <path d="M120 -20 C 180 60, 80 120, 210 220 L 420 220 L 420 -20 Z" fill="url(#hero-wave-grad)" />
+                                <defs>
+                                    <linearGradient id="hero-wave-grad" x1="120" y1="0" x2="400" y2="200" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#79B8FF" />
+                                        <stop offset="1" stop-color="#0748A6" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+
+                            <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-[11.5px] font-semibold uppercase tracking-[0.08em] preview-hero-eyebrow">Senin, 07 Desember 2026</p>
+                                    <h1 class="mt-1.5 text-[26px] font-bold tracking-[-0.03em] text-white sm:text-[28px]">Ringkasan hari ini</h1>
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-3 text-[12.5px] font-medium preview-hero-sub">
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="h-3.5 w-3.5 text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                            <span><strong class="font-semibold text-white">2</strong> follow-up terlambat</span>
+                                        </span>
+                                        <span class="h-3.5 w-px bg-white/20"></span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="h-3.5 w-3.5 preview-hero-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                                            <span><strong class="font-semibold text-white">3</strong> proyek aktif berjalan</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <a href="#clients" @click.prevent="go('clients')" class="btn-primary">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                                        Tambah klien
+                                    </a>
+                                    <a href="#projects" @click.prevent="go('projects')" class="btn-glass">
+                                        Proyek baru
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- 4 MINIMAL HIGH-CONTRAST KPI CARDS -->
+                        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                            <a href="#clients" @click.prevent="go('clients')" class="card-interactive p-5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Lead baru</p>
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-lg kpi-icon-orange">
+                                        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                                    </span>
+                                </div>
+                                <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">4</p>
+                                <p class="mt-2 text-[12px] text-muted">Menunggu dihubungi</p>
+                            </a>
+
+                            <a href="#clients" @click.prevent="go('clients')" class="card-interactive p-5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Negosiasi</p>
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-lg kpi-icon-pink">
+                                        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+                                    </span>
+                                </div>
+                                <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">3</p>
+                                <p class="mt-2 text-[12px] text-muted">Dalam penawaran</p>
+                            </a>
+
+                            <a href="#clients" @click.prevent="go('clients')" class="card-interactive p-5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Deal</p>
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-lg kpi-icon-green">
+                                        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                                    </span>
+                                </div>
+                                <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">7</p>
+                                <p class="mt-2 text-[12px] text-muted">Klien closing</p>
+                            </a>
+
+                            <a href="#clients" @click.prevent="go('clients')" class="card-interactive border-danger/50 bg-white p-5">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-danger">Terlambat</p>
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-danger text-white">
+                                        <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                    </span>
+                                </div>
+                                <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-danger">2</p>
+                                <p class="mt-2 text-[12px] font-semibold text-danger">Perlu follow-up</p>
+                            </a>
+                        </div>
+
+                        <!-- PROYEK BERJALAN + FOLLOW-UP TERLAMBAT -->
+                        <div class="grid gap-5 xl:grid-cols-12">
+                            <section class="card overflow-hidden xl:col-span-8">
+                                <div class="flex items-center justify-between border-b border-line-soft px-6 py-4">
+                                    <div>
+                                        <h2 class="card-title">Proyek berjalan</h2>
+                                        <p class="mt-0.5 text-[12px] text-muted">Progres otomatis dari tugas berstatus Done.</p>
+                                    </div>
+                                    <a href="#projects" @click.prevent="go('projects')" class="btn-ghost btn-sm">Semua →</a>
+                                </div>
+                                <div class="divide-y divide-line-soft">
+                                    <template x-for="p in activeProjects" :key="p.id">
+                                        <a href="#project-detail" @click.prevent="go('project-detail')" class="group flex items-center gap-4 px-6 py-4 transition hover:bg-slate-50/80">
+                                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-[12px] font-bold text-white" x-text="p.code"></span>
+
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex items-center gap-2">
+                                                    <p class="truncate text-[14px] font-bold text-ink group-hover:text-brand-600" x-text="p.name"></p>
+                                                </div>
+                                                <div class="meta-row mt-1">
+                                                    <span class="font-medium text-muted" x-text="p.client"></span>
+                                                    <span class="meta-sep"></span>
+                                                    <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-ink" x-text="p.phase"></span>
+                                                </div>
+
+                                                <div class="mt-2.5 flex items-center gap-3">
+                                                    <div class="progress-track flex-1">
+                                                        <div class="progress-fill bg-gradient-to-r from-brand-600 to-brand-400" :style="`width: ${p.progress}%`"></div>
+                                                    </div>
+                                                    <span class="w-9 text-right text-[12px] font-bold tabular-nums text-ink" x-text="p.progress + '%'"></span>
+                                                </div>
+                                            </div>
+
+                                            <div class="hidden shrink-0 text-right sm:block">
+                                                <p class="text-[12px] font-semibold text-subtle" x-text="`${p.done}/${p.total} tugas`"></p>
+                                                <p class="mt-1 text-[11.5px]" :class="p.overdue ? 'font-bold text-[#B91C1C]' : 'text-muted'" x-text="p.deadline"></p>
+                                            </div>
+                                        </a>
+                                    </template>
+                                </div>
+                            </section>
+
+                            <section class="card overflow-hidden xl:col-span-4">
+                                <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
+                                    <div>
+                                        <h2 class="card-title">Follow-up terlambat</h2>
+                                        <p class="mt-0.5 text-[12px] text-muted">Jadwal yang terlewat.</p>
+                                    </div>
+                                    <span class="badge badge-red">2</span>
+                                </div>
+                                <div class="divide-y divide-line-soft">
+                                    <a href="#clients" @click.prevent="go('clients')" class="flex items-center gap-3 px-5 py-4 transition hover:bg-red-50/40">
+                                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-ink">FR</span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-[13px] font-bold text-ink">Fajar Ramadhan</p>
+                                            <p class="truncate text-[11.5px] text-muted">PT Sinar Mandiri</p>
+                                        </div>
+                                        <span class="text-[11.5px] font-bold text-[#B91C1C]">-3h</span>
+                                    </a>
+
+                                    <a href="#clients" @click.prevent="go('clients')" class="flex items-center gap-3 px-5 py-4 transition hover:bg-red-50/40">
+                                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-ink">DL</span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-[13px] font-bold text-ink">Dewi Lestari</p>
+                                            <p class="truncate text-[11.5px] text-muted">Kopi Senja Roastery</p>
+                                        </div>
+                                        <span class="text-[11.5px] font-bold text-[#B91C1C]">-1h</span>
+                                    </a>
+                                </div>
+                                <div class="border-t border-line-soft px-5 py-3">
+                                    <a href="#clients" @click.prevent="go('clients')" class="block text-center text-[12px] font-semibold text-brand-600 hover:text-brand-700">
+                                        Tindaklanjuti semua →
+                                    </a>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- FOLLOW-UP HARI INI + PULSE MINGGU INI (BERSIH TANPA KOTAK WARNA BERLEBIH) -->
+                        <div class="grid gap-5 xl:grid-cols-12">
+                            <section class="card overflow-hidden xl:col-span-6">
+                                <div class="flex items-center justify-between border-b border-line-soft px-6 py-4">
+                                    <div>
+                                        <h2 class="card-title">Follow-up hari ini</h2>
+                                        <p class="mt-0.5 text-[12px] text-muted">07 Desember 2026</p>
+                                    </div>
+                                    <span class="badge badge-gray">2 klien</span>
+                                </div>
+                                <div class="divide-y divide-line-soft">
+                                    <a href="#clients" @click.prevent="go('clients')" class="flex items-center gap-3.5 px-6 py-3.5 transition hover:bg-slate-50/80">
+                                    <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold text-white">AK</span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-[13px] font-semibold text-ink">Andi Kurniawan</p>
+                                        <p class="truncate text-[11.5px] text-muted">Klinik Sehat Sentosa</p>
+                                    </div>
+                                    <span class="badge badge-yellow">Negosiasi</span>
+                                </a>
+                                <a href="#clients" @click.prevent="go('clients')" class="flex items-center gap-3.5 px-6 py-3.5 transition hover:bg-slate-50/80">
+                                    <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-bold text-ink">NS</span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="truncate text-[13px] font-semibold text-ink">Nadia Safira</p>
+                                            <p class="truncate text-[11.5px] text-muted">Studio Arsitek Ruang</p>
+                                        </div>
+                                        <span class="badge badge-teal">Dihubungi</span>
+                                    </a>
+                                </div>
+                            </section>
+
+                            <section class="card overflow-hidden xl:col-span-6">
+                                <div class="flex items-center justify-between border-b border-line-soft px-6 py-4">
+                                    <div>
+                                        <h2 class="card-title">Pulse minggu ini</h2>
+                                        <p class="mt-0.5 text-[12px] text-muted">Ringkasan tugas dari seluruh proyek.</p>
+                                    </div>
+                                    <span class="text-[12px] font-semibold text-muted">24 tugas</span>
+                                </div>
+
+                                <div class="px-6 pt-5 pb-2">
+                                    <div class="flex h-2 w-full overflow-hidden rounded-full bg-slate-100 gap-0.5">
+                                        <div class="bg-[#15803D] rounded-l-full" style="width: 37.5%"></div>
+                                        <div class="bg-gradient-to-r from-brand-600 to-brand-400" style="width: 58.3%"></div>
+                                        <div class="bg-danger rounded-r-full" style="width: 4.2%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 divide-x divide-line-soft">
+                                    <div class="px-6 py-4">
+                                        <p class="text-[11.5px] font-semibold text-[#15803D]">Selesai</p>
+                                        <p class="mt-1.5 text-[28px] font-bold leading-none tabular-nums text-ink">9</p>
+                                    </div>
+                                    <div class="px-6 py-4">
+                                        <p class="text-[11.5px] font-semibold text-brand-600">Berjalan</p>
+                                        <p class="mt-1.5 text-[28px] font-bold leading-none tabular-nums text-ink">14</p>
+                                    </div>
+                                    <div class="px-6 py-4">
+                                        <p class="text-[11.5px] font-semibold text-[#B91C1C]">Terhambat</p>
+                                        <p class="mt-1.5 text-[28px] font-bold leading-none tabular-nums text-ink">1</p>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+
+                        <!-- KLIEN TERBARU TABLE -->
+                        <section class="card overflow-hidden">
+                            <div class="flex items-center justify-between border-b border-line-soft px-6 py-4">
+                                <div>
+                                    <h2 class="card-title">Klien terbaru</h2>
+                                </div>
+                                <a href="#clients" @click.prevent="go('clients')" class="btn-ghost btn-sm">Semua klien →</a>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[640px] text-left">
+                                    <thead class="table-head">
+                                        <tr>
+                                            <th class="px-6 py-3">Klien</th>
+                                            <th class="px-6 py-3">Sumber</th>
+                                            <th class="px-6 py-3">Status</th>
+                                            <th class="px-6 py-3">Follow-up</th>
+                                            <th class="px-6 py-3"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="c in clients" :key="c.name">
+                                            <tr class="table-row">
+                                                <td class="px-6 py-3.5">
+                                                    <div class="flex items-center gap-3">
+                                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold" :class="c.avatarClass" x-text="c.initials"></span>
+                                                        <div class="min-w-0">
+                                                            <p class="truncate text-[13px] font-semibold text-ink" x-text="c.name"></p>
+                                                            <p class="truncate text-[11.5px] text-muted" x-text="c.company"></p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-3.5">
+                                                    <span class="text-[12px] font-medium text-subtle" x-text="c.source"></span>
+                                                </td>
+                                                <td class="px-6 py-3.5">
+                                                    <span class="badge" :class="c.statusClass" x-text="c.status"></span>
+                                                </td>
+                                                <td class="px-6 py-3.5">
+                                                    <span class="text-[12px]" :class="c.overdue ? 'font-bold text-[#B91C1C]' : 'text-subtle'" x-text="c.followUp"></span>
+                                                </td>
+                                                <td class="px-6 py-3.5 text-right">
+                                                    <a href="#clients" @click.prevent="go('clients')" class="text-[12px] font-semibold text-brand-600 hover:text-brand-700">Buka</a>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- ==================== PAGE: KLIEN ==================== -->
+                    <div x-show="activePage === 'clients'" x-cloak class="space-y-5">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <h1 class="text-[26px] font-bold tracking-[-0.03em] text-ink">Klien</h1>
+                                <p class="mt-0.5 text-[13px] text-muted">Kelola pipeline dan jadwal follow-up.</p>
+                            </div>
+                            <button type="button" class="btn-primary self-start sm:self-auto">+ Tambah klien</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" @click="clientFilter = ''" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition" :class="clientFilter === '' ? 'bg-brand-500 text-white' : 'bg-white text-subtle border border-line hover:bg-slate-50'">Semua (4)</button>
+                            <button type="button" @click="clientFilter = 'Baru'" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition" :class="clientFilter === 'Baru' ? 'bg-brand-500 text-white' : 'bg-white text-subtle border border-line hover:bg-slate-50'">Baru (1)</button>
+                            <button type="button" @click="clientFilter = 'Dihubungi'" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition" :class="clientFilter === 'Dihubungi' ? 'bg-brand-500 text-white' : 'bg-white text-subtle border border-line hover:bg-slate-50'">Dihubungi (1)</button>
+                            <button type="button" @click="clientFilter = 'Negosiasi'" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition" :class="clientFilter === 'Negosiasi' ? 'bg-brand-500 text-white' : 'bg-white text-subtle border border-line hover:bg-slate-50'">Negosiasi (1)</button>
+                            <button type="button" @click="clientFilter = 'Deal'" class="rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition" :class="clientFilter === 'Deal' ? 'bg-brand-500 text-white' : 'bg-white text-subtle border border-line hover:bg-slate-50'">Deal (1)</button>
+                        </div>
+
+                        <div class="card overflow-hidden">
+                            <div class="border-b border-line-soft p-3">
+                                <input type="search" x-model="clientSearch" placeholder="Cari nama atau perusahaan..." class="input">
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[700px] text-left">
+                                    <thead class="table-head">
+                                        <tr>
+                                            <th class="px-6 py-3">Klien</th>
+                                            <th class="px-6 py-3">Kontak</th>
+                                            <th class="px-6 py-3">Sumber</th>
+                                            <th class="px-6 py-3">Status</th>
+                                            <th class="px-6 py-3">Follow-up</th>
+                                            <th class="px-6 py-3">Proyek</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="c in filteredClients()" :key="c.name">
+                                            <tr class="table-row">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center gap-3">
+                                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold" :class="c.avatarClass" x-text="c.initials"></span>
+                                                        <div>
+                                                            <p class="text-[13px] font-bold text-ink" x-text="c.name"></p>
+                                                            <p class="text-[11.5px] text-muted" x-text="c.company"></p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <p class="text-[12px] font-medium text-subtle" x-text="c.phone"></p>
+                                                    <p class="text-[11px] text-muted" x-text="c.email"></p>
+                                                </td>
+                                                <td class="px-6 py-4 text-[12px] text-subtle" x-text="c.source"></td>
+                                                <td class="px-6 py-4">
+                                                    <span class="badge" :class="c.statusClass" x-text="c.status"></span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="text-[12px]" :class="c.overdue ? 'font-bold text-[#B91C1C]' : 'text-subtle'" x-text="c.followUp"></span>
+                                                </td>
+                                                <td class="px-6 py-4 text-[12px] font-medium text-subtle" x-text="c.projects"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ==================== PAGE: PROYEK ==================== -->
+                    <div x-show="activePage === 'projects'" x-cloak class="space-y-5">
+                        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                            <div>
+                                <h1 class="text-[26px] font-bold tracking-[-0.03em] text-ink">Proyek</h1>
+                                <p class="mt-0.5 text-[13px] text-muted">Pantau progres dan fase pekerjaan.</p>
+                            </div>
+                            <button type="button" class="btn-primary self-start sm:self-auto">+ Proyek baru</button>
+                        </div>
+
+                        <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                            <template x-for="p in activeProjects" :key="p.id">
+                                <a href="#project-detail" @click.prevent="go('project-detail')" class="card-interactive group flex flex-col p-5">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-[12px] font-bold text-white" x-text="p.code"></span>
+                                        <span class="badge badge-blue" x-text="p.phase"></span>
+                                    </div>
+
+                                    <h2 class="mt-4 text-[15px] font-bold text-ink group-hover:text-brand-600" x-text="p.name"></h2>
+                                    <p class="mt-0.5 text-[12px] text-muted" x-text="p.client"></p>
+                                    <p class="mt-2 line-clamp-2 text-[12px] leading-relaxed text-subtle" x-text="p.desc"></p>
+
+                                    <div class="mt-5">
+                                        <div class="mb-1.5 flex items-center justify-between">
+                                            <span class="text-[11px] font-medium text-muted">Progres</span>
+                                            <span class="text-[12px] font-bold tabular-nums text-ink" x-text="p.progress + '%'"></span>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill bg-gradient-to-r from-brand-600 to-brand-400" :style="`width: ${p.progress}%`"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-5 flex items-center justify-between gap-2 border-t border-line-soft pt-3.5 text-[11.5px]">
+                                        <span class="text-muted" x-text="`${p.done}/${p.total} tugas`"></span>
+                                        <span :class="p.overdue ? 'font-bold text-[#B91C1C]' : 'text-muted'" x-text="p.deadline"></span>
+                                    </div>
+                                </a>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ==================== PAGE: DETAIL PROYEK ==================== -->
+                    <div x-show="activePage === 'project-detail'" x-cloak class="space-y-6">
+                        <section class="relative overflow-hidden rounded-2xl preview-hero p-6 text-white preview-hero-shadow sm:p-8">
+                            <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full preview-glow-a blur-3xl"></div>
+
+                            <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 text-[11.5px] preview-hero-muted">
+                                        <a href="#projects" @click.prevent="go('projects')" class="hover:text-white">Proyek</a>
+                                        <span>/</span>
+                                        <span class="text-white">Website Kopi Nusantara</span>
+                                    </div>
+                                    <h1 class="mt-2.5 text-[26px] font-bold tracking-[-0.03em] text-white sm:text-[30px]">Website Kopi Nusantara</h1>
+                                    <div class="mt-2 flex flex-wrap items-center gap-3 text-[12.5px] preview-hero-muted">
+                                        <span class="font-medium text-white/90">PT Kopi Nusantara</span>
+                                        <span class="h-3.5 w-px bg-white/20"></span>
+                                        <span class="inline-flex items-center gap-1.5">
+                                            <svg class="h-3.5 w-3.5 preview-hero-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                                            Target 22 Des 2026 (15 hari lagi)
+                                        </span>
+                                    </div>
+
+                                    <div class="mt-5 flex flex-wrap items-center gap-2">
+                                        <button type="button" class="btn-glass btn-sm">Minggu ini</button>
+                                        <button type="button" class="btn-glass btn-sm">Laporan PDF</button>
+                                        <button type="button" class="btn-glass btn-sm">Salin tautan publik</button>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-4">
+                                    <div class="relative h-24 w-24 shrink-0">
+                                        <svg viewBox="0 0 120 120" class="h-24 w-24 -rotate-90">
+                                            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="9" />
+                                            <circle cx="60" cy="60" r="52" fill="none" stroke="#79B8FF" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="107.8" />
+                                        </svg>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                            <span class="text-[22px] font-bold leading-none tabular-nums text-white">67%</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-left">
+                                        <p class="text-[11px] font-semibold uppercase tracking-wider preview-hero-faint">Tugas</p>
+                                        <p class="mt-1 text-[20px] font-bold tabular-nums text-white">8 / 12</p>
+                                        <p class="mt-0.5 text-[11.5px] preview-hero-positive">+3 minggu ini</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <div class="border-b border-line">
+                            <nav class="flex items-center gap-6">
+                                <a href="#" @click.prevent class="tab-link tab-link-active">Semua tugas</a>
+                                <a href="#" @click.prevent class="tab-link">Minggu ini</a>
+                                <a href="#" @click.prevent class="tab-link">Laporan mingguan</a>
+                            </nav>
+                        </div>
+
+                        <div class="grid gap-5 xl:grid-cols-12">
+                            <div class="space-y-5 xl:col-span-8">
+                                <section class="card overflow-hidden">
+                                    <div class="grid divide-y divide-line-soft sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                                        <div class="p-4">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-[12px] font-bold text-ink">Discovery</p>
+                                                <span class="text-[11.5px] font-bold text-[#15803D]">100%</span>
+                                            </div>
+                                            <div class="progress-track mt-2.5 h-1.5"><div class="progress-fill bg-emerald-500" style="width: 100%"></div></div>
+                                        </div>
+                                        <div class="p-4">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-[12px] font-bold text-ink">Design</p>
+                                                <span class="text-[11.5px] font-bold text-[#15803D]">100%</span>
+                                            </div>
+                                            <div class="progress-track mt-2.5 h-1.5"><div class="progress-fill bg-emerald-500" style="width: 100%"></div></div>
+                                        </div>
+                                        <div class="bg-blue-50/40 p-4">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-[12px] font-bold text-brand-600">Development</p>
+                                                <span class="text-[11.5px] font-bold text-brand-600">50%</span>
+                                            </div>
+                                            <div class="progress-track mt-2.5 h-1.5"><div class="progress-fill bg-brand-500" style="width: 50%"></div></div>
+                                        </div>
+                                        <div class="p-4">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-[12px] font-bold text-muted">Launch</p>
+                                                <span class="text-[11.5px] font-bold text-muted">0%</span>
+                                            </div>
+                                            <div class="progress-track mt-2.5 h-1.5"><div class="progress-fill bg-brand-500" style="width: 0%"></div></div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="card overflow-hidden">
+                                    <div class="flex items-center justify-between border-b border-line-soft px-6 py-4">
+                                        <h2 class="card-title">Fase Development</h2>
+                                        <button type="button" class="btn-secondary btn-sm">+ Tugas</button>
+                                    </div>
+                                    <div class="divide-y divide-line-soft">
+                                        <div class="flex items-center gap-3.5 px-6 py-3.5">
+                                            <span class="badge badge-green">Done</span>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-[13px] font-medium text-muted line-through">Setup Laravel &amp; struktur database katalog</p>
+                                                <div class="meta-row mt-1">
+                                                    <span>Bagas Nugroho</span>
+                                                    <span class="meta-sep"></span>
+                                                    <span>03 Des</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3.5 px-6 py-3.5">
+                                            <span class="badge badge-blue">Berjalan</span>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-[13px] font-semibold text-ink">Integrasi checkout Midtrans &amp; ongkos kirim</p>
+                                                <div class="meta-row mt-1">
+                                                    <span>Bagas Nugroho</span>
+                                                    <span class="meta-sep"></span>
+                                                    <span>11 Des</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-3.5 bg-red-50/30 px-6 py-3.5">
+                                            <span class="badge badge-red">Terhambat</span>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-[13px] font-semibold text-ink">Verifikasi API key produksi dari klien</p>
+                                                <div class="meta-row mt-1">
+                                                    <span class="font-medium text-subtle">Salsabila Putri</span>
+                                                    <span class="meta-sep"></span>
+                                                    <span class="font-semibold text-[#B91C1C]">Lewat deadline</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <div class="space-y-5 xl:col-span-4">
+                                <section class="card p-5">
+                                    <h2 class="card-title">Ruang lingkup</h2>
+                                    <p class="mt-2 text-[12.5px] leading-relaxed text-subtle">Redesain website company profile PT Kopi Nusantara dengan katalog B2B dan integrasi WhatsApp Order.</p>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+        </div>
+    </template>
+
+    <!-- =========================================================
+         MINIMAL HIGH-CONTRAST BLUE SPLIT LOGIN
+         ========================================================= -->
+    <template x-if="activePage === 'login'">
+        <div class="min-h-screen bg-canvas flex items-center justify-center p-4 sm:p-6">
+            <div class="grid w-full max-w-[920px] overflow-hidden rounded-3xl border border-line bg-white shadow-pop lg:grid-cols-12">
+
+                <!-- Left Blue Brand Panel -->
+                <div class="relative hidden flex-col justify-between overflow-hidden preview-hero p-10 text-white lg:col-span-5 lg:flex">
+                    <div class="pointer-events-none absolute -right-20 -bottom-20 h-64 w-64 rounded-full preview-glow-a blur-3xl"></div>
+
+                    <div class="relative flex items-center gap-3">
+                        <svg class="h-9 w-9" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="40" height="40" rx="11" fill="white" fill-opacity=".98" />
+                            <path d="M10.5 26.8 21.2 11.4h5.7L16.2 26.8h-5.7Z" fill="#0C66E4" fill-opacity=".96" />
+                            <path d="M17.2 29.4 27.9 14h5.7L23 29.4h-5.8Z" fill="#0C66E4" fill-opacity=".72" />
+                            <path d="M23.7 32 30.9 21h5.4l-7.2 11h-5.4Z" fill="#0C66E4" fill-opacity=".48" />
+                        </svg>
+                        <p class="text-[15px] font-bold tracking-tight">Gercep Studio</p>
+                    </div>
+
+                    <div class="relative">
+                        <h2 class="text-[26px] font-bold leading-[1.2] tracking-[-0.03em]">
+                            Client &amp; Project Hub dalam satu tempat.
+                        </h2>
+                        <p class="mt-3 text-[13px] leading-relaxed preview-hero-muted">
+                            Kelola follow-up klien, tugas tim, dan progres proyek dengan rapi.
+                        </p>
+                    </div>
+
+                    <p class="relative text-[11px] preview-hero-faint">GercepTech 2026</p>
+                </div>
+
+                <!-- Right Form Panel -->
+                <div class="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7 lg:p-12">
+                    <h1 class="text-[24px] font-bold tracking-[-0.025em] text-ink">Masuk ke akun Anda</h1>
+                    <p class="mt-1 text-[13px] text-muted">Gunakan Google atau kode karyawan Anda.</p>
+
+                    <button type="button" class="btn-secondary mt-6 w-full justify-center py-2.5">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.2C.4 8.3 0 10.1 0 12s.4 3.7 1.2 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.1 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.7l4 3.1c1-2.9 3.7-5 6.8-5z"/></svg>
+                        Login dengan Google
+                    </button>
+
+                    <div class="my-5 flex items-center gap-3">
+                        <span class="h-px flex-1 bg-line"></span>
+                        <span class="text-[11px] text-faint">atau</span>
+                        <span class="h-px flex-1 bg-line"></span>
+                    </div>
+
+                    <form @submit.prevent="go('dashboard')" class="space-y-4">
+                        <div>
+                            <label class="label">Kode karyawan</label>
+                            <input type="text" value="DIR-001" class="input input-lg font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="label">Password</label>
+                            <input type="password" value="••••••••" class="input input-lg">
+                        </div>
+                        <button type="submit" class="btn-primary w-full justify-center py-2.5">
+                            Masuk →
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- =========================================================
+         GLOBAL SEARCH MODAL
+         ========================================================= -->
+    <div x-show="globalSearch" x-cloak @keydown.escape.window="globalSearch = false" class="fixed inset-0 z-[85] flex items-start justify-center px-4 pt-[12vh]">
+        <div class="absolute inset-0 bg-[#08101E]/60 backdrop-blur-sm" @click="globalSearch = false"></div>
+        <div class="relative w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-white shadow-pop">
+            <div class="flex items-center gap-3 border-b border-line-soft px-4 py-3.5">
+                <svg class="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" placeholder="Lompat ke halaman..." class="flex-1 bg-transparent text-[14px] text-ink outline-none" autofocus>
+                <button type="button" @click="globalSearch = false" class="rounded-md border border-line px-2 py-0.5 text-[11px] font-bold text-muted">Esc</button>
+            </div>
+            <div class="p-2 space-y-1">
+                <button type="button" @click="go('dashboard'); globalSearch = false" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-ink hover:bg-slate-50">Dashboard</button>
+                <button type="button" @click="go('clients'); globalSearch = false" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-ink hover:bg-slate-50">Klien</button>
+                <button type="button" @click="go('projects'); globalSearch = false" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-ink hover:bg-slate-50">Proyek</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING PREVIEW SWITCHER -->
+    <div class="fixed bottom-4 right-4 z-50 flex flex-wrap items-center gap-1 rounded-full border border-line bg-white/95 p-1.5 shadow-pop backdrop-blur">
+        <button type="button" class="theme-swatch theme-swatch-blue" @click="theme = 'blue'" :aria-pressed="theme === 'blue'" aria-label="Tema biru" title="Tema biru"></button>
+        <button type="button" class="theme-swatch theme-swatch-purple" @click="theme = 'purple'" :aria-pressed="theme === 'purple'" aria-label="Tema ungu" title="Tema ungu"></button>
+        <span class="mx-1 h-4 w-px bg-line" aria-hidden="true"></span>
+        <button type="button" @click="go('dashboard')" class="rounded-full px-3 py-1 text-[11.5px] font-semibold transition" :class="activePage === 'dashboard' ? 'bg-brand-500 text-white' : 'text-subtle hover:bg-slate-100'">Dashboard</button>
+        <button type="button" @click="go('clients')" class="rounded-full px-3 py-1 text-[11.5px] font-semibold transition" :class="activePage === 'clients' ? 'bg-brand-500 text-white' : 'text-subtle hover:bg-slate-100'">Klien</button>
+        <button type="button" @click="go('projects')" class="rounded-full px-3 py-1 text-[11.5px] font-semibold transition" :class="activePage === 'projects' ? 'bg-brand-500 text-white' : 'text-subtle hover:bg-slate-100'">Proyek</button>
+        <button type="button" @click="go('project-detail')" class="rounded-full px-3 py-1 text-[11.5px] font-semibold transition" :class="activePage === 'project-detail' ? 'bg-brand-500 text-white' : 'text-subtle hover:bg-slate-100'">Detail</button>
+        <button type="button" @click="go('login')" class="rounded-full px-3 py-1 text-[11.5px] font-semibold transition" :class="activePage === 'login' ? 'bg-brand-500 text-white' : 'text-subtle hover:bg-slate-100'">Login</button>
+    </div>
+
+    <script>
+        window.designSandbox = function () {
+            return {
+                activePage: new URLSearchParams(location.search).get('page') || 'dashboard',
+                theme: new URLSearchParams(location.search).get('theme') === 'purple' ? 'purple' : 'blue',
+                sidebarCollapsed: false,
+                mobileNav: false,
+                quickCreate: false,
+                notificationsOpen: new URLSearchParams(location.search).get('notif') === '1',
+                notificationsRead: false,
+                scheduleOpen: new URLSearchParams(location.search).get('cal') === '1',
+                globalSearch: false,
+                clientSearch: '',
+                clientFilter: '',
+                activeProjects: [
+                    { id: 1, code: 'WK', name: 'Website Kopi Nusantara', client: 'PT Kopi Nusantara', phase: 'Development', desc: 'Redesain website company profile dan katalog B2B.', progress: 67, done: 8, total: 12, deadline: '22 Des 2026', overdue: false },
+                    { id: 2, code: 'AP', name: 'Aplikasi Kasir Klinik', client: 'Klinik Sehat Sentosa', phase: 'Design', desc: 'Dashboard antrean pasien, rekam medis ringkas, dan invoice.', progress: 40, done: 4, total: 10, deadline: 'Lewat 2 hari', overdue: true },
+                    { id: 3, code: 'LP', name: 'Landing Page Properti', client: 'Graha Harmoni', phase: 'Launch', desc: 'Halaman promosi klaster baru + integrasi WhatsApp.', progress: 85, done: 11, total: 13, deadline: '30 Des 2026', overdue: false },
+                ],
+                clients: [
+                    { name: 'Fajar Ramadhan', initials: 'FR', company: 'PT Sinar Mandiri', phone: '0812-3456-7890', email: 'fajar@sinarmandiri.id', source: 'Referral', status: 'Negosiasi', statusClass: 'badge-yellow', followUp: '04 Des 2026', overdue: true, projects: 1, avatarClass: 'bg-brand-500 text-white' },
+                    { name: 'Dewi Lestari', initials: 'DL', company: 'Kopi Senja Roastery', phone: '0813-9876-5432', email: 'dewi@kopisenja.co', source: 'Direct', status: 'Dihubungi', statusClass: 'badge-teal', followUp: '06 Des 2026', overdue: true, projects: 0, avatarClass: 'bg-slate-200 text-ink' },
+                    { name: 'Andi Kurniawan', initials: 'AK', company: 'Klinik Sehat Sentosa', phone: '0856-1122-3344', email: 'andi@kliniksehat.id', source: 'Referral', status: 'Deal', statusClass: 'badge-green', followUp: '07 Des 2026', overdue: false, projects: 2, avatarClass: 'bg-brand-500 text-white' },
+                    { name: 'Nadia Safira', initials: 'NS', company: 'Studio Arsitek Ruang', phone: '0821-7788-9900', email: 'nadia@ruang.studio', source: 'Direct', status: 'Baru', statusClass: 'badge-blue', followUp: '09 Des 2026', overdue: false, projects: 0, avatarClass: 'bg-slate-200 text-ink' },
+                ],
+                go(page) {
+                    this.activePage = page;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                pageLabel() {
+                    return {
+                        dashboard: 'Dashboard',
+                        clients: 'Klien',
+                        projects: 'Proyek',
+                        'project-detail': 'Detail Proyek',
+                        login: 'Masuk',
+                    }[this.activePage] || 'Dashboard';
+                },
+                filteredClients() {
+                    return this.clients.filter((c) => {
+                        const q = this.clientSearch.trim().toLowerCase();
+                        const matchQ = !q || c.name.toLowerCase().includes(q) || c.company.toLowerCase().includes(q);
+                        const matchStatus = !this.clientFilter || c.status === this.clientFilter;
+                        return matchQ && matchStatus;
+                    });
+                },
+            };
+        };
+    </script>
+</body>
+</html>

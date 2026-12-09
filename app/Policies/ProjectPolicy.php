@@ -32,8 +32,18 @@ class ProjectPolicy
         return true;
     }
 
+    public function viewFinance(User $user, Project $project): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function updateFinance(User $user, Project $project): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function delete(User $user, Project $project): bool
     {
-        return $user->isDirector();
+        return $user->isAdmin();
     }
 }

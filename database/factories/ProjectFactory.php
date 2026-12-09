@@ -25,6 +25,7 @@ class ProjectFactory extends Factory
             'status' => Project::STATUS_BERJALAN,
             'progress_percent' => 0,
             'public_enabled' => false,
+            'is_conversion' => false,
         ];
     }
 
@@ -33,6 +34,13 @@ class ProjectFactory extends Factory
         return $this->state(fn () => [
             'status' => Project::STATUS_SELESAI,
             'progress_percent' => 100,
+        ]);
+    }
+
+    public function converted(): static
+    {
+        return $this->state(fn () => [
+            'is_conversion' => true,
         ]);
     }
 }

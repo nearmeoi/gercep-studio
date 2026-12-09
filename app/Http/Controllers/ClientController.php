@@ -73,6 +73,7 @@ class ClientController extends Controller
         $client->load([
             'followUps.user',
             'latestFollowUp',
+            'convertedProject',
             'projects' => fn ($query) => $query
                 ->withCount([
                     'tasks',

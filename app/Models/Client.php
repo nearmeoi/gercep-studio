@@ -58,6 +58,8 @@ class Client extends Model
         'whatsapp',
         'email',
         'needs_notes',
+        'prospective_project_name',
+        'prospective_project_description',
         'source',
         'status',
         'referred_by',
@@ -93,6 +95,11 @@ class Client extends Model
         return $this->hasMany(Project::class)->latest('start_date')->latest('id');
     }
 
+    public function convertedProject(): HasOne
+    {
+        return $this->hasOne(Project::class)->where('is_conversion', true);
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -111,7 +118,8 @@ class Client extends Model
                 ->orWhere('company', 'like', "%{$term}%")
                 ->orWhere('whatsapp', 'like', "%{$term}%")
                 ->orWhere('email', 'like', "%{$term}%")
-                ->orWhere('needs_notes', 'like', "%{$term}%");
+                ->orWhere('needs_notes', 'like', "%{$term}%")
+                ->orWhere('prospective_project_name', 'like', "%{$term}%");
         });
     }
 
@@ -156,6 +164,32 @@ class Client extends Model
             && ! in_array($this->status, self::CLOSED_STATUSES, true);
     }
 
+    public function normalizedWhatsApp(): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $this->whatsapp);
+
+        if ($digits === '') {
+            return null;
+        }
+
+        if (str_starts_with($digits, '620')) {
+            return '62'.substr($digits, 3);
+        }
+
+        if (str_starts_with($digits, '0')) {
+            return '62'.substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
+    public function whatsappUrl(): ?string
+    {
+        $number = $this->normalizedWhatsApp();
+
+        return $number ? 'https://wa.me/'.$number : null;
+    }
+
     public function commissionAmount(): ?float
     {
         if (! $this->isReferral() || $this->project_value === null || $this->commission_rate === null) {
@@ -174,15 +208,6 @@ class Client extends Model
 
     public function avatarClasses(): string
     {
-        $palettes = [
-            'bg-[#E9F2FF] text-[#0C66E4]',
-            'bg-[#F3F0FF] text-[#5E4DB2]',
-            'bg-[#DCFFF1] text-[#216E4E]',
-            'bg-[#FFF7D6] text-[#7F5F01]',
-            'bg-[#FFEDEB] text-[#AE2E24]',
-            'bg-[#E6FCFF] text-[#206A83]',
-        ];
-
-        return $palettes[($this->id ?: crc32($this->name)) % count($palettes)];
+        return 'bg-surface-hover text-subtle';
     }
 }

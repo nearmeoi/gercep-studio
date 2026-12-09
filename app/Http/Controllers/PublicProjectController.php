@@ -53,7 +53,7 @@ class PublicProjectController extends Controller
                                 'title' => $task->title,
                                 'phase' => $label,
                                 'pic' => $task->assignee?->name,
-                                'status' => $task->status_label,
+                                'status' => $task->status,
                             ])
                             ->values(),
                     ];

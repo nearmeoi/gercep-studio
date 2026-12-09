@@ -1,29 +1,43 @@
 @props(['mobile' => false])
 
 @php
+    $sidebarUser = auth()->user();
+    $registry = app(\App\Support\ModuleRegistry::class);
+    $sidebarModule = $registry->current(request());
+    $sidebarNavigation = $registry->navigation($sidebarUser, request());
+    $sidebarItems = $sidebarModule
+        ? $registry->sidebarItems($sidebarModule, $sidebarUser, request())
+        : [];
+
     $navOverdueCount = \App\Models\Client::overdueFollowUp()->count();
     $navActiveProjects = \App\Models\Project::query()
         ->where('status', \App\Models\Project::STATUS_BERJALAN)
         ->count();
+    $navDocumentCount = \App\Models\ProjectDocument::query()
+        ->whereIn('project_id', \App\Models\Project::query()->pluck('id'))
+        ->count();
+    $navActiveUsers = $sidebarUser->isAdmin()
+        ? \App\Models\User::query()->where('is_active', true)->count()
+        : 0;
 
-    $isDashboard = request()->routeIs('dashboard');
-    $isClients = request()->routeIs('clients.*');
-    $isProjects = request()->routeIs('projects.*') || request()->routeIs('tasks.*');
-
-    $isDaftarPengguna = request()->routeIs('users.index') && request()->boolean('daftar');
-    $isPengguna = (request()->routeIs('users.index') && ! request()->boolean('daftar')) || request()->routeIs('users.edit');
-    $isTambahPengguna = request()->routeIs('users.create');
+    $navBadges = [
+        'overdue' => $navOverdueCount,
+        'clients' => \App\Models\Client::query()->count(),
+        'projects' => $navActiveProjects,
+        'documents' => $navDocumentCount,
+        'users' => $navActiveUsers,
+    ];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'flex h-full flex-col bg-white']) }}>
-    <div class="flex min-h-[76px] shrink-0 items-center gap-3 border-b border-[#E2E8F0] px-4 py-4">
+<div {{ $attributes->merge(['class' => 'flex h-full flex-col ' . ($mobile ? 'bg-surface' : 'bg-transparent')]) }}>
+    <div class="flex h-16 shrink-0 items-center gap-3 border-b border-line px-4">
         <x-brand-mark class="h-9 w-9" />
         <div class="min-w-0 flex-1">
-            <p class="truncate text-[15px] font-bold leading-5 tracking-[-0.01em] text-[#1E293B]">Gercep Studio</p>
-            <p class="mt-0.5 truncate text-[12px] font-medium leading-4 text-[#64748B]">Client &amp; Project Hub</p>
+            <p class="truncate text-[15px] font-bold leading-5 tracking-[-0.01em] text-ink">Gercep Studio</p>
+            <p class="mt-0.5 truncate text-[11.5px] font-medium leading-4 text-muted">{{ $sidebarModule['label'] ?? 'Portal' }}</p>
         </div>
         @if ($mobile)
-            <button type="button" class="icon-btn -mr-1 shrink-0" @click="mobileNav = false" aria-label="Tutup menu">
+            <button type="button" class="icon-btn -mr-1 shrink-0" @click="closeMobileNav()" aria-label="Tutup menu">
                 <x-icon name="x" class="h-5 w-5" />
             </button>
         @else
@@ -40,32 +54,34 @@
     </div>
 
     @if ($mobile)
-        <div class="flex items-center gap-1 border-b border-[#E2E8F0] px-3 py-2">
+        <div class="flex items-center gap-0.5 border-b border-line px-2 py-2">
             <button
                 type="button"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#334155] transition hover:bg-[#F1F5F9] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
-                @click="mobileNav = false; globalSearch = true; searchQuery = ''; $nextTick(() => $refs.globalSearchInput?.focus())"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
+                @click="closeMobileNav(false); openGlobalSearch(mobileNavTrigger)"
                 title="Pencarian global"
                 aria-label="Pencarian global"
+                aria-haspopup="dialog"
             >
                 <x-icon name="search" class="h-5 w-5" />
             </button>
 
             <a
                 href="{{ route('clients.index', ['overdue' => 1]) }}"
-                class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#334155] transition hover:bg-[#F1F5F9] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
+                class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
                 title="Notifikasi"
                 aria-label="Notifikasi: {{ $navOverdueCount }} follow-up terlambat"
+                data-tour="mobile-notifications"
             >
                 <x-icon name="bell" class="h-5 w-5" />
                 @if ($navOverdueCount > 0)
-                    <span class="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1.5 text-[12px] font-bold leading-none text-white ring-2 ring-white">{{ $navOverdueCount }}</span>
+                    <span class="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-surface">{{ $navOverdueCount }}</span>
                 @endif
             </a>
 
             <a
-                href="{{ route('projects.index') }}"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#334155] transition hover:bg-[#F1F5F9] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
+                href="{{ $sidebarUser->isAdmin() ? route('team.calendar') : route('projects.kanban.all') }}"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
                 title="Jadwal"
                 aria-label="Jadwal"
             >
@@ -74,7 +90,18 @@
 
             <button
                 type="button"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#334155] transition hover:bg-[#F1F5F9] hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
+                @click="openSettings($el)"
+                title="Pengaturan"
+                aria-label="Pengaturan"
+                aria-haspopup="dialog"
+            >
+                <x-icon name="settings" class="h-5 w-5" />
+            </button>
+
+            <button
+                type="button"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
                 @click="mobileNav = false; $dispatch('open-help')"
                 title="Bantuan"
                 aria-label="Bantuan"
@@ -83,97 +110,118 @@
             </button>
 
             <a
-                href="{{ auth()->user()->isDirector() ? route('users.edit', auth()->user()) : route('dashboard') }}"
-                class="ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-2 ring-[#E2E8F0] transition hover:ring-[#93C5FD] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#60A5FA]"
-                title="{{ auth()->user()->name }} — {{ auth()->user()->employee_code }}"
-                aria-label="Profil {{ auth()->user()->name }}"
+                href="{{ $sidebarUser->isAdmin() ? route('users.edit', $sidebarUser) : route('portal') }}"
+                class="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-2 ring-line transition hover:ring-brand-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
+                title="{{ $sidebarUser->name }} — {{ $sidebarUser->employee_code }}"
+                aria-label="Profil {{ $sidebarUser->name }}"
             >
-                <x-avatar :user="auth()->user()" size="h-8 w-8" text="text-[10px]" />
+                <x-avatar :user="$sidebarUser" size="h-8 w-8" text="text-[10px]" />
             </a>
         </div>
     @endif
 
-    <nav class="scrollbar-thin flex-1 overflow-y-auto px-4 py-5" aria-label="Navigasi utama">
-        <section>
-            <p class="sidebar-label">RUANG KERJA</p>
+    <nav class="scrollbar-thin flex-1 overflow-y-auto px-4 py-5" aria-label="Navigasi utama" data-tour="app-sidebar">
+        @if ($mobile)
+            <a
+                href="{{ route('portal') }}"
+                class="sidebar-link mb-3 {{ request()->routeIs('portal') ? 'sidebar-link-active' : '' }}"
+                @if (request()->routeIs('portal')) aria-current="page" @endif
+                data-tour="sidebar-portal"
+            >
+                @if (request()->routeIs('portal'))
+                    <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500" aria-hidden="true"></span>
+                @endif
+                <x-icon name="dashboard" class="h-[18px] w-[18px] shrink-0" />
+                <span>Portal</span>
+                <x-icon name="arrow-up-right" class="ml-auto h-3.5 w-3.5 text-faint" />
+            </a>
+        @endif
+
+        <section x-show="favorites.length > 0" x-cloak class="mb-6" aria-label="Halaman favorit">
+            <p class="sidebar-label">FAVORIT</p>
 
             <div class="mt-2 space-y-1">
-                <a href="{{ route('dashboard') }}" class="sidebar-link {{ $isDashboard ? 'sidebar-link-active' : '' }}" @if ($isDashboard) aria-current="page" @endif>
-                    @if ($isDashboard)
-                        <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
-                    @endif
-                    <x-icon name="dashboard" class="h-[18px] w-[18px] shrink-0" />
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="{{ route('clients.index') }}" class="sidebar-link {{ $isClients ? 'sidebar-link-active' : '' }}" @if ($isClients) aria-current="page" @endif>
-                    @if ($isClients)
-                        <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
-                    @endif
-                    <x-icon name="users" class="h-[18px] w-[18px] shrink-0" />
-                    <span>Klien</span>
-                    @if ($navOverdueCount > 0)
-                        <span class="sidebar-badge" aria-label="{{ $navOverdueCount }} follow-up terlambat">{{ $navOverdueCount }}</span>
-                    @endif
-                </a>
-
-                <a href="{{ route('projects.index') }}" class="sidebar-link {{ $isProjects ? 'sidebar-link-active' : '' }}" @if ($isProjects) aria-current="page" @endif>
-                    @if ($isProjects)
-                        <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
-                    @endif
-                    <x-icon name="folder" class="h-[18px] w-[18px] shrink-0" />
-                    <span>Proyek</span>
-                    @if ($navActiveProjects > 0)
-                        <span class="sidebar-badge" aria-label="{{ $navActiveProjects }} proyek berjalan">{{ $navActiveProjects }}</span>
-                    @endif
-                </a>
-
-                @if (auth()->user()->isDirector())
-                    <a href="{{ route('users.index') }}" class="sidebar-link {{ $isPengguna ? 'sidebar-link-active' : '' }}" @if ($isPengguna) aria-current="page" @endif>
-                        @if ($isPengguna)
-                            <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
-                        @endif
-                        <x-icon name="user" class="h-[18px] w-[18px] shrink-0" />
-                        <span>Pengguna</span>
-                    </a>
-                @endif
+                <template x-for="favorite in favorites" :key="favorite.id">
+                    <div class="group relative">
+                        <a
+                            :href="favorite.path"
+                            class="sidebar-link pr-10"
+                            :class="favoriteIsActive(favorite) ? 'sidebar-link-active' : ''"
+                            :aria-current="favoriteIsActive(favorite) ? 'page' : null"
+                        >
+                            <span
+                                x-show="favoriteIsActive(favorite)"
+                                x-cloak
+                                class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500"
+                                aria-hidden="true"
+                            ></span>
+                            <span class="text-faint" x-html="favoriteIcons[favorite.icon] || favoriteIcons.star"></span>
+                            <span class="truncate" x-text="favorite.label"></span>
+                        </a>
+                        <button
+                            type="button"
+                            class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-faint transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                            @click="removeFavorite(favorite)"
+                            :aria-label="'Hapus ' + favorite.label + ' dari favorit'"
+                            :title="'Hapus ' + favorite.label + ' dari favorit'"
+                        >
+                            <x-icon name="x" class="h-3 w-3" />
+                        </button>
+                    </div>
+                </template>
             </div>
         </section>
 
-        @if (auth()->user()->isDirector())
-            <section class="mt-6">
-                <p class="sidebar-label">AKSES</p>
+        @if ($sidebarModule)
+            <section aria-label="Navigasi modul {{ $sidebarModule['label'] }}">
+                <p class="sidebar-label">{{ strtoupper($sidebarModule['label']) }}</p>
 
                 <div class="mt-2 space-y-1">
-                    <a href="{{ route('users.index', ['daftar' => 1]) }}" class="sidebar-link {{ $isDaftarPengguna ? 'sidebar-link-active' : '' }}" @if ($isDaftarPengguna) aria-current="page" @endif>
-                        @if ($isDaftarPengguna)
-                            <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
-                        @endif
-                        <x-icon name="list" class="h-[18px] w-[18px] shrink-0" />
-                        <span>Daftar Pengguna</span>
-                    </a>
+                    @foreach ($sidebarItems as $item)
+                        @php
+                            $badgeKey = $item['badge'] ?? null;
+                            $badgeValue = $badgeKey ? ($navBadges[$badgeKey] ?? 0) : 0;
+                        @endphp
+                        <a
+                            href="{{ $item['url'] }}"
+                            class="sidebar-link {{ $item['active'] ? 'sidebar-link-active' : '' }}"
+                            @if ($item['active']) aria-current="page" @endif
+                            @if (! empty($item['tour'])) data-tour="{{ $item['tour'] }}" @endif
+                        >
+                            @if ($item['active'])
+                                <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500" aria-hidden="true"></span>
+                            @endif
+                            <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0" />
+                            <span>{{ $item['label'] }}</span>
+                            @if ($badgeValue > 0)
+                                <span class="sidebar-badge" aria-label="{{ $badgeValue }} {{ $item['badge'] }}">{{ $badgeValue }}</span>
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
-                    <a href="{{ route('users.create') }}" class="sidebar-link {{ $isTambahPengguna ? 'sidebar-link-active' : '' }}" @if ($isTambahPengguna) aria-current="page" @endif>
-                        @if ($isTambahPengguna)
-                            <span class="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-full bg-[#1D4ED8]" aria-hidden="true"></span>
-                        @endif
-                        <x-icon name="user-plus" class="h-[18px] w-[18px] shrink-0" />
-                        <span>Tambah Pengguna</span>
-                    </a>
+        @if ($mobile)
+            <section class="mt-6 border-t border-line pt-4" aria-label="Semua modul">
+                <p class="sidebar-label">SEMUA MODUL</p>
+
+                <div class="mt-2 space-y-1">
+                    @foreach ($sidebarNavigation as $module)
+                        <a
+                            href="{{ $module['url'] }}"
+                            class="sidebar-link {{ $module['active'] ? 'sidebar-link-active' : '' }}"
+                            @if ($module['active']) aria-current="page" @endif
+                        >
+                            @if ($module['active'])
+                                <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500" aria-hidden="true"></span>
+                            @endif
+                            <x-icon :name="$module['icon']" class="h-[18px] w-[18px] shrink-0" />
+                            <span>{{ $module['label'] }}</span>
+                        </a>
+                    @endforeach
                 </div>
             </section>
         @endif
     </nav>
-
-    @if (auth()->user()->isDirector())
-        <div class="shrink-0 border-t border-[#E2E8F0] p-4">
-            <div class="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4">
-                <div class="flex items-center gap-2">
-                    <x-icon name="shield" class="h-[18px] w-[18px] shrink-0 text-[#1D4ED8]" />
-                    <p class="text-[14px] font-bold leading-5 text-[#1E40AF]">Khusus Direktur/Admin</p>
-                </div>
-                <p class="mt-1.5 text-[13px] font-medium leading-[1.5] text-[#334155]">Kelola kode karyawan, role, dan reset password tim.</p>
-            </div>
-        </div>
-    @endif
 </div>

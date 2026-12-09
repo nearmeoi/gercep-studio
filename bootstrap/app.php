@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureTutorialStep;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -12,12 +13,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->encryptCookies(except: [
+            'gs_theme',
+            'gs_mode',
+        ]);
+
         $middleware->web(append: [
             SecurityHeaders::class,
         ]);
 
+        $middleware->alias([
+            'tutorial' => EnsureTutorialStep::class,
+        ]);
+
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('dashboard'));
+        $middleware->redirectUsersTo(fn () => route('portal'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -5,72 +5,84 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>
-                {{ today()->translatedFormat('l, d F Y') }}
+    <section class="app-hero relative overflow-hidden rounded-2xl px-6 py-6 text-white sm:px-8" data-tour="dashboard-hero">
+        <div class="hero-glow-a pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full blur-3xl"></div>
+        <div class="hero-glow-b pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full blur-3xl"></div>
+        <svg class="pointer-events-none absolute right-0 top-0 h-full w-1/2 opacity-20" viewBox="0 0 400 200" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M120 -20 C 180 60, 80 120, 210 220 L 420 220 L 420 -20 Z" fill="url(#hero-wave-grad)" />
+            <defs>
+                <linearGradient id="hero-wave-grad" x1="120" y1="0" x2="400" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop class="hero-wave-stop-a" stop-color="#79B8FF" />
+                    <stop class="hero-wave-stop-b" offset="1" stop-color="#0748A6" stop-opacity="0" />
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="hero-eyebrow text-[11.5px] font-semibold uppercase tracking-[0.08em]">{{ today()->translatedFormat('l, d F Y') }}</p>
+                <h1 class="mt-1.5 text-[26px] font-bold tracking-[-0.03em] text-white sm:text-[28px]">Ringkasan hari ini</h1>
+                <div class="hero-sub mt-2.5 flex flex-wrap items-center gap-3 text-[12.5px] font-medium">
+                    <span class="inline-flex items-center gap-1.5">
+                        <x-icon name="alert-circle" class="h-3.5 w-3.5 text-rose-300" />
+                        <span><strong class="font-semibold text-white">{{ $counts['overdue'] }}</strong> follow-up terlambat</span>
+                    </span>
+                    <span class="h-3.5 w-px bg-white/20"></span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <x-icon name="folder" class="hero-icon h-3.5 w-3.5" />
+                        <span><strong class="font-semibold text-white">{{ $activeProjects->count() }}</strong> proyek aktif berjalan</span>
+                    </span>
+                </div>
+                <p class="hero-sub mt-2 text-[12.5px]">Selamat datang kembali, {{ explode(' ', auth()->user()->name)[0] }}.</p>
             </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Ringkasan hari ini</h1>
-            <p class="mt-1 text-[13px] text-muted">Selamat datang kembali, {{ explode(' ', auth()->user()->name)[0] }}. Ini yang perlu diperhatikan.</p>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('clients.create') }}" class="btn-primary">
+                    <x-icon name="plus" class="h-4 w-4" />
+                    Tambah klien
+                </a>
+                <a href="{{ route('projects.create') }}" class="btn-glass">
+                    Proyek baru
+                </a>
+            </div>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="{{ route('clients.create') }}" class="btn-primary">
-                <x-icon name="plus" class="h-4 w-4" />
-                Tambah klien
-            </a>
-            <a href="{{ route('projects.create') }}" class="btn-secondary">
-                <x-icon name="folder" class="h-4 w-4" />
-                Proyek baru
-            </a>
-        </div>
-    </div>
+    </section>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <a href="{{ route('clients.index', ['status' => 'baru']) }}" class="card group p-4 transition hover:border-[#C1C7D0] sm:p-5">
-            <div class="flex items-start justify-between gap-2">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Lead baru</p>
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-info-soft text-brand-600">
-                    <x-icon name="inbox" class="h-4 w-4" />
-                </span>
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4" data-tour="dashboard-kpi">
+        <a href="{{ route('clients.index', ['status' => 'baru']) }}" class="card-interactive p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Lead baru</p>
+                <x-icon name="inbox" class="h-[18px] w-[18px] text-faint" strokeWidth="2" />
             </div>
-            <p class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-ink">{{ $counts['baru'] }}</p>
-            <p class="mt-2 text-[11px] text-muted">Menunggu dihubungi</p>
+            <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">{{ $counts['baru'] }}</p>
+            <p class="mt-2 text-[12px] text-muted">Menunggu dihubungi</p>
         </a>
 
-        <a href="{{ route('clients.index', ['status' => 'negosiasi']) }}" class="card group p-4 transition hover:border-[#C1C7D0] sm:p-5">
-            <div class="flex items-start justify-between gap-2">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Negosiasi</p>
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-warning-soft text-[#7F5F01]">
-                    <x-icon name="target" class="h-4 w-4" />
-                </span>
+        <a href="{{ route('clients.index', ['status' => 'negosiasi']) }}" class="card-interactive p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Negosiasi</p>
+                <x-icon name="target" class="h-[18px] w-[18px] text-faint" strokeWidth="2" />
             </div>
-            <p class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-ink">{{ $counts['negosiasi'] }}</p>
-            <p class="mt-2 text-[11px] text-muted">Sedang dalam proses</p>
+            <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">{{ $counts['negosiasi'] }}</p>
+            <p class="mt-2 text-[12px] text-muted">Sedang dalam proses</p>
         </a>
 
-        <a href="{{ route('clients.index', ['status' => 'deal']) }}" class="card group p-4 transition hover:border-[#C1C7D0] sm:p-5">
-            <div class="flex items-start justify-between gap-2">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Deal</p>
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-success-soft text-[#216E4E]">
-                    <x-icon name="check-circle" class="h-4 w-4" />
-                </span>
+        <a href="{{ route('clients.index', ['status' => 'deal']) }}" class="card-interactive p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Deal</p>
+                <x-icon name="check-circle" class="h-[18px] w-[18px] text-faint" strokeWidth="2" />
             </div>
-            <p class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-ink">{{ $counts['deal'] }}</p>
-            <p class="mt-2 text-[11px] text-muted">Klien yang sudah deal</p>
+            <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ink">{{ $counts['deal'] }}</p>
+            <p class="mt-2 text-[12px] text-muted">Klien yang sudah deal</p>
         </a>
 
-        <a href="{{ route('clients.index', ['overdue' => 1]) }}" class="card group p-4 transition hover:border-[#FFD5D2] sm:p-5">
-            <div class="flex items-start justify-between gap-2">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Follow-up terlambat</p>
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-danger-soft text-[#AE2E24]">
-                    <x-icon name="clock" class="h-4 w-4" />
-                </span>
+        <a href="{{ route('clients.index', ['overdue' => 1]) }}" class="card-interactive border-danger/50 p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-danger">Terlambat</p>
+                <x-icon name="clock" class="h-[18px] w-[18px] text-danger" strokeWidth="2" />
             </div>
-            <p class="mt-3 text-[28px] font-semibold leading-none tracking-[-0.03em] tabular-nums {{ $counts['overdue'] > 0 ? 'text-[#AE2E24]' : 'text-ink' }}">{{ $counts['overdue'] }}</p>
-            <p class="mt-2 text-[11px] {{ $counts['overdue'] > 0 ? 'font-medium text-[#AE2E24]' : 'text-muted' }}">
-                {{ $counts['overdue'] > 0 ? 'Perlu ditindaklanjuti' : 'Semua terkendali' }}
-            </p>
+            <p class="mt-3 text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-danger">{{ $counts['overdue'] }}</p>
+            <p class="mt-2 text-[12px] font-semibold text-danger">{{ $counts['overdue'] > 0 ? 'Perlu follow-up' : 'Semua terkendali' }}</p>
         </a>
     </div>
 
@@ -94,8 +106,8 @@
             @else
                 <div class="divide-y divide-line-soft">
                     @foreach ($activeProjects as $project)
-                        <a href="{{ route('projects.show', $project) }}" class="group flex items-start gap-3 px-5 py-4 transition hover:bg-[#FAFBFC] sm:items-center">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-info-soft text-[11px] font-bold text-brand-600">
+                        <a href="{{ route('projects.show', $project) }}" class="group flex items-start gap-3 px-5 py-4 transition hover:bg-surface-muted sm:items-center">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-[11px] font-bold text-subtle">
                                 {{ strtoupper(mb_substr($project->name, 0, 2)) }}
                             </span>
                             <div class="min-w-0 flex-1">
@@ -122,27 +134,23 @@
             @endif
         </section>
 
-        <section class="card xl:col-span-4">
+        <section class="card xl:col-span-4" data-tour="dashboard-followups">
             <div class="flex items-start justify-between border-b border-line-soft px-5 py-4">
                 <div>
                     <h2 class="card-title flex items-center gap-2">
                         Follow-up terlambat
                         @if ($counts['overdue'] > 0)
-                            <span class="rounded-full bg-danger-soft px-1.5 text-[10px] font-bold text-[#AE2E24]">{{ $counts['overdue'] }}</span>
+                            <span class="rounded-full bg-surface-hover px-1.5 text-[10px] font-bold text-[#AE2E24]">{{ $counts['overdue'] }}</span>
                         @endif
                     </h2>
                     <p class="mt-0.5 text-[11px] text-muted">Jadwal yang sudah lewat.</p>
                 </div>
-                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-danger-soft text-[#AE2E24]">
-                    <x-icon name="clock" class="h-4 w-4" />
-                </span>
+                <x-icon name="clock" class="h-4 w-4 text-[#AE2E24]" />
             </div>
 
             @if ($overdueClients->isEmpty())
                 <div class="flex flex-col items-center px-5 py-10 text-center">
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-success-soft text-[#216E4E]">
-                        <x-icon name="check-circle" class="h-5 w-5" />
-                    </span>
+                    <x-icon name="check-circle" class="h-6 w-6 text-faint" />
                     <p class="mt-3 text-[12.5px] font-semibold text-ink">Tidak ada follow-up terlambat</p>
                     <p class="mt-1 text-[11px] leading-5 text-muted">Semua lead berjalan sesuai jadwal.</p>
                 </div>
@@ -215,30 +223,24 @@
             </div>
             <div class="grid grid-cols-3 divide-x divide-line-soft">
                 <div class="p-4 sm:p-5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-success-soft text-[#216E4E]">
-                        <x-icon name="check-circle" class="h-4 w-4" />
-                    </span>
+                    <x-icon name="check-circle" class="h-5 w-5 text-faint" />
                     <p class="mt-3 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $weeklyDone }}</p>
                     <p class="mt-1.5 text-[10.5px] font-medium text-muted">Selesai minggu ini</p>
                 </div>
                 <div class="p-4 sm:p-5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-info-soft text-brand-600">
-                        <x-icon name="clock" class="h-4 w-4" />
-                    </span>
+                    <x-icon name="clock" class="h-5 w-5 text-faint" />
                     <p class="mt-3 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $openTasks }}</p>
                     <p class="mt-1.5 text-[10.5px] font-medium text-muted">Tugas belum selesai</p>
                 </div>
                 <div class="p-4 sm:p-5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-danger-soft text-[#AE2E24]">
-                        <x-icon name="alert-triangle" class="h-4 w-4" />
-                    </span>
+                    <x-icon name="alert-triangle" class="h-5 w-5 text-[#AE2E24]" />
                     <p class="mt-3 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $blockedTasks }}</p>
                     <p class="mt-1.5 text-[10.5px] font-medium text-muted">Tugas terhambat</p>
                 </div>
             </div>
             <div class="border-t border-line-soft bg-[#FAFBFC] px-5 py-3">
                 <p class="flex items-center gap-1.5 text-[10.5px] leading-5 text-muted">
-                    <x-icon name="sparkles" class="h-3.5 w-3.5 text-brand-500" />
+                    <x-icon name="sparkles" class="h-3.5 w-3.5 text-faint" />
                     Laporan mingguan dibuat otomatis dari pembaruan tugas — tanpa menulis manual.
                 </p>
             </div>

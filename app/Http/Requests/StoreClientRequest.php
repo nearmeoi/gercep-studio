@@ -26,9 +26,11 @@ class StoreClientRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:120'],
             'company' => ['nullable', 'string', 'max:160'],
-            'whatsapp' => ['required', 'string', 'max:30'],
+            'whatsapp' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:160'],
             'needs_notes' => ['nullable', 'string', 'max:5000'],
+            'prospective_project_name' => ['nullable', 'string', 'max:160'],
+            'prospective_project_description' => ['nullable', 'string', 'max:5000'],
             'source' => ['required', Rule::in(array_keys(Client::SOURCES))],
             'status' => ['required', Rule::in(array_keys(Client::STATUSES))],
             'referred_by' => ['nullable', 'required_if:source,referral', 'string', 'max:120'],
@@ -44,7 +46,6 @@ class StoreClientRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama klien wajib diisi.',
-            'whatsapp.required' => 'Nomor WhatsApp wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'referred_by.required_if' => 'Nama perujuk wajib diisi untuk klien referral.',
             'commission_eligible_to.required_if' => 'Penerima komisi wajib diisi untuk klien referral.',

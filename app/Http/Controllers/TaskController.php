@@ -8,6 +8,7 @@ use App\Http\Requests\UpdateTaskStatusRequest;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -72,11 +73,28 @@ class TaskController extends Controller
             ->with('success', 'Tugas berhasil diperbarui.');
     }
 
-    public function updateStatus(UpdateTaskStatusRequest $request, Task $task): RedirectResponse
+    public function updateStatus(UpdateTaskStatusRequest $request, Task $task): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $task);
 
         $task->update(['status' => $request->validated('status')]);
+
+        if ($request->wantsJson()) {
+            $project = $task->project->refresh();
+
+            return response()->json([
+                'task' => [
+                    'id' => $task->id,
+                    'status' => $task->status,
+                    'status_label' => $task->status_label,
+                ],
+                'project' => [
+                    'progress_percent' => $project->progress_percent,
+                    'task_count' => $project->tasks()->count(),
+                    'done_count' => $project->tasks()->where('status', Task::STATUS_DONE)->count(),
+                ],
+            ]);
+        }
 
         return back()->with('success', 'Status tugas "'.$task->title.'" diperbarui menjadi '.$task->status_label.'.');
     }

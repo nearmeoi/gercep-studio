@@ -29,6 +29,6 @@ class ClientPolicy
 
     public function delete(User $user, Client $client): bool
     {
-        return $user->isDirector();
+        return $user->isAdmin();
     }
 }

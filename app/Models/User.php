@@ -14,11 +14,14 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLE_SUPERADMIN = 'superadmin';
+
     public const ROLE_DIRECTOR = 'director';
 
     public const ROLE_STAFF = 'staff';
 
     public const ROLES = [
+        self::ROLE_SUPERADMIN => 'Superadmin',
         self::ROLE_DIRECTOR => 'Direktur / Admin',
         self::ROLE_STAFF => 'Staff',
     ];
@@ -32,6 +35,8 @@ class User extends Authenticatable
         'is_active',
         'google_id',
         'last_login_at',
+        'tutorial_completed_at',
+        'tutorial_step',
     ];
 
     protected $hidden = [
@@ -45,6 +50,7 @@ class User extends Authenticatable
         return [
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'tutorial_completed_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
@@ -60,9 +66,19 @@ class User extends Authenticatable
         $this->attributes['email'] = $value === null ? null : strtolower(trim($value));
     }
 
+    public function isSuperadmin(): bool
+    {
+        return $this->role === self::ROLE_SUPERADMIN;
+    }
+
     public function isDirector(): bool
     {
         return $this->role === self::ROLE_DIRECTOR;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->isSuperadmin() || $this->isDirector();
     }
 
     public function isStaff(): bool
@@ -84,21 +100,17 @@ class User extends Authenticatable
 
     public function avatarClasses(): string
     {
-        $palettes = [
-            'bg-[#E9F2FF] text-[#0C66E4]',
-            'bg-[#F3F0FF] text-[#5E4DB2]',
-            'bg-[#DCFFF1] text-[#216E4E]',
-            'bg-[#FFF7D6] text-[#7F5F01]',
-            'bg-[#FFEDEB] text-[#AE2E24]',
-            'bg-[#E6FCFF] text-[#206A83]',
-        ];
-
-        return $palettes[($this->id ?: crc32($this->name)) % count($palettes)];
+        return 'bg-surface-hover text-subtle';
     }
 
     public function assignedTasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assignee_id');
+    }
+
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(UserFavorite::class)->latest('id');
     }
 
     public function scopeActive($query)

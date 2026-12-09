@@ -1,39 +1,61 @@
+@php
+    $initialMode = request()->cookie('gs_mode') === 'dark' ? 'dark' : 'light';
+    $initialTheme = $initialMode === 'dark' || request()->cookie('gs_theme') === 'purple' ? 'purple' : 'blue';
+@endphp
 <!DOCTYPE html>
-<html lang="id" class="h-full scroll-smooth">
+<html lang="id" class="h-full scroll-smooth" data-theme="{{ $initialTheme }}" data-mode="{{ $initialMode }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow,noarchive">
     <meta name="referrer" content="no-referrer">
     <title>@yield('title', 'Progres Proyek') — {{ config('app.name') }}</title>
+    <script>
+        (function () {
+            try {
+                var readCookie = function (name) {
+                    var match = document.cookie.split('; ').find(function (part) {
+                        return part.indexOf(name + '=') === 0;
+                    });
+
+                    return match ? match.split('=')[1] : null;
+                };
+
+                var storedMode = localStorage.getItem('gs-mode');
+                var storedTheme = localStorage.getItem('gs-theme');
+                var cookieMode = readCookie('gs_mode');
+                var cookieTheme = readCookie('gs_theme');
+
+                var mode = storedMode === 'dark' || (storedMode !== 'light' && cookieMode === 'dark') ? 'dark' : 'light';
+                var theme = mode === 'dark' || storedTheme === 'purple' || (storedTheme !== 'blue' && cookieTheme === 'purple') ? 'purple' : 'blue';
+
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-mode', mode);
+            } catch (error) {
+                // Keep the server-rendered appearance when storage is unavailable.
+            }
+        })();
+    </script>
     <link rel="preload" href="{{ asset('fonts/PlusJakartaSans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     @stack('head')
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
 </head>
-<body class="min-h-screen bg-[#F7F8FA]">
-    <header class="border-b border-line bg-white">
-        <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
+<body class="min-h-screen bg-canvas">
+    <header class="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+        <div class="mx-auto flex h-16 w-full max-w-6xl items-center gap-2.5 px-4 sm:px-6">
             <x-brand-mark class="h-8 w-8" />
-            <div>
-                <p class="text-[13px] font-bold tracking-[-0.01em] text-ink">Gercep Studio</p>
-                <p class="text-[10px] font-medium text-faint">Client &amp; Project Hub</p>
-            </div>
-            <div class="ml-auto flex items-center gap-2">
-                <span class="badge badge-green"><x-icon name="check-circle" class="h-3 w-3" />Halaman publik</span>
-                <span class="hidden text-[12px] font-medium text-[#475569] sm:inline">Read-only</span>
-            </div>
+            <p class="text-[14px] font-bold tracking-[-0.01em] text-ink">Gercep Studio</p>
         </div>
     </header>
 
-    <main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+    <main class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         @yield('content')
     </main>
 
-    <footer class="border-t border-line bg-white">
-        <div class="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-6 text-[12px] leading-5 text-[#475569] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p>Dibagikan oleh Gercep Studio. Halaman ini hanya menampilkan informasi proyek yang dipublikasikan.</p>
-            <p>Diperbarui {{ now()->translatedFormat('d F Y, H:i') }} WIB</p>
+    <footer class="border-t border-line bg-surface">
+        <div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+            <p class="text-[14px] leading-6 text-subtle">Halaman ini hanya menampilkan informasi proyek yang dibagikan oleh Gercep Studio dan tidak dapat diubah pengunjung.</p>
         </div>
     </footer>
 </body>

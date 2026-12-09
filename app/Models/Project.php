@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class Project extends Model
@@ -46,6 +48,7 @@ class Project extends Model
 
     protected $fillable = [
         'client_id',
+        'manager_id',
         'name',
         'description',
         'goal',
@@ -56,6 +59,8 @@ class Project extends Model
         'status',
         'progress_percent',
         'public_enabled',
+        'tasks_finalized_at',
+        'is_conversion',
         'created_by',
     ];
 
@@ -66,6 +71,8 @@ class Project extends Model
             'deadline' => 'date',
             'progress_percent' => 'integer',
             'public_enabled' => 'boolean',
+            'tasks_finalized_at' => 'datetime',
+            'is_conversion' => 'boolean',
         ];
     }
 
@@ -95,6 +102,28 @@ class Project extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'project_members')
+            ->withPivot('project_role')
+            ->withTimestamps();
+    }
+
+    public function finance(): HasOne
+    {
+        return $this->hasOne(ProjectFinance::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ProjectDocument::class)->latest('created_at');
     }
 
     public function tasks(): HasMany
@@ -171,6 +200,21 @@ class Project extends Model
     public function isPublic(): bool
     {
         return $this->public_enabled && $this->public_token !== null;
+    }
+
+    public function isFinalized(): bool
+    {
+        return $this->tasks_finalized_at !== null;
+    }
+
+    public function isReferralProject(): bool
+    {
+        return $this->client?->isReferral() ?? false;
+    }
+
+    public function referralCommissionAmount(): ?float
+    {
+        return $this->client?->commissionAmount();
     }
 
     public function doneTasksCount(): int

@@ -38,9 +38,22 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Fase berurutan: **Analisis Kebutuhan → Desain → Development → Pengujian → Deployment/Serah Terima**.
 - Progres proyek dihitung otomatis: `tugas Done / total tugas × 100%`, ditampilkan dengan progress bar dan progress ring.
 - Tampilan mingguan: tugas selesai minggu ini vs belum selesai, dikelompokkan per fase.
+- Papan Kanban: tarik kartu antar kolom **Belum → Berjalan → Ditinjau → Selesai**; status dan progres proyek tersimpan otomatis. Di layar kecil, gunakan dropdown status pada kartu.
 - Laporan mingguan otomatis: **Selesai minggu ini**, **Sedang dikerjakan**, **Terhambat**, **Rencana minggu depan** — tanpa menulis manual. Bisa dicetak / disimpan sebagai PDF lewat dialog print browser.
 - Milestone proyek untuk kebutuhan halaman publik.
 - Revisi klien: daftar revisi bernomor dengan status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`). Tim dapat memperbarui status dan mengisi catatan respons internal dari halaman proyek; catatan respons tidak pernah tampil di halaman publik.
+
+### Pencarian global
+- Tombol **Cari cepat** di topbar, ikon pencarian di rail, atau pintasan `Ctrl K` / `⌘ K`.
+- Mengindeks menu dan aksi aplikasi, proyek, klien, tugas, milestone, revisi, dokumen, dan pengguna.
+- Hasil pengguna dan menu manajemen akses hanya muncul untuk Direktur/Admin; Direktur tidak dapat menemukan akun Superadmin.
+- Pencarian dijalankan di server dengan debounce, dibatasi per menit, dan URL hasil tetap mengikuti policy akses aplikasi.
+
+### Favorit halaman
+- Klik ikon **bintang** di topbar untuk menyimpan halaman yang sedang dibuka; bintang terisi menandakan halaman sudah difavoritkan.
+- Favorit tampil di bagian **Favorit** paling atas sidebar kiri dan drawer mobile, sehingga halaman yang sering dibuka bisa diakses satu klik tanpa mencari.
+- Hapus favorit lewat ikon **×** pada baris favorit. Favorit bersifat per akun, maksimal 20 halaman.
+- Hanya alamat internal aplikasi yang diterima; URL eksternal ditolak.
 
 ### Halaman publik
 - URL `/p/{token}` dengan token acak 48 karakter, hanya-baca, tanpa login.
@@ -53,10 +66,11 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 
 ## Akun demo
 
-Seeder membuat data contoh: 1 direktur, 2 staff, 3 klien (1 referral 10%), dan 2 proyek (1 berjalan dengan tugas di semua fase, 1 selesai).
+Seeder membuat data contoh: 1 superadmin, 1 direktur, 2 staff, 3 klien (1 referral 10%), dan 2 proyek (1 berjalan dengan tugas di semua fase, 1 selesai).
 
 | Kode Karyawan | Nama | Role | Password |
 |---|---|---|---|
+| `SUP-001` | Raka Pratama | Superadmin | `password` |
 | `DIR-001` | Rizky Pratama | Direktur/Admin | `password` |
 | `KRY-001` | Salsabila Putri | Staff | `password` |
 | `KRY-002` | Bagas Nugroho | Staff | `password` |
@@ -190,7 +204,7 @@ Untuk mengaktifkan:
    ```bash
    php artisan config:clear
    ```
-5. Pastikan email akun Google **sama** dengan email pengguna yang sudah dibuat Direktur/Admin dan statusnya aktif.
+5. Pastikan email akun Google **sama** dengan email pengguna yang sudah dibuat admin (Superadmin/Direktur/Admin) dan statusnya aktif.
 
 Perilaku keamanan:
 - Hanya pengguna terdaftar dan aktif yang boleh masuk.
@@ -311,21 +325,24 @@ Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`.
 
 ## Peran & hak akses
 
-| Aksi | Direktur/Admin | Staff |
-|---|---|---|
-| Login dengan Kode Karyawan | ✅ | ✅ |
-| Login Google (jika aktif & email terdaftar) | ✅ | ✅ |
-| Lihat dashboard, klien, proyek | ✅ | ✅ |
-| Buat / edit klien, follow-up, proyek, tugas, milestone | ✅ | ✅ |
-| Hapus klien / proyek / tugas | ✅ | ❌ |
-| Kelola pengguna, kode karyawan, role, reset password | ✅ | ❌ |
-| Aktifkan / nonaktifkan halaman publik | ✅ | ✅ |
+| Aksi | Superadmin | Direktur/Admin | Staff |
+|---|---|---|---|
+| Login dengan Kode Karyawan | ✅ | ✅ | ✅ |
+| Login Google (jika aktif & email terdaftar) | ✅ | ✅ | ✅ |
+| Lihat dashboard, klien, proyek | ✅ | ✅ | ✅ |
+| Buat / edit klien, follow-up, proyek, tugas, milestone | ✅ | ✅ | ✅ |
+| Hapus klien / proyek / tugas | ✅ | ✅ | ❌ |
+| Kelola pengguna, kode karyawan, role, reset password | ✅ | ✅ | ❌ |
+| Kelola akun Superadmin (buat, ubah role, reset, nonaktifkan) | ✅ | ❌ | ❌ |
+| Aktifkan / nonaktifkan halaman publik | ✅ | ✅ | ✅ |
 
 Aturan tambahan:
 - Tidak ada pendaftaran mandiri.
-- Tidak ada fitur lupa password. Direktur/Admin mereset password lewat menu **Pengguna**.
-- Direktur tidak dapat menurunkan role atau menonaktifkan akunnya sendiri.
-- Minimal satu Direktur aktif harus tetap ada.
+- Tidak ada fitur lupa password. Admin mereset password lewat menu **Pengguna**.
+- Superadmin memiliki semua hak Direktur/Admin, ditambah hak eksklusif atas akun Superadmin.
+- Direktur/Admin tidak dapat melihat, mengubah, mereset, atau menonaktifkan akun Superadmin.
+- Superadmin tidak dapat menurunkan role atau menonaktifkan akunnya sendiri.
+- Minimal satu akun Direktur/Admin aktif dan satu akun Superadmin aktif harus tetap ada.
 - Klien yang masih memiliki proyek tidak dapat dihapus (relasi `restrictOnDelete`).
 
 ---
@@ -362,7 +379,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 3. **Follow-up** yang disimpan akan memperbarui status klien dan `next_follow_up_date`. Status `Deal`/`Gagal` menutup follow-up berikutnya (dikosongkan).
 4. **Komisi referral** dihitung `project_value × commission_rate / 100`, default tarif 10%. Nominal komisi hanya tampil di halaman internal.
 5. **Milestone** ditambahkan sebagai tabel ringan agar halaman publik dapat menampilkan tonggak proyek. Milestone dikelola dari halaman detail proyek.
-6. **Hapus data** hanya untuk Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan milestone terkait (cascade). Klien yang masih punya proyek tidak bisa dihapus.
+6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan milestone terkait (cascade). Klien yang masih punya proyek tidak bisa dihapus.
 7. **Zona waktu** aplikasi `Asia/Jakarta`; tanggal ditampilkan dalam format Indonesia.
 8. **Login** hanya memakai kode karyawan. Email tidak dapat dipakai sebagai identifier login.
 9. **Google login** mencocokkan email dengan akun aktif yang sudah ada; tidak membuat akun baru.
@@ -379,7 +396,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 46 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, dan manajemen pengguna.
+Mencakup 89 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tutorial awal, dan pembaruan status Kanban.
 
 ### Manual
 
@@ -393,6 +410,7 @@ Mencakup 46 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak b
 8. Kirim revisi dari formulir publik, lalu buka halaman proyek internal — revisi baru tampil. Ubah status dan isi catatan respons; pastikan catatan tersebut tidak muncul di halaman publik.
 9. Nonaktifkan tautan — halaman publik langsung 404 dan pengiriman revisi ditolak.
 10. Login sebagai staff (`KRY-001`) — menu **Pengguna** tidak muncul dan akses langsung ke `/users` menghasilkan 403.
+11. Buka halaman proyek, klik ikon **bintang** di topbar — halaman muncul di bagian **Favorit** sidebar. Klik favorit tersebut untuk kembali ke halaman tanpa mencari, lalu hapus lewat ikon **×**.
 
 ---
 

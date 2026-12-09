@@ -1,0 +1,217 @@
+<?php
+
+use App\Models\User;
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Registry Modul Gercep Studio
+    |--------------------------------------------------------------------------
+    |
+    | Satu sumber kebenaran untuk kartu portal, rail, sidebar kontekstual,
+    | pencarian global, dan langkah tutorial. Modul yang belum siap ditandai
+    | enabled => false sehingga tidak muncul di antarmuka mana pun.
+    |
+    */
+    'modules' => [
+        'dashboard' => [
+            'key' => 'dashboard',
+            'label' => 'Dashboard',
+            'description' => 'Ringkasan pipeline, follow-up, dan progres proyek.',
+            'icon' => 'dashboard',
+            'route' => 'dashboard',
+            'gate' => 'module.dashboard',
+            'enabled' => true,
+            'tint' => 'info',
+            'routes' => ['dashboard'],
+            'sidebar' => [
+                [
+                    'label' => 'Ringkasan',
+                    'route' => 'dashboard',
+                    'icon' => 'dashboard',
+                    'active' => ['dashboard'],
+                ],
+                [
+                    'label' => 'Klien',
+                    'route' => 'clients.index',
+                    'icon' => 'users',
+                    'active' => ['clients.*'],
+                    'badge' => 'overdue',
+                ],
+                [
+                    'label' => 'Proyek',
+                    'route' => 'projects.index',
+                    'icon' => 'folder',
+                    'active' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*'],
+                    'badge' => 'projects',
+                ],
+            ],
+        ],
+
+        'clients' => [
+            'key' => 'clients',
+            'label' => 'Klien',
+            'description' => 'Catat lead, follow-up, dan status pipeline klien.',
+            'icon' => 'users',
+            'route' => 'clients.index',
+            'gate' => 'module.clients',
+            'enabled' => true,
+            'tint' => 'teal',
+            'routes' => ['clients.*'],
+            'sidebar' => [
+                [
+                    'label' => 'Daftar klien',
+                    'route' => 'clients.index',
+                    'icon' => 'users',
+                    'active' => ['clients.index', 'clients.show', 'clients.edit', 'clients.projects.*', 'clients.follow-ups.*'],
+                    'exclude_query' => ['overdue'],
+                    'badge' => 'clients',
+                ],
+                [
+                    'label' => 'Follow-up terlambat',
+                    'route' => 'clients.index',
+                    'params' => ['overdue' => 1],
+                    'icon' => 'bell',
+                    'active' => ['clients.index'],
+                    'query' => ['overdue'],
+                    'badge' => 'overdue',
+                ],
+                [
+                    'label' => 'Klien baru',
+                    'route' => 'clients.create',
+                    'icon' => 'user-plus',
+                    'active' => ['clients.create', 'clients.projects.create'],
+                ],
+            ],
+        ],
+
+        'projects' => [
+            'key' => 'projects',
+            'label' => 'Proyek',
+            'description' => 'Kelola proyek, tugas, tim, dan papan Kanban.',
+            'icon' => 'folder',
+            'route' => 'projects.index',
+            'gate' => 'module.projects',
+            'enabled' => true,
+            'tint' => 'purple',
+            'routes' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*', 'team.calendar'],
+            'sidebar' => [
+                [
+                    'label' => 'Daftar proyek',
+                    'route' => 'projects.index',
+                    'icon' => 'folder',
+                    'active' => [
+                        'projects.index', 'projects.show', 'projects.create', 'projects.edit',
+                        'projects.weekly', 'projects.report', 'projects.calendar', 'projects.kanban',
+                        'projects.team', 'projects.team.*', 'projects.archive', 'projects.archive.*', 'projects.finance',
+                        'projects.finance.*', 'projects.tasks.*', 'tasks.*', 'milestones.*', 'revisions.*',
+                    ],
+                    'badge' => 'projects',
+                ],
+                [
+                    'label' => 'Kanban lintas proyek',
+                    'route' => 'projects.kanban.all',
+                    'icon' => 'columns',
+                    'active' => ['projects.kanban.all'],
+                ],
+                [
+                    'label' => 'Kalender Tim',
+                    'route' => 'team.calendar',
+                    'icon' => 'calendar',
+                    'active' => ['team.calendar'],
+                    'roles' => [User::ROLE_DIRECTOR, User::ROLE_SUPERADMIN],
+                    'tour' => 'team-calendar-nav',
+                ],
+                [
+                    'label' => 'Proyek baru',
+                    'route' => 'projects.create',
+                    'icon' => 'plus',
+                    'active' => ['projects.create'],
+                ],
+            ],
+        ],
+
+        'archive' => [
+            'key' => 'archive',
+            'label' => 'Arsip',
+            'description' => 'Semua dokumen proyek dalam satu arsip terpusat.',
+            'icon' => 'archive',
+            'route' => 'archive.index',
+            'gate' => 'module.archive',
+            'enabled' => true,
+            'tint' => 'warning',
+            'routes' => ['archive.*'],
+            'sidebar' => [
+                [
+                    'label' => 'Semua dokumen',
+                    'route' => 'archive.index',
+                    'icon' => 'archive',
+                    'active' => ['archive.index'],
+                    'exclude_query' => ['upload'],
+                    'badge' => 'documents',
+                ],
+                [
+                    'label' => 'Unggah dokumen',
+                    'route' => 'archive.index',
+                    'params' => ['upload' => 1],
+                    'icon' => 'upload',
+                    'active' => ['archive.index'],
+                    'query' => ['upload'],
+                ],
+            ],
+        ],
+
+        'finance' => [
+            'key' => 'finance',
+            'label' => 'Keuangan',
+            'description' => 'Ringkasan, transaksi, cadangan, dan kategori keuangan.',
+            'icon' => 'wallet',
+            'route' => 'projects.finance',
+            'gate' => 'module.finance',
+            'enabled' => false,
+            'tint' => 'danger',
+            'routes' => ['finance.*'],
+            'sidebar' => [],
+        ],
+
+        'users' => [
+            'key' => 'users',
+            'label' => 'Pengguna',
+            'description' => 'Kelola akun, role, dan akses anggota tim.',
+            'icon' => 'user',
+            'route' => 'users.index',
+            'gate' => 'module.users',
+            'enabled' => true,
+            'tint' => 'success',
+            'routes' => ['users.*'],
+            'sidebar' => [
+                [
+                    'label' => 'Daftar Pengguna',
+                    'route' => 'users.index',
+                    'params' => ['daftar' => 1],
+                    'icon' => 'list',
+                    'active' => ['users.index'],
+                    'query' => ['daftar'],
+                    'badge' => 'users',
+                ],
+                [
+                    'label' => 'Tambah Pengguna',
+                    'route' => 'users.create',
+                    'icon' => 'user-plus',
+                    'active' => ['users.create'],
+                ],
+            ],
+        ],
+    ],
+
+    'account' => [
+        [
+            'label' => 'Profil saya',
+            'description' => 'Ubah data dan reset password sendiri.',
+            'route' => 'users.edit',
+            'icon' => 'settings',
+            'gate' => 'module.users',
+            'current_user' => true,
+        ],
+    ],
+];
