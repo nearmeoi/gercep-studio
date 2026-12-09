@@ -44,6 +44,7 @@ class PortalController extends Controller
                     'label' => $module['label'],
                     'description' => $module['description'],
                     'icon' => $module['icon'],
+                    'image' => $module['image'] ?? null,
                     'tint' => $module['tint'] ?? 'info',
                     'url' => route($module['route']),
                     'badge' => $badge,

@@ -109,9 +109,23 @@
                     <span class="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-brand-500/0 transition group-hover:bg-brand-500/70" aria-hidden="true"></span>
 
                     <div class="flex items-start justify-between gap-3">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl {{ $tints[$module['tint']] ?? $tints['info'] }}">
-                            <x-icon :name="$module['icon']" class="h-5 w-5" />
-                        </span>
+                        @if (! empty($module['image']))
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-line-soft">
+                                <img
+                                    src="{{ asset($module['image']) }}"
+                                    alt=""
+                                    width="112"
+                                    height="112"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                >
+                            </span>
+                        @else
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl {{ $tints[$module['tint']] ?? $tints['info'] }}">
+                                <x-icon :name="$module['icon']" class="h-6 w-6" />
+                            </span>
+                        @endif
                         @if ($module['badge'])
                             <span class="badge badge-gray">{{ $module['badge'] }}</span>
                         @endif

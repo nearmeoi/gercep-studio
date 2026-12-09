@@ -1,7 +1,7 @@
 # Briefing Proyek — Gercep Studio
 
 > Dokumen ini ditujukan untuk AI atau developer lain yang akan melanjutkan pekerjaan.
-> Status: 8 Desember 2026 · working tree belum di-commit.
+> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), dan ilustrasi Portal sudah di-commit. Working tree bersih.
 
 ---
 
@@ -11,6 +11,7 @@
 
 - **Client Tracker** — pencatatan klien, follow-up, status, dan komisi referral.
 - **Project Management** — proyek, tugas per fase, milestone, revisi klien, dan laporan mingguan.
+- **Keuangan** — ringkasan arus kas, transaksi lintas proyek, cadangan, kategori, dan tab keuangan per proyek.
 - **Halaman progres publik** — tautan read-only yang bisa dibagikan ke klien tanpa login.
 - **Manajemen pengguna** — khusus Direktur/Admin.
 
@@ -26,7 +27,8 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - **Font:** Plus Jakarta Sans, dibundel lokal
 - **Tanpa** Vite/Node di server produksi, tanpa realtime, tanpa queue worker
 - **Login:** kode karyawan + password; login Google opsional (hanya untuk email terdaftar)
-- **Keamanan:** policy untuk client, project, task, dan user; halaman publik memakai token acak 48 karakter
+- **Keamanan:** policy untuk client, project, task, user, dan finance; halaman publik memakai token acak 48 karakter
+- **Uang:** semua nominal disimpan sebagai **integer rupiah** (bukan float); persentase cadangan memakai `decimal(5,2)`
 
 ---
 
@@ -44,18 +46,34 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Detail klien menampilkan riwayat follow-up dan proyek terkait.
 
 ### Project Management
-- CRUD proyek: klien, deskripsi, tujuan, ruang lingkup, out-of-scope, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`).
+- CRUD proyek: klien, deskripsi, tujuan, ruang lingkup, out-of-scope, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`), nilai kontrak, dan catatan keuangan.
 - Tugas per fase: `Analisis Kebutuhan → Desain → Development → Pengujian → Deployment/Serah Terima`.
 - Progres otomatis: `tugas Done / total tugas × 100%`.
 - Tampilan mingguan dan laporan mingguan otomatis; bisa dicetak/PDF lewat dialog print browser.
 - Milestone proyek.
 - Revisi klien: status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`), catatan respons internal tidak pernah tampil di halaman publik.
+- **Visibilitas proyek:** Superadmin/Direktur/Admin melihat semua proyek. Staff hanya melihat proyek yang dikelola (`manager_id`) atau diikuti lewat `project_members`.
+- Staff yang membuat proyek otomatis ditambahkan sebagai anggota, sehingga proyek baru langsung dapat dibuka.
+- Pembatasan yang sama berlaku di daftar proyek, dashboard, Kanban lintas proyek, arsip, kalender, pencarian global, badge portal/navigasi, proyek terkait di detail klien, dan target tutorial.
+- Tautan proyek di detail klien dan hitungan proyek klien juga mengikuti visibilitas staff; proyek yang tidak diikuti tidak ditampilkan.
+
+### Keuangan
+- Modul `/keuangan` memiliki lima permukaan: **Ringkasan**, **Transaksi**, **Per proyek**, **Cadangan**, dan **Kategori**.
+- Entri keuangan memiliki tipe `masuk`, `keluar`, atau `alokasi`; field: kategori, label, nominal, tanggal, catatan, dan `user_id` opsional untuk gaji anggota. Cadangan bisa diinput sebagai persen dari nilai kontrak atau nominal langsung.
+- Ringkasan menghitung nilai kontrak, dana masuk, pengeluaran, alokasi, laba, sisa tagihan, dan persentase pembayaran. **Komisi referral dihitung dari data klien dan tidak disimpan sebagai entri baru.**
+- Transaksi mendukung filter (pencarian, jenis, proyek/non-proyek, kategori, rentang tanggal), pagination, dan **ekspor CSV**.
+- Tab **Keuangan proyek** memakai komponen bersama (`components/finance/project-panel`) dengan ringkasan, tabel transaksi, pengaturan kontrak, catatan keuangan, dan komisi referral.
+- **Akses modul:** hanya tim keuangan (`User::isFinanceTeam()` = Superadmin/Direktur/Admin). Staf tidak melihat menu Keuangan dan mendapat 403 di semua route `/keuangan`.
+- **Akses tab proyek:** tim keuangan dapat mengelola; anggota proyek (`project_members`) dan project manager dapat membaca read-only; staf non-anggota mendapat 403.
+- **Masking gaji:** staf anggota hanya melihat nominal gaji miliknya sendiri; nominal gaji anggota lain ditampilkan “Disembunyikan”. Total dan laba tetap dihitung dari seluruh entri.
+- Data lama di `project_finances` dimigrasikan secara non-destruktif dan idempoten: `contract_value` → `projects.nilai_kontrak`, `amount_received` → entri `masuk` (Pembayaran Klien), `cost_value` → entri `keluar` (Lainnya), `notes` → `projects.finance_notes`. Tabel lama tetap utuh.
+- Tidak ada data keuangan (nilai kontrak, entri, catatan, komisi) yang tampil di halaman publik.
 
 ### Halaman publik
 - URL `/p/{token}` 48 karakter, tanpa login, read-only.
 - Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, milestone, daftar tugas, laporan mingguan, dan waktu update terakhir.
 - Klien bisa mengirim revisi; dibatasi 10 permintaan/menit per IP.
-- Tidak pernah menampilkan harga, komisi, catatan internal, data kontak, follow-up, atau catatan respons internal.
+- Tidak pernah menampilkan harga, nilai kontrak, transaksi, cadangan, komisi, catatan keuangan, catatan internal, data kontak, follow-up, atau catatan respons internal.
 
 ### Pengguna
 - Direktur/Admin dapat membuat pengguna, edit role, reset password, dan melakukan delete tertentu.
@@ -96,28 +114,48 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 5. Struktur file penting
 
-- `routes/web.php` — seluruh rute internal, publik, dan auth.
-- `app/Models/` — `User`, `Client`, `FollowUp`, `Project`, `Task`, `Milestone`, `Revision`.
+- `routes/web.php` — seluruh rute internal, publik, auth, modul `/keuangan`, dan tab keuangan proyek.
+- `app/Models/` — `User`, `Client`, `FollowUp`, `Project`, `Task`, `Milestone`, `Revision`, `FinanceCategory`, `FinanceEntry`.
 - `app/Policies/` — `ClientPolicy`, `ProjectPolicy`, `TaskPolicy`, `UserPolicy`.
+- `app/Services/FinanceService.php` — ringkasan, agregasi proyek, seri arus kas, dan persiapan entri.
+- `app/Services/TutorialService.php` — filter tutorial berdasarkan role, modul, dan akses proyek.
+- `app/Models/Project.php` — `scopeVisibleTo`, `isMember`, `isVisibleTo` untuk visibilitas proyek staff/admin.
+- `app/Models/Task.php` — `scopeVisibleTo` yang mengikuti visibilitas proyek.
+- `app/Support/Rupiah.php` — format nominal dan format ringkas.
+- `app/Http/Controllers/Finance/` — dashboard, transaksi (termasuk CSV), proyek, cadangan, kategori.
+- `app/Http/Controllers/ProjectFinanceController.php` — tab keuangan proyek dan CRUD entri proyek.
+- `database/migrations/2026_12_09_1000*` — field keuangan proyek, kategori, entri, dan migrasi data lama.
+- `resources/views/finance/` — halaman Ringkasan, Transaksi, Per proyek, Cadangan, Kategori, dan form entri.
+- `resources/views/components/finance/` — kartu ringkasan, badge tipe, tabel entri, panel proyek, form entri bersama.
+- `resources/views/projects/finance.blade.php` — wrapper tab keuangan proyek.
+- `config/modules.php` — modul `finance` aktif beserta sidebar kontekstual.
+- `config/tutorial.php` — langkah `finance-summary`, `finance-transactions`, `finance-project-tab`.
 - `resources/views/layouts/app.blade.php` — shell, anti-flash tema, Alpine `appShell()`.
 - `resources/views/components/settings-panel.blade.php` — pengaturan tema desktop.
 - `resources/views/components/settings-sheet.blade.php` — pengaturan tema mobile.
 - `resources/views/components/app-rail.blade.php` — rail, notifikasi, kalender, pengaturan.
 - `resources/css/app.css` — token tema, komponen, override dark mode.
 - `tailwind.config.js` — mapping warna brand/semantik.
+- `tests/Feature/FinanceModuleTest.php` — akses, masking, CRUD, CSV, cadangan, mocking referral, publik, dan migrasi.
+- `tests/Feature/ProjectVisibilityTest.php` — regresi Paket C: daftar proyek, halaman/tugas/arsip/kanban, pencarian, dashboard, dan tutorial hanya untuk proyek yang diikuti.
+- `public/images/portal/` — ilustrasi kartu modul Portal: Dashboard, Klien, Proyek, Arsip, Keuangan, dan Pengguna.
+- `qa_sheet.jpg` — QA sheet visual Paket B, 18 tangkapan + varian staf, 0 temuan.
 - `public/design-preview.html` + `public/css/design-preview.css` — preview statis terpisah dari aplikasi.
-- `qa_sheet.jpg` — QA sheet visual 16 state, 0 temuan.
 
 ---
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **46 test lulus, 208 assertion**.
+- `php artisan test`: **137 test lulus, 932 assertion**.
 - `npm run build`: sukses.
-- QA visual **16 state**: Biru, Ungu, Ungu hitam, popover, serta 1440 / 1024 / 768 / 390 / 320.
-- `qa_sheet.jpg` sudah diperbarui dan menunjukkan **0 temuan**.
-- Blue default diverifikasi di 1280 dan 1440: `data-theme="blue"`, `data-mode="light"`, tanpa overflow, tanpa error console.
-- Persistensi dan anti-flash sudah diuji; server-side render dari cookie juga terbukti benar.
+- QA visual Paket C: dashboard, portal, daftar proyek, Kanban lintas proyek, arsip, dan daftar klien diperiksa sebagai staff `KRY-002`; proyek yang tidak diikuti tidak muncul, tidak ada console error, dan tidak ada overflow horizontal.
+- QA visual Paket B: **18 tangkapan** (Ringkasan, Transaksi, tab keuangan proyek × Blue/Purple/dark × 1440/390) + varian staf baca-saja; **0 temuan**.
+- Semua tangkapan memenuhi `scrollWidth = innerWidth`, tanpa error console, di tiga tema.
+- Tutup celah overflow: grid item diberi `min-w-0`, tabel proyek memakai lebar minimum yang pas di kolom 8/12, dan filter transaksi memakai 7 kolom pada desktop.
+- Akses terverifikasi: staf 403 di seluruh route `/keuangan`; anggota/PM hanya read-only di tab proyek; staf non-anggota 403; gaji rekan tersamar; total tetap utuh.
+- Migrasi `project_finances` terverifikasi: total sebelum/sesudah sama per proyek, nilai kontrak sesuai, rerun tidak menduplikasi entri, dan tabel lama tetap ada.
+- Halaman publik terverifikasi tidak menampilkan nilai kontrak, entri, catatan keuangan, atau data sensitif lain.
+- `qa_sheet.jpg` sudah diperbarui: 2200 × 6298, 18 tangkapan final + varian staf.
 
 ---
 
@@ -127,6 +165,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 |---|---|
 | Aplikasi | `http://127.0.0.1:8000` |
 | Login demo | `DIR-001` / `password` |
+| Superadmin demo | `SUP-001` / `password` |
 | Staff demo | `KRY-001` / `password`, `KRY-002` / `password` |
 | Build CSS | `npm run build` |
 | Test | `php artisan test` |
@@ -139,17 +178,25 @@ Demo publik hanya mengekspos preview statis; `/login` mengembalikan 404. Jangan 
 
 ## 8. Batasan penting untuk AI berikutnya
 
-1. **Jangan mengubah rute, data, atau perilaku bisnis** kecuali diminta eksplisit; pekerjaan terakhir hanya presentasi dan preferensi tampilan.
-2. **Pertahankan Biru sebagai default**; ungu hanya varian.
-3. **Mode gelap harus tetap “Ungu hitam”**, bukan abu-abu netral.
-4. **Jangan menambah realtime/notifikasi ramai**; notifikasi harus tetap minimal.
-5. **Jangan mengekspos aplikasi Laravel, database, atau login ke publik**; demo publik hanya boleh menyajikan preview statis.
-6. Setelah mengubah CSS/Blade, jalankan `npm run build` dan `php artisan test`.
-7. Semua perubahan saat ini **belum di-commit** di working tree; jangan menimpa atau membuang perubahan yang ada.
-8. `qa_sheet.jpg` harus tetap menunjukkan **0 temuan** setelah perubahan UI.
+1. **Paket B sudah diimplementasikan; jangan mengubah aturan akses keuangan tanpa instruksi eksplisit.**
+2. **Paket C: jangan melebarkan akses staff ke proyek di luar `manager_id` atau `project_members`.** Setiap query proyek/tugas yang tampil ke staff harus memakai `visibleTo($user)` atau policy `view`; admin tetap melihat semua.
+3. **Pertahankan Biru sebagai default**; ungu hanya varian.
+4. **Mode gelap harus tetap “Ungu hitam”**, bukan abu-abu netral.
+5. **Jangan menambah realtime/notifikasi ramai**; notifikasi harus tetap minimal.
+6. **Jangan mengekspos aplikasi Laravel, database, atau login ke publik**; demo publik hanya boleh menyajikan preview statis.
+7. **Aturan akses keuangan yang harus dipertahankan:**
+   - `view-finance`, `manage-finance`, dan `manage-project-finance` hanya untuk `User::isFinanceTeam()` (Superadmin/Direktur/Admin).
+   - `view-project-finance` juga mengizinkan anggota `project_members` dan project manager, tetapi read-only.
+   - Staf tidak boleh melihat menu Keuangan dan harus mendapat 403 di semua route modul.
+   - Masking gaji dilakukan di level tampilan; total/laba tetap memakai seluruh entri.
+8. **Jangan menampilkan data keuangan apa pun di halaman publik.**
+9. **Jangan hapus `project_finances` atau datanya** sampai ada instruksi cleanup terpisah; migrasi harus tetap idempoten.
+10. Setelah mengubah CSS/Blade, jalankan `npm run build` dan `php artisan test`.
+11. Paket B, ilustrasi Portal, dan Paket C sudah di-commit; mulai perubahan baru dari working tree yang bersih dan jangan menimpa commit yang ada.
+12. `qa_sheet.jpg` harus tetap menunjukkan **0 temuan** setelah perubahan UI.
 
 ---
 
 ## 9. Ringkasan satu paragraf
 
-Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, proyek, tugas, follow-up, komisi referral, dan laporan mingguan, dengan halaman progres publik berbagi token. Tampilan sudah di-redesign menjadi app shell 64px dengan sidebar 264px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam” yang tersimpan di localStorage + cookie serta dirender server-side tanpa flash. Semua rute dan perilaku lama dipertahankan, QA visual 16 state bersih tanpa temuan, dan 46 test (208 assertion) lulus.
+Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai shell 64px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 137 test (932 assertion) lulus, `npm run build` sukses, dan QA visual Paket C pada enam halaman utama dengan 0 temuan.

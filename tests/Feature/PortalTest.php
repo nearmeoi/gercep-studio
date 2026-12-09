@@ -46,6 +46,29 @@ class PortalTest extends TestCase
             ->assertSee('Keuangan');
     }
 
+    public function test_portal_uses_illustration_assets_for_module_cards(): void
+    {
+        $staff = User::factory()->create();
+
+        $this->actingAs($staff)
+            ->get(route('portal'))
+            ->assertOk()
+            ->assertSee('images/portal/dashboard.jpg')
+            ->assertSee('images/portal/klien.jpg')
+            ->assertSee('images/portal/proyek.jpg')
+            ->assertSee('images/portal/arsip.jpg')
+            ->assertDontSee('images/portal/keuangan.jpg')
+            ->assertDontSee('images/portal/pengguna.jpg');
+
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)
+            ->get(route('portal'))
+            ->assertOk()
+            ->assertSee('images/portal/keuangan.jpg')
+            ->assertSee('images/portal/pengguna.jpg');
+    }
+
     public function test_portal_search_filters_module_cards(): void
     {
         $staff = User::factory()->create();
