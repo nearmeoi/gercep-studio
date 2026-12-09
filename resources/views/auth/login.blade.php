@@ -52,7 +52,7 @@
                             autofocus
                             autocomplete="username"
                             spellcheck="false"
-                            class="input input-lg pl-9 font-mono uppercase tracking-[0.03em] placeholder:normal-case placeholder:tracking-normal @error('employee_code') border-danger @enderror"
+                            class="input input-lg pl-9 uppercase placeholder:normal-case @error('employee_code') border-danger @enderror"
                         >
                     </div>
                     <x-field-error name="employee_code" />

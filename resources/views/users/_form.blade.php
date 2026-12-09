@@ -15,7 +15,7 @@
             <div class="field-section grid gap-4 sm:grid-cols-2">
                 <div>
                     <label for="employee_code" class="label">Kode karyawan <span class="text-danger">*</span></label>
-                    <input id="employee_code" name="employee_code" type="text" value="{{ old('employee_code', $user->employee_code) }}" required maxlength="20" class="input font-mono uppercase @error('employee_code') border-danger @enderror" placeholder="KRY-001">
+                    <input id="employee_code" name="employee_code" type="text" value="{{ old('employee_code', $user->employee_code) }}" required maxlength="20" class="input uppercase @error('employee_code') border-danger @enderror" placeholder="KRY-001">
                     <x-field-error name="employee_code" />
                     <p class="help-text">Dipakai untuk login. Format: huruf 2–6 + tanda hubung + 3 digit.</p>
                 </div>

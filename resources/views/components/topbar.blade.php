@@ -152,7 +152,7 @@
                         <p class="truncate text-[13px] font-semibold text-ink">{{ auth()->user()->name }}</p>
                         <p class="truncate text-[11px] text-muted">{{ auth()->user()->email }}</p>
                         <div class="mt-1 flex items-center gap-1.5">
-                            <span class="font-mono text-[10px] font-semibold text-faint">{{ auth()->user()->employee_code }}</span>
+                            <span class="text-[10px] font-semibold text-faint">{{ auth()->user()->employee_code }}</span>
                             <x-status-badge type="role" :status="auth()->user()->role" />
                         </div>
                     </div>

@@ -79,7 +79,7 @@
                     @foreach ($users as $user)
                         <tr class="table-row {{ $user->id === auth()->id() ? 'bg-surface-muted' : '' }}">
                             <td class="px-5 py-3.5">
-                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F1F2F4] px-2 py-1 font-mono text-[11px] font-semibold text-subtle">
+                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F1F2F4] px-2 py-1 text-[11px] font-semibold text-subtle">
                                     {{ $user->employee_code }}
                                 </span>
                             </td>

@@ -31,24 +31,6 @@
     }"
     @portal-search.window="q = $event.detail"
 >
-    @if ($favorites !== [])
-        <section class="card p-4 sm:p-5" data-tour="portal-favorites" aria-label="Halaman favorit">
-            <div class="flex items-center justify-between gap-3">
-                <h2 class="text-[13px] font-semibold text-ink">Favorit</h2>
-                <span class="text-[11px] font-medium text-faint">{{ count($favorites) }} halaman</span>
-            </div>
-            <div class="mt-3 flex flex-wrap gap-2">
-                @foreach ($favorites as $favorite)
-                    <a href="{{ $favorite['path'] }}" class="group flex items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[12px] font-medium text-subtle transition hover:border-brand-200 hover:bg-surface-hover hover:text-ink">
-                        <x-icon name="star" class="h-3.5 w-3.5 fill-current text-amber-500" />
-                        <span class="max-w-[220px] truncate">{{ $favorite['label'] }}</span>
-                        <x-icon name="arrow-up-right" class="h-3 w-3 text-faint transition group-hover:text-subtle" />
-                    </a>
-                @endforeach
-            </div>
-        </section>
-    @endif
-
     <section data-tour="portal-grid" aria-label="Modul">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @foreach ($modules as $module)

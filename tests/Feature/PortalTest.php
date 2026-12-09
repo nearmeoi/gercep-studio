@@ -80,29 +80,6 @@ class PortalTest extends TestCase
             ->assertDontSee('Kelola proyek, tugas, tim, dan papan Kanban.');
     }
 
-    public function test_portal_favorites_row_only_appears_when_favorites_exist(): void
-    {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)
-            ->get(route('portal'))
-            ->assertOk()
-            ->assertDontSee('portal-favorites', false);
-
-        $staff->favorites()->create([
-            'label' => 'Kanban proyek',
-            'path' => '/projects/1/kanban',
-            'icon' => 'columns',
-        ]);
-
-        $this->actingAs($staff)
-            ->get(route('portal'))
-            ->assertOk()
-            ->assertSee('portal-favorites', false)
-            ->assertSee('Kanban proyek')
-            ->assertSee('/projects/1/kanban');
-    }
-
     public function test_login_landing_is_portal_while_the_dashboard_stays_reachable(): void
     {
         $staff = User::factory()->create();

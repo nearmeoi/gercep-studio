@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
                 <a href="{{ route('users.index') }}" class="hover:text-subtle">Pengguna</a>
                 <span>/</span>
-                <span class="font-mono">{{ $user->employee_code }}</span>
+                <span>{{ $user->employee_code }}</span>
                 <span>/</span>
                 <span>Edit</span>
             </div>

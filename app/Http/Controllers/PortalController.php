@@ -62,14 +62,8 @@ class PortalController extends Controller
             })
             ->values();
 
-        $favorites = $user->favorites()
-            ->get()
-            ->map(fn ($favorite) => $favorite->toPayload())
-            ->all();
-
         return view('portal.index', [
             'modules' => $modules,
-            'favorites' => $favorites,
             'query' => $query,
         ]);
     }
