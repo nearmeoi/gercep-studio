@@ -271,7 +271,7 @@
                 x-show="settingsOpen"
                 x-cloak
                 x-transition
-                class="notif-panel"
+                class="notif-panel settings-panel scrollbar-thin"
             >
                 <x-settings-panel />
             </div>
