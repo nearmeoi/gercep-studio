@@ -1,7 +1,7 @@
 # Briefing Proyek — Gercep Studio
 
 > Dokumen ini ditujukan untuk AI atau developer lain yang akan melanjutkan pekerjaan.
-> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral sudah diintegrasikan.
+> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral (`b4aa77c`) sudah di-commit. Working tree bersih.
 
 ---
 
