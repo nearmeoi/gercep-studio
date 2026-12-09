@@ -36,7 +36,7 @@ class ModuleNavigationTest extends TestCase
         $this->assertArrayNotHasKey('finance', $registry->accessible($staff));
     }
 
-    public function test_dashboard_rail_lists_enabled_modules_only(): void
+    public function test_rail_keeps_portal_and_utilities_without_module_icons(): void
     {
         $staff = User::factory()->create();
         $director = User::factory()->director()->create();
@@ -46,17 +46,26 @@ class ModuleNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('data-tour="app-rail"', false)
             ->assertSee('data-tour="rail-portal"', false)
-            ->assertSee(route('clients.index'))
-            ->assertSee(route('archive.index'))
-            ->assertDontSee('Keuangan')
-            ->assertDontSee('Pengguna');
+            ->assertSee('aria-label="Portal modul"', false)
+            ->assertSee('aria-label="Pencarian global"', false)
+            ->assertSee('aria-label="Notifikasi"', false)
+            ->assertSee('aria-label="Kalender"', false)
+            ->assertSee('aria-label="Pengaturan"', false)
+            ->assertSee('aria-label="Bantuan"', false)
+            ->assertDontSee('aria-label="Modul Dashboard"', false)
+            ->assertDontSee('aria-label="Modul Klien"', false)
+            ->assertDontSee('aria-label="Modul Proyek"', false)
+            ->assertDontSee('aria-label="Modul Arsip"', false)
+            ->assertDontSee('aria-label="Modul Keuangan"', false)
+            ->assertDontSee('aria-label="Modul Pengguna"', false);
 
         $this->actingAs($director)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Keuangan')
-            ->assertSee('Pengguna')
-            ->assertSee(route('finance.index'));
+            ->assertSee('aria-label="Portal modul"', false)
+            ->assertSee('aria-label="Pencarian global"', false)
+            ->assertDontSee('aria-label="Modul Keuangan"', false)
+            ->assertDontSee('aria-label="Modul Pengguna"', false);
     }
 
     public function test_sidebar_is_contextual_for_each_module(): void

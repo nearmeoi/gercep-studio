@@ -30,15 +30,6 @@ return [
             'placement' => 'bottom',
         ],
         [
-            'id' => 'app-rail',
-            'route' => 'dashboard',
-            'target' => '[data-tour="app-rail"]',
-            'target_mobile' => '[data-tour="mobile-menu"]',
-            'title' => 'Rel akses cepat',
-            'body' => 'Rel di kiri menyimpan portal, modul, pencarian, notifikasi, kalender, pengaturan, dan bantuan. Di layar kecil, akses ini ada di menu samping.',
-            'placement' => 'right',
-        ],
-        [
             'id' => 'rail-portal',
             'route' => 'dashboard',
             'target' => '[data-tour="rail-portal"]',

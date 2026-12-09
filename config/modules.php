@@ -8,7 +8,7 @@ return [
     | Registry Modul Gercep Studio
     |--------------------------------------------------------------------------
     |
-    | Satu sumber kebenaran untuk kartu portal, rail, sidebar kontekstual,
+    | Satu sumber kebenaran untuk kartu portal, sidebar kontekstual,
     | pencarian global, dan langkah tutorial. Modul yang belum siap ditandai
     | enabled => false sehingga tidak muncul di antarmuka mana pun.
     |

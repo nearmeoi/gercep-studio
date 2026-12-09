@@ -680,7 +680,14 @@
         outline-offset: 1px;
     }
 
-    .cal-panel { width: 320px; }
+    .cal-panel {
+        width: 320px;
+        max-height: calc(100vh - 2rem);
+        max-height: calc(100dvh - 2rem);
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
 
     .cal-body { padding: 12px 12px 6px; }
 

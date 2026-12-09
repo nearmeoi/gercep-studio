@@ -170,6 +170,8 @@ class TutorialTest extends TestCase
         $this->assertTrue($ids->contains('closing'));
         $this->assertTrue($ids->contains('kanban-all'));
         $this->assertTrue($ids->contains('archive'));
+        $this->assertTrue($ids->contains('rail-portal'));
+        $this->assertFalse($ids->contains('app-rail'));
         $this->assertFalse($ids->contains('finance-summary'));
         $this->assertFalse($ids->contains('finance-transactions'));
         $this->assertFalse($ids->contains('finance-project-tab'));

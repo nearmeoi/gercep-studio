@@ -6,11 +6,6 @@
         ->limit(3)
         ->get(['id', 'name', 'company', 'next_follow_up_date']);
 
-    $railNavigation = auth()->check()
-        ? app(\App\Support\ModuleRegistry::class)->navigation(auth()->user(), request())
-        : [];
-    $railActive = collect($railNavigation)->firstWhere('active', true);
-
     $railUser = auth()->user();
 
     $upcomingDeadlines = \App\Models\Project::query()
@@ -51,7 +46,7 @@
         @endif
     </a>
 
-    <div class="scrollbar-none flex w-full flex-col items-center gap-1 px-2 py-3">
+    <div class="flex w-full flex-col items-center gap-1 px-2 py-3">
         <div class="relative">
             <a
                 href="{{ route('portal') }}"
@@ -64,23 +59,6 @@
                 <span class="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-navy-950 px-2.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Portal</span>
             </a>
         </div>
-
-        <span class="my-0.5 h-px w-8 bg-white/10"></span>
-
-        @foreach ($railNavigation as $railModule)
-            <div class="relative">
-                <a
-                    href="{{ $railModule['url'] }}"
-                    class="rail-action group {{ $railModule['active'] ? 'rail-action-active' : '' }}"
-                    title="{{ $railModule['label'] }}"
-                    aria-label="Modul {{ $railModule['label'] }}"
-                    @if ($railModule['active']) aria-current="page" @endif
-                >
-                    <x-icon :name="$railModule['icon']" class="h-5 w-5" />
-                    <span class="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-navy-950 px-2.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">{{ $railModule['label'] }}</span>
-                </a>
-            </div>
-        @endforeach
     </div>
 
     <div class="flex w-full flex-col items-center gap-1.5 border-t border-white/10 px-2 py-3">
@@ -166,12 +144,35 @@
             </div>
         </div>
 
-        <div class="relative" @click.outside="scheduleOpen = false">
+        <div
+            class="relative"
+            x-data="{
+                calendarOffset: 0,
+                clampCalendar() {
+                    this.$nextTick(() => {
+                        const panel = this.$refs.calendarPanel;
+                        const trigger = this.$refs.calendarButton;
+
+                        if (!panel || !trigger) {
+                            return;
+                        }
+
+                        const padding = 16;
+                        const maxTop = window.innerHeight - panel.offsetHeight - padding;
+
+                        this.calendarOffset = Math.min(0, maxTop - trigger.getBoundingClientRect().top);
+                    });
+                },
+            }"
+            @resize.window="if (scheduleOpen) clampCalendar()"
+            @click.outside="scheduleOpen = false"
+        >
             <button
                 type="button"
                 class="rail-action group"
+                x-ref="calendarButton"
                 :class="scheduleOpen ? 'rail-action-active' : ''"
-                @click="scheduleOpen = !scheduleOpen; notificationsOpen = false"
+                @click="scheduleOpen = !scheduleOpen; notificationsOpen = false; if (scheduleOpen) clampCalendar()"
                 :aria-expanded="scheduleOpen"
                 aria-haspopup="dialog"
                 aria-label="Kalender"
@@ -182,12 +183,14 @@
             </button>
 
             <div
+                x-ref="calendarPanel"
                 x-show="scheduleOpen"
                 x-cloak
                 x-transition
                 role="dialog"
                 aria-label="Kalender"
                 class="notif-panel cal-panel"
+                :style="calendarOffset ? 'top: ' + calendarOffset + 'px' : ''"
             >
                 <div class="notif-head">
                     <p class="notif-head-title">Kalender</p>
