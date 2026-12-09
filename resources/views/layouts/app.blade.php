@@ -268,6 +268,20 @@
                         this.applyAppearance(theme, mode, false);
                     });
 
+                    window.addEventListener('resize', () => {
+                        if (this.notificationsOpen) {
+                            this.positionRailPanel(this.$refs.notificationsPanel, this.$refs.notificationsButton);
+                        }
+
+                        if (this.scheduleOpen) {
+                            this.positionRailPanel(this.$refs.calendarPanel, this.$refs.calendarButton);
+                        }
+
+                        if (this.settingsOpen && this.$refs.settingsPanel?.getClientRects().length) {
+                            this.positionRailPanel(this.$refs.settingsPanel, this.$refs.settingsButton);
+                        }
+                    });
+
                     this.$watch('searchQuery', (value) => this.queueSearch(value));
                 },
 
@@ -525,20 +539,65 @@
                     }
                 },
 
+                positionRailPanel(panel, trigger) {
+                    if (!panel || !trigger) {
+                        return;
+                    }
+
+                    // On the very first open Alpine may not have switched x-show on yet.
+                    // Force a measurable box without flashing it, then keep the panel
+                    // anchored to its trigger and clamped inside the viewport.
+                    const hidden = panel.getClientRects().length === 0;
+
+                    if (hidden) {
+                        panel.style.visibility = 'hidden';
+                        panel.style.display = 'block';
+                    }
+
+                    const padding = 16;
+                    const viewport = window.innerHeight;
+                    const triggerRect = trigger.getBoundingClientRect();
+                    const panelRect = panel.parentElement.getBoundingClientRect();
+
+                    panel.style.top = 'auto';
+                    panel.style.bottom = 'auto';
+                    panel.style.maxHeight = 'none';
+                    panel.style.overflowY = '';
+
+                    const naturalHeight = panel.offsetHeight;
+                    const available = viewport - padding * 2;
+                    const height = Math.min(naturalHeight, available);
+
+                    if (naturalHeight > available) {
+                        panel.style.maxHeight = `${available}px`;
+                        panel.style.overflowY = 'auto';
+                    } else {
+                        panel.style.maxHeight = '';
+                    }
+
+                    const top = Math.max(padding, Math.min(triggerRect.top, viewport - height - padding));
+                    panel.style.top = `${top - panelRect.top}px`;
+
+                    if (hidden) {
+                        panel.style.visibility = '';
+                        panel.style.display = '';
+                    }
+                },
+
                 openSettings(trigger = null) {
                     this.settingsTrigger = trigger || document.activeElement;
                     this.settingsOpen = true;
 
                     this.$nextTick(() => {
-                        const panel = this.$refs.mobileSettingsPanel;
+                        const mobilePanel = this.$refs.mobileSettingsPanel;
 
-                        if (!panel || panel.getClientRects().length === 0) {
+                        if (!mobilePanel || mobilePanel.getClientRects().length === 0) {
                             return;
                         }
 
-                        const first = this.focusable(panel)[0];
+                        const first = this.focusable(mobilePanel)[0];
 
-                        (first || panel)?.focus?.();
+                        (first || mobilePanel)?.focus?.();
                     });
                 },
 

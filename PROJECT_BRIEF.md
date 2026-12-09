@@ -101,6 +101,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
   - Cookie tema dikecualikan dari enkripsi di `bootstrap/app.php` agar bisa dibaca server.
 - Palet ungu: primary `#6D3FD6`, hover `#5B2FBD`, active `#4A239E`; rail `#3B2180 → #2A1765`; hero `#382178 → #5B2FBD → #6D3FD6`; dark canvas `#120D20`, surface `#1A142B`.
 - KPI memakai tile solid dengan glyph putih; notifikasi dan kalender berupa popover minimal 320px.
+- Popover notifikasi, kalender, dan pengaturan memakai satu posisi dinamis: menempel pada tombol pemicu, menjaga jarak 16px dari tepi viewport, dan memakai scroll internal bila layar terlalu pendek.
 
 ### Shell yang harus dipertahankan
 - Rail kiri 64px.

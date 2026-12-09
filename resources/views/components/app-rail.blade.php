@@ -82,6 +82,7 @@
             <button
                 type="button"
                 class="rail-action group"
+                x-ref="notificationsButton"
                 :class="notificationsOpen ? 'rail-action-active' : ''"
                 @click="notificationsOpen = !notificationsOpen; scheduleOpen = false"
                 :aria-expanded="notificationsOpen"
@@ -98,7 +99,9 @@
             </button>
 
             <div
+                x-ref="notificationsPanel"
                 x-show="notificationsOpen"
+                x-effect="notificationsOpen && positionRailPanel($refs.notificationsPanel, $refs.notificationsButton)"
                 x-cloak
                 x-transition
                 role="dialog"
@@ -144,35 +147,13 @@
             </div>
         </div>
 
-        <div
-            class="relative"
-            x-data="{
-                calendarOffset: 0,
-                clampCalendar() {
-                    this.$nextTick(() => {
-                        const panel = this.$refs.calendarPanel;
-                        const trigger = this.$refs.calendarButton;
-
-                        if (!panel || !trigger) {
-                            return;
-                        }
-
-                        const padding = 16;
-                        const maxTop = window.innerHeight - panel.offsetHeight - padding;
-
-                        this.calendarOffset = Math.min(0, maxTop - trigger.getBoundingClientRect().top);
-                    });
-                },
-            }"
-            @resize.window="if (scheduleOpen) clampCalendar()"
-            @click.outside="scheduleOpen = false"
-        >
+        <div class="relative" @click.outside="scheduleOpen = false">
             <button
                 type="button"
                 class="rail-action group"
                 x-ref="calendarButton"
                 :class="scheduleOpen ? 'rail-action-active' : ''"
-                @click="scheduleOpen = !scheduleOpen; notificationsOpen = false; if (scheduleOpen) clampCalendar()"
+                @click="scheduleOpen = !scheduleOpen; notificationsOpen = false"
                 :aria-expanded="scheduleOpen"
                 aria-haspopup="dialog"
                 aria-label="Kalender"
@@ -185,12 +166,12 @@
             <div
                 x-ref="calendarPanel"
                 x-show="scheduleOpen"
+                x-effect="scheduleOpen && positionRailPanel($refs.calendarPanel, $refs.calendarButton)"
                 x-cloak
                 x-transition
                 role="dialog"
                 aria-label="Kalender"
                 class="notif-panel cal-panel"
-                :style="calendarOffset ? 'top: ' + calendarOffset + 'px' : ''"
             >
                 <div class="notif-head">
                     <p class="notif-head-title">Kalender</p>
@@ -258,6 +239,7 @@
             <button
                 type="button"
                 class="rail-action group"
+                x-ref="settingsButton"
                 :class="settingsOpen ? 'rail-action-active' : ''"
                 @click="settingsOpen ? closeSettings() : openSettings($el)"
                 :aria-expanded="settingsOpen"
@@ -271,7 +253,9 @@
             </button>
 
             <div
+                x-ref="settingsPanel"
                 x-show="settingsOpen"
+                x-effect="settingsOpen && positionRailPanel($refs.settingsPanel, $refs.settingsButton)"
                 x-cloak
                 x-transition
                 class="notif-panel settings-panel scrollbar-thin"
