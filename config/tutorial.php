@@ -14,14 +14,6 @@ return [
     */
     'steps' => [
         [
-            'id' => 'welcome',
-            'route' => 'portal',
-            'target' => '[data-tour="portal-hero"]',
-            'title' => 'Selamat datang di Gercep Studio',
-            'body' => 'Satu ruang kerja untuk mengelola klien, proyek, arsip, dan tim. Mulai dari portal ini untuk memilih modul yang ingin dibuka.',
-            'placement' => 'bottom',
-        ],
-        [
             'id' => 'portal-search',
             'route' => 'portal',
             'target' => '[data-tour="portal-search"]',

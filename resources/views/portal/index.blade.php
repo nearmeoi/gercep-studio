@@ -30,19 +30,6 @@
         },
     }"
 >
-    <section class="app-hero relative overflow-hidden rounded-2xl px-6 py-6 text-white shadow-pop sm:px-8 sm:py-8" data-tour="portal-hero">
-        <div class="hero-glow-a pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full blur-3xl" aria-hidden="true"></div>
-        <div class="hero-glow-b pointer-events-none absolute -bottom-24 right-10 h-48 w-48 rounded-full blur-3xl" aria-hidden="true"></div>
-
-        <div class="relative max-w-2xl">
-            <p class="hero-eyebrow text-[11px] font-bold uppercase tracking-[0.14em]">{{ now()->translatedFormat('l, d F Y') }}</p>
-            <h1 class="mt-2 text-[26px] font-semibold tracking-[-0.03em] sm:text-[32px]">Selamat datang, {{ auth()->user()->name }}</h1>
-            <p class="hero-sub mt-2 max-w-xl text-[13px] leading-6">
-                Pilih modul untuk mulai bekerja. Semua modul berbagi satu akun, satu database, dan alur kerja yang sama.
-            </p>
-        </div>
-    </section>
-
     <section class="card p-4 sm:p-5" data-tour="portal-search">
         <form method="GET" action="{{ route('portal') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label for="portal-search" class="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 transition focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-100">
@@ -91,7 +78,7 @@
     <section data-tour="portal-grid" aria-labelledby="portal-grid-title">
         <div class="flex flex-wrap items-end justify-between gap-2">
             <div>
-                <h2 id="portal-grid-title" class="text-[15px] font-semibold tracking-[-0.01em] text-ink">Modul kerja</h2>
+                <h1 id="portal-grid-title" class="text-[15px] font-semibold tracking-[-0.01em] text-ink">Modul kerja</h1>
                 <p class="mt-0.5 text-[12px] text-muted">Kartu yang tampil mengikuti role dan akses akun Anda.</p>
             </div>
             <p class="text-[11px] font-medium text-faint" x-show="q.trim() === ''">{{ $modules->count() }} modul tersedia</p>

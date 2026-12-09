@@ -26,10 +26,10 @@ class TutorialTest extends TestCase
             ->get(route('portal'))
             ->assertOk()
             ->assertSee('Tutorial Awal')
-            ->assertSee('Selamat datang di Gercep Studio')
+            ->assertSee('Cari modul dengan cepat')
             ->assertSee('tutorialTour', false)
             ->assertSee('aria-modal="true"', false)
-            ->assertSee('data-tour="portal-hero"', false);
+            ->assertSee('data-tour="portal-search"', false);
     }
 
     public function test_completed_user_does_not_get_the_tutorial(): void
@@ -40,7 +40,7 @@ class TutorialTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee('tutorialTour', false)
-            ->assertDontSee('Selamat datang di Gercep Studio');
+            ->assertDontSee('Cari modul dengan cepat');
     }
 
     public function test_tutorial_is_absent_from_public_page_and_login(): void
@@ -82,14 +82,14 @@ class TutorialTest extends TestCase
 
         $this->actingAs($user)
             ->postJson(route('tutorial.progress'), [
-                'step' => 'welcome',
+                'step' => 'portal-search',
                 'direction' => 'next',
             ])
             ->assertOk()
-            ->assertJsonPath('step.id', 'portal-search')
+            ->assertJsonPath('step.id', 'portal-grid')
             ->assertJsonPath('url', route('portal'));
 
-        $this->assertSame('portal-search', $user->fresh()->tutorial_step);
+        $this->assertSame('portal-grid', $user->fresh()->tutorial_step);
 
         $this->actingAs($user)
             ->postJson(route('tutorial.progress'), [
@@ -214,7 +214,7 @@ class TutorialTest extends TestCase
 
         $this->actingAs($user)
             ->postJson(route('tutorial.complete'), [
-                'step' => 'welcome',
+                'step' => 'portal-search',
             ])
             ->assertOk()
             ->assertSessionMissing('tutorial_replay');

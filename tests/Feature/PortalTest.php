@@ -23,7 +23,6 @@ class PortalTest extends TestCase
         $this->actingAs($staff)
             ->get(route('portal'))
             ->assertOk()
-            ->assertSee('Selamat datang, '.$staff->name)
             ->assertSee('Modul kerja')
             ->assertSee('data-tour="portal-grid"', false)
             ->assertSee('Klien')
