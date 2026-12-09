@@ -225,14 +225,14 @@ Perilaku keamanan:
 
 ## Deploy
 
-Panduan lengkap untuk **Render Free + Neon + Cloudflare R2**, **Oracle Cloud Always Free + Docker Compose**, perbandingan Cloudflare/Vercel, backup, dan checklist go-live ada di **[DEPLOYMENT.md](DEPLOYMENT.md)**.
+Panduan lengkap untuk **PC Windows + Tailscale Funnel**, **Render Free + Neon + Cloudflare R2**, **Oracle Cloud Always Free + Docker Compose**, perbandingan Cloudflare/Vercel, backup, dan checklist go-live ada di **[DEPLOYMENT.md](DEPLOYMENT.md)**.
 
 Ringkasnya:
 
 - Laravel **tidak bisa** dijalankan langsung di Cloudflare Pages/Workers atau Vercel. Keduanya hanya cocok untuk aset statis/frontend; aplikasi PHP tetap butuh host seperti Render, Railway, Fly.io, VPS, atau cPanel.
 - Cloudflare berguna untuk DNS/SSL/CDN, **Cloudflare Tunnel**, **R2** (dokumen privat), dan **Access**.
 - Host tanpa disk persisten (Render/Railway/Fly) wajib memakai `PRIVATE_FILESYSTEM_DISK=r2` atau `s3`.
-- Database produksi memakai PostgreSQL/MySQL, bukan SQLite.
+- Host cloud produksi memakai PostgreSQL/MySQL. Opsi **PC Windows sendiri** memakai SQLite persisten (`database/production.sqlite`) dan disk lokal untuk upload; lihat bagian 5b di DEPLOYMENT.md.
 
 Bagian berikut khusus **shared hosting / cPanel**.
 

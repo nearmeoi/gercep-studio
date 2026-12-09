@@ -7,13 +7,14 @@ Dokumen ini menjelaskan cara men-deploy Gercep (Laravel 12 + PHP 8.4 + Blade/Alp
 | Opsi | Biaya | Cocok untuk | Catatan |
 |---|---|---|---|
 | **Render Free + Neon + Cloudflare R2** | Rp0 | Rekomendasi awal, tim kecil | Service tidur setelah tidak aktif, cold start 30-60 detik, upload wajib ke R2 |
+| **PC Windows + Tailscale Funnel** | Rp0 | Demo/operasional awal tanpa kartu kredit | PC harus menyala dan tidak sleep; URL `*.ts.net`; data di PC sendiri |
 | **Oracle Cloud Always Free + Docker Compose** | Rp0 | Produksi jangka panjang | VM gratis permanen, tanpa sleep, tetapi harus urus server/backup sendiri |
 | **Railway / Fly.io** | ±$5/bulan | Kalau tidak mau urus server | Lebih mudah, tetapi tidak gratis permanen |
 | **Shared hosting gratis** (InfinityFree, HelioHost) | Rp0 | Eksperimen | PHP 8.4/composer/SSH sering terbatas, tidak disarankan |
 | **Vercel** | Rp0 | — | **Tidak cocok untuk Laravel** (lihat bagian Vercel) |
 | **Cloudflare Pages/Workers** | Rp0 | — | **Tidak bisa menjalankan Laravel**; Cloudflare hanya untuk DNS/CDN/R2/Tunnel/Access |
 
-**Rekomendasi:** mulai dengan **Render Free + Neon Postgres + Cloudflare R2**. Kalau cold start mengganggu, pindahkan image Docker yang sama ke **Oracle Cloud Always Free**.
+**Rekomendasi:** mulai dengan **Render Free + Neon Postgres + Cloudflare R2**. Kalau cold start mengganggu, pindahkan image Docker yang sama ke **Oracle Cloud Always Free**. Kalau tidak ingin memakai kartu kredit sama sekali, pakai **PC Windows + Tailscale Funnel** (bagian 5b).
 
 ---
 
@@ -160,6 +161,55 @@ Cocok kalau prioritasnya kemudahan dan tidak masalah dengan biaya kecil.
 
 ---
 
+## 5b. Opsi D — PC Windows sendiri + Tailscale Funnel
+
+Cocok untuk demo atau operasional awal **tanpa kartu kredit dan tanpa domain**. Aplikasi berjalan di PC, lalu Tailscale Funnel memberi URL HTTPS publik yang stabil.
+
+Prasyarat:
+
+- PC menyala, tidak sleep, dan terhubung internet.
+- PHP 8.4 + Composer. Di mesin ini: `D:\AKMAL\tools\php84\php.exe`.
+- Tailscale terpasang dan sudah login.
+- Database memakai SQLite persisten: `database\production.sqlite`.
+- Upload privat memakai disk lokal: `storage\app\private`.
+
+Langkah:
+
+1. Salin `.env.production.example` menjadi `.env.production`, isi `APP_KEY` dan `INITIAL_ADMIN_*`.
+2. Aktifkan Funnel sekali saja:
+   ```powershell
+   tailscale funnel --bg 8080
+   ```
+   Setujui permintaan enable Funnel di konsol Tailscale. URL publik akan berbentuk
+   `https://<nama-pc>.<tailnet>.ts.net/`.
+3. Jalankan aplikasi:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\windows\start.ps1
+   ```
+4. Cek status:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\windows\status.ps1
+   ```
+5. Hentikan:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\windows\stop.ps1
+   ```
+6. Autostart saat login:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\windows\install-autostart.ps1
+   ```
+
+Catatan penting:
+
+- URL `*.ts.net` hanya hidup kalau PC menyala, tidak sleep, dan Tailscale terhubung.
+- Funnel gratis dan tanpa kartu kredit, tetapi tunduk pada fair use Tailscale.
+- Jangan bind server ke `0.0.0.0` tanpa tunnel. Script memakai `127.0.0.1:8080`.
+- `SESSION_SECURE_COOKIE=true` membuat login lokal lewat `http://127.0.0.1:8080` tidak menyimpan cookie. Gunakan URL HTTPS Tailscale.
+- Data ada di `database\production.sqlite` dan `storage\app\private`; backup keduanya.
+- Untuk domain sendiri dan uptime lebih serius, pindah ke Cloudflare named tunnel di VPS/Oracle.
+
+---
+
 ## 6. Environment variable penting
 
 | Variable | Nilai produksi | Keterangan |
@@ -251,6 +301,14 @@ Contoh cron backup MySQL:
 0 2 * * * docker exec gercep-db-1 sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" gercep' | gzip > /backup/gercep-$(date +\%F).sql.gz
 ```
 
+Untuk PC Windows (SQLite + upload lokal):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows\backup.ps1
+```
+
+Script memakai `VACUUM INTO` agar database konsisten, menyalin `storage\app\private`, lalu membuat ZIP di `D:\AKMAL\gercep\backups` dengan retensi 14 hari. Simpan ZIP ke drive lain atau cloud pribadi; jangan hanya di PC yang sama.
+
 ---
 
 ## 10. Checklist go-live
@@ -264,6 +322,8 @@ Contoh cron backup MySQL:
 - [ ] Upload dokumen & bukti komisi diuji (simpan, unduh, hapus)
 - [ ] File upload bertahan setelah restart/redeploy
 - [ ] Backup database + file terjadwal
+- [ ] (PC Windows) Tailscale Funnel aktif dan URL `*.ts.net` bisa dibuka
+- [ ] (PC Windows) Scheduled task autostart dan backup sudah diuji
 - [ ] Cloudflare Access / rate limit dipertimbangkan
 - [ ] Login Google diuji jika dipakai (redirect URI `https://domain/auth/google/callback`)
 - [ ] Health check `/up` hijau
