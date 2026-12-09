@@ -1,0 +1,234 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\FinanceEntry;
+use App\Models\Project;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+class FinanceService
+{
+    /**
+     * @return array<string, int|float|null>
+     */
+    public function summarize(int $contract, Collection $entries, ?int $referral = null): array
+    {
+        $summary = $this->summarizeTotals(
+            $contract,
+            (int) $entries->where('type', FinanceEntry::TYPE_MASUK)->sum('nominal'),
+            (int) $entries->where('type', FinanceEntry::TYPE_KELUAR)->sum('nominal'),
+            (int) $entries->where('type', FinanceEntry::TYPE_ALOKASI)->sum('nominal'),
+            $referral,
+        );
+
+        $summary['entries_count'] = $entries->count();
+
+        return $summary;
+    }
+
+    /**
+     * @return array<string, int|float|null>
+     */
+    public function summarizeTotals(int $contract, int $inflow, int $outflow, int $allocation, ?int $referral = null): array
+    {
+        $expense = $outflow + $allocation;
+        $profit = $contract - $expense - ($referral ?? 0);
+
+        return [
+            'contract' => $contract,
+            'inflow' => $inflow,
+            'outflow' => $outflow,
+            'allocation' => $allocation,
+            'expense' => $expense,
+            'referral' => $referral,
+            'profit' => $profit,
+            'outstanding' => max(0, $contract - $inflow),
+            'paid_percent' => $contract > 0 ? min(100, (int) round(($inflow / $contract) * 100)) : 0,
+            'profit_percent' => $contract > 0 ? round(($profit / $contract) * 100, 1) : 0.0,
+            'entries_count' => 0,
+        ];
+    }
+
+    /**
+     * @return array<string, int|float|null>
+     */
+    public function forAggregatedProject(Project $project): array
+    {
+        $referral = $project->client?->commissionAmount();
+
+        return $this->summarizeTotals(
+            (int) $project->nilai_kontrak,
+            (int) ($project->finance_inflow_total ?? 0),
+            (int) ($project->finance_outflow_total ?? 0),
+            (int) ($project->finance_allocation_total ?? 0),
+            $referral === null ? null : (int) round($referral),
+        );
+    }
+
+    /**
+     * @return array<string, int|float|null>
+     */
+    public function forProject(Project $project, ?Collection $entries = null): array
+    {
+        $entries ??= $project->financeEntries()->get();
+        $referral = $project->client?->commissionAmount();
+
+        return $this->summarize(
+            (int) $project->nilai_kontrak,
+            $entries,
+            $referral === null ? null : (int) round($referral),
+        );
+    }
+
+    /**
+     * @param  Collection<int, Project>  $projects  Projects loaded with finance totals.
+     * @param  Collection<int, FinanceEntry>  $globalEntries
+     * @return array<string, int|float|null>
+     */
+    public function overview(Collection $projects, Collection $globalEntries): array
+    {
+        $contract = (int) $projects->sum('nilai_kontrak');
+        $projectInflow = (int) $projects->sum('finance_inflow_total');
+
+        $inflow = $projectInflow + (int) $globalEntries->where('type', FinanceEntry::TYPE_MASUK)->sum('nominal');
+        $outflow = (int) $projects->sum('finance_outflow_total')
+            + (int) $globalEntries->where('type', FinanceEntry::TYPE_KELUAR)->sum('nominal');
+        $allocation = (int) $projects->sum('finance_allocation_total')
+            + (int) $globalEntries->where('type', FinanceEntry::TYPE_ALOKASI)->sum('nominal');
+
+        $referral = (int) $projects->sum(function (Project $project): int {
+            $amount = $project->client?->commissionAmount();
+
+            return $amount === null ? 0 : (int) round($amount);
+        });
+
+        $expense = $outflow + $allocation;
+        $profit = $contract - $expense - $referral;
+
+        return [
+            'contract' => $contract,
+            'inflow' => $inflow,
+            'project_inflow' => $projectInflow,
+            'outflow' => $outflow,
+            'allocation' => $allocation,
+            'expense' => $expense,
+            'referral' => $referral,
+            'profit' => $profit,
+            'outstanding' => max(0, $contract - $projectInflow),
+            'paid_percent' => $contract > 0 ? min(100, (int) round(($projectInflow / $contract) * 100)) : 0,
+            'profit_percent' => $contract > 0 ? round(($profit / $contract) * 100, 1) : 0.0,
+            'projects_count' => $projects->count(),
+        ];
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, inflow: int, outflow: int, allocation: int, max: int}>
+     */
+    public function monthlySeries(int $months = 6): array
+    {
+        $start = today()->startOfMonth()->subMonths($months - 1);
+
+        $entries = FinanceEntry::query()
+            ->whereDate('entry_date', '>=', $start->toDateString())
+            ->get(['type', 'nominal', 'entry_date']);
+
+        $series = [];
+
+        for ($index = 0; $index < $months; $index++) {
+            $month = $start->copy()->addMonths($index);
+            $monthEntries = $entries->filter(fn (FinanceEntry $entry): bool => $entry->entry_date?->format('Y-m') === $month->format('Y-m'));
+
+            $series[] = [
+                'key' => $month->format('Y-m'),
+                'label' => $month->translatedFormat('M'),
+                'inflow' => (int) $monthEntries->where('type', FinanceEntry::TYPE_MASUK)->sum('nominal'),
+                'outflow' => (int) $monthEntries->where('type', FinanceEntry::TYPE_KELUAR)->sum('nominal'),
+                'allocation' => (int) $monthEntries->where('type', FinanceEntry::TYPE_ALOKASI)->sum('nominal'),
+                'max' => 0,
+            ];
+        }
+
+        $max = collect($series)->max(fn (array $month): int => max($month['inflow'], $month['outflow'] + $month['allocation']));
+
+        return collect($series)
+            ->map(function (array $month) use ($max): array {
+                $month['max'] = max(1, (int) $max);
+
+                return $month;
+            })
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public function prepareEntryData(array $data, User $actor, ?Project $project = null): array
+    {
+        $project ??= isset($data['project_id']) && $data['project_id'] !== ''
+            ? Project::query()->find($data['project_id'])
+            : null;
+
+        $type = (string) $data['type'];
+        $percentage = isset($data['percentage']) && $data['percentage'] !== '' && $data['percentage'] !== null
+            ? round((float) $data['percentage'], 2)
+            : null;
+
+        $nominal = max(0, (int) ($data['nominal'] ?? 0));
+
+        if ($type === FinanceEntry::TYPE_ALOKASI && $percentage !== null && $project !== null) {
+            $nominal = max(0, (int) round($project->nilai_kontrak * ($percentage / 100)));
+        }
+
+        return [
+            'project_id' => $project?->id,
+            'finance_category_id' => $data['finance_category_id'] ?? null,
+            'type' => $type,
+            'label' => trim((string) $data['label']),
+            'nominal' => $nominal,
+            'entry_date' => $data['entry_date'] ?? today()->toDateString(),
+            'notes' => $data['notes'] ?? null,
+            'user_id' => $type === FinanceEntry::TYPE_KELUAR ? ($data['user_id'] ?? null) : null,
+            'percentage' => $type === FinanceEntry::TYPE_ALOKASI ? $percentage : null,
+            'created_by' => $actor->id,
+            'updated_by' => $actor->id,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function createEntry(array $data, User $actor, ?Project $project = null): FinanceEntry
+    {
+        return FinanceEntry::create($this->prepareEntryData($data, $actor, $project));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function updateEntry(FinanceEntry $entry, array $data, User $actor): FinanceEntry
+    {
+        $values = $this->prepareEntryData($data, $actor, $entry->project);
+        unset($values['created_by']);
+        $values['updated_by'] = $actor->id;
+
+        $entry->update($values);
+
+        return $entry;
+    }
+
+    /**
+     * Daily/monthly helpers used by the dashboard cards.
+     *
+     * @return array{start: Carbon, end: Carbon}
+     */
+    public function currentMonthRange(): array
+    {
+        return [
+            'start' => today()->startOfMonth(),
+            'end' => today()->endOfMonth(),
+        ];
+    }
+}

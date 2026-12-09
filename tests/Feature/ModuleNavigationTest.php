@@ -13,7 +13,7 @@ class ModuleNavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_module_gates_follow_roles_and_keep_finance_disabled(): void
+    public function test_module_gates_follow_roles_and_enable_finance_for_the_finance_team(): void
     {
         $staff = User::factory()->create();
         $director = User::factory()->director()->create();
@@ -31,13 +31,15 @@ class ModuleNavigationTest extends TestCase
         $registry = app(ModuleRegistry::class);
 
         $this->assertArrayHasKey('finance', $registry->all());
-        $this->assertArrayNotHasKey('finance', $registry->enabled());
-        $this->assertArrayNotHasKey('finance', $registry->accessible($director));
+        $this->assertArrayHasKey('finance', $registry->enabled());
+        $this->assertArrayHasKey('finance', $registry->accessible($director));
+        $this->assertArrayNotHasKey('finance', $registry->accessible($staff));
     }
 
     public function test_dashboard_rail_lists_enabled_modules_only(): void
     {
         $staff = User::factory()->create();
+        $director = User::factory()->director()->create();
 
         $this->actingAs($staff)
             ->get(route('dashboard'))
@@ -48,6 +50,13 @@ class ModuleNavigationTest extends TestCase
             ->assertSee(route('archive.index'))
             ->assertDontSee('Keuangan')
             ->assertDontSee('Pengguna');
+
+        $this->actingAs($director)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Keuangan')
+            ->assertSee('Pengguna')
+            ->assertSee(route('finance.index'));
     }
 
     public function test_sidebar_is_contextual_for_each_module(): void
@@ -96,9 +105,10 @@ class ModuleNavigationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_finance_remains_a_project_tab_and_not_a_module(): void
+    public function test_finance_module_is_limited_to_finance_team_while_project_tab_allows_members(): void
     {
         $staff = User::factory()->create();
+        $colleague = User::factory()->create();
         $director = User::factory()->director()->create();
         $project = Project::factory()->create();
 
@@ -108,12 +118,52 @@ class ModuleNavigationTest extends TestCase
             ->assertDontSee('Keuangan');
 
         $this->actingAs($staff)
+            ->get(route('finance.index'))
+            ->assertForbidden();
+
+        $this->actingAs($staff)
             ->get(route('projects.finance', $project))
             ->assertForbidden();
 
+        $project->members()->attach($staff->id, ['project_role' => 'Anggota']);
+
+        $this->actingAs($staff)
+            ->get(route('projects.finance', $project))
+            ->assertOk()
+            ->assertSee('Baca saja')
+            ->assertDontSee('Tambah transaksi proyek');
+
+        $this->actingAs($staff)
+            ->get(route('finance.transactions.index'))
+            ->assertForbidden();
+
+        $this->actingAs($director)
+            ->get(route('finance.index'))
+            ->assertOk()
+            ->assertSee('Ringkasan keuangan');
+
         $this->actingAs($director)
             ->get(route('projects.finance', $project))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('Tambah transaksi proyek');
+
+        $this->actingAs($colleague)
+            ->get(route('projects.finance', $project))
+            ->assertForbidden();
+    }
+
+    public function test_finance_sidebar_is_contextual_and_finance_team_only(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)
+            ->get(route('finance.index'))
+            ->assertOk()
+            ->assertSee('Transaksi')
+            ->assertSee('Per proyek')
+            ->assertSee('Cadangan')
+            ->assertSee('Kategori')
+            ->assertDontSee('Daftar proyek');
     }
 
     public function test_portal_link_is_present_in_the_breadcrumb_and_mobile_drawer(): void

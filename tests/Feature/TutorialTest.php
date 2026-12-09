@@ -117,32 +117,48 @@ class TutorialTest extends TestCase
 
         $this->actingAs($staff)
             ->postJson(route('tutorial.complete'), [
-                'step' => 'project-finance',
+                'step' => 'finance-summary',
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors('step');
     }
 
-    public function test_finance_step_is_skipped_while_the_module_is_disabled(): void
+    public function test_finance_steps_follow_the_module_and_role_gates(): void
     {
         $director = User::factory()->director()->tutorialIncomplete()->create();
+        $project = Project::factory()->create();
 
         $this->actingAs($director)
             ->postJson(route('tutorial.progress'), [
-                'step' => 'project-archive',
+                'step' => 'archive',
                 'direction' => 'next',
             ])
             ->assertOk()
-            ->assertJsonPath('step.id', 'archive')
-            ->assertJsonPath('url', route('archive.index'));
+            ->assertJsonPath('step.id', 'finance-summary')
+            ->assertJsonPath('url', route('finance.index'));
 
-        $ids = collect(app(TutorialService::class)->stepsFor($director))->pluck('id');
+        $directorIds = collect(app(TutorialService::class)->stepsFor($director))->pluck('id');
 
-        $this->assertFalse($ids->contains('project-finance'));
-        $this->assertTrue($ids->contains('archive'));
-        $this->assertTrue($ids->contains('kanban-all'));
-        $this->assertTrue($ids->contains('team-calendar'));
-        $this->assertTrue($ids->contains('users'));
+        $this->assertTrue($directorIds->contains('finance-summary'));
+        $this->assertTrue($directorIds->contains('finance-transactions'));
+        $this->assertTrue($directorIds->contains('finance-project-tab'));
+        $this->assertTrue($directorIds->contains('team-calendar'));
+        $this->assertTrue($directorIds->contains('users'));
+
+        $staff = User::factory()->tutorialIncomplete()->create();
+        $staffIds = collect(app(TutorialService::class)->stepsFor($staff))->pluck('id');
+
+        $this->assertFalse($staffIds->contains('finance-summary'));
+        $this->assertFalse($staffIds->contains('finance-transactions'));
+        $this->assertFalse($staffIds->contains('finance-project-tab'));
+
+        $project->members()->attach($staff->id, ['project_role' => 'Anggota']);
+
+        $memberIds = collect(app(TutorialService::class)->stepsFor($staff))->pluck('id');
+
+        $this->assertFalse($memberIds->contains('finance-summary'));
+        $this->assertFalse($memberIds->contains('finance-transactions'));
+        $this->assertTrue($memberIds->contains('finance-project-tab'));
     }
 
     public function test_step_configuration_filters_staff_steps(): void
@@ -154,7 +170,9 @@ class TutorialTest extends TestCase
         $this->assertTrue($ids->contains('closing'));
         $this->assertTrue($ids->contains('kanban-all'));
         $this->assertTrue($ids->contains('archive'));
-        $this->assertFalse($ids->contains('project-finance'));
+        $this->assertFalse($ids->contains('finance-summary'));
+        $this->assertFalse($ids->contains('finance-transactions'));
+        $this->assertFalse($ids->contains('finance-project-tab'));
         $this->assertFalse($ids->contains('team-calendar'));
         $this->assertFalse($ids->contains('users'));
     }

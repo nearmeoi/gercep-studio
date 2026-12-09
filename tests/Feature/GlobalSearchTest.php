@@ -40,7 +40,7 @@ class GlobalSearchTest extends TestCase
         $this->assertFalse($labels->contains('Keuangan'));
     }
 
-    public function test_disabled_modules_are_not_part_of_the_menu_index(): void
+    public function test_finance_module_is_part_of_the_menu_index_for_the_finance_team(): void
     {
         $director = User::factory()->director()->create();
 
@@ -48,8 +48,8 @@ class GlobalSearchTest extends TestCase
 
         $items = collect($response->json('groups.0.items'));
 
-        $this->assertFalse($items->contains(fn (array $item): bool => $item['label'] === 'Keuangan'));
-        $this->assertFalse($items->contains(fn (array $item): bool => str_contains($item['url'], 'finance')));
+        $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Keuangan'));
+        $this->assertTrue($items->contains(fn (array $item): bool => str_contains($item['url'], '/keuangan')));
         $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Kanban lintas proyek'));
         $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Unggah dokumen'));
     }

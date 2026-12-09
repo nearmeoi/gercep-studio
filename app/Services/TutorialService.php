@@ -21,8 +21,16 @@ class TutorialService
                     return false;
                 }
 
-                if (! empty($step['gate']) && ! $user->can($step['gate'])) {
-                    return false;
+                if (! empty($step['gate'])) {
+                    if (($step['needs'] ?? null) === 'finance-project') {
+                        $project = $this->financeProjectFor($user);
+
+                        if ($project === null || ! $user->can($step['gate'], $project)) {
+                            return false;
+                        }
+                    } elseif (! $user->can($step['gate'])) {
+                        return false;
+                    }
                 }
 
                 if (! empty($step['module'])) {
@@ -43,6 +51,18 @@ class TutorialService
                 return $step;
             })
             ->all();
+    }
+
+    /**
+     * The first project the user may read finance for. Finance roles see any
+     * project; staff and PM only their own memberships.
+     */
+    private function financeProjectFor(User $user): ?Project
+    {
+        return Project::query()
+            ->financeVisibleTo($user)
+            ->orderBy('id')
+            ->first();
     }
 
     /**
@@ -138,6 +158,10 @@ class TutorialService
 
         $needs = $step['needs'] ?? null;
 
+        if ($needs === 'finance-project') {
+            return $this->financeProjectFor($user) !== null ? 'projects.finance' : 'projects.index';
+        }
+
         if ($needs === 'project' && ! Project::query()->visibleTo($user)->exists()) {
             return 'projects.index';
         }
@@ -166,6 +190,14 @@ class TutorialService
         }
 
         $needs = $step['needs'] ?? null;
+
+        if ($needs === 'finance-project') {
+            $project = $this->financeProjectFor($user);
+
+            return $project !== null
+                ? route($routeName, $project)
+                : route($routeName);
+        }
 
         if ($needs === 'project') {
             $project = Project::query()->visibleTo($user)->orderBy('id')->first();

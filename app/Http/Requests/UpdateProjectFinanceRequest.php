@@ -8,34 +8,32 @@ class UpdateProjectFinanceRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null && $this->user()->isAdmin();
+        return $this->user() !== null && $this->user()->isFinanceTeam();
     }
 
     public function rules(): array
     {
         return [
-            'contract_value' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
-            'amount_received' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
-            'cost_value' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
-            'notes' => ['nullable', 'string', 'max:5000'],
+            'nilai_kontrak' => ['required', 'integer', 'min:0', 'max:9999999999999'],
+            'finance_notes' => ['nullable', 'string', 'max:5000'],
         ];
     }
 
     protected function prepareForValidation(): void
     {
+        $digits = preg_replace('/[^\d]/', '', (string) $this->input('nilai_kontrak'));
+
         $this->merge([
-            'contract_value' => $this->input('contract_value', 0),
-            'amount_received' => $this->input('amount_received', 0),
-            'cost_value' => $this->input('cost_value', 0),
+            'nilai_kontrak' => $digits === '' ? 0 : (int) $digits,
+            'finance_notes' => $this->filled('finance_notes') ? trim((string) $this->input('finance_notes')) : null,
         ]);
     }
 
     public function messages(): array
     {
         return [
-            'contract_value.numeric' => 'Nilai kontrak harus berupa angka.',
-            'amount_received.numeric' => 'Jumlah diterima harus berupa angka.',
-            'cost_value.numeric' => 'Biaya proyek harus berupa angka.',
+            'nilai_kontrak.integer' => 'Nilai kontrak harus berupa angka rupiah bulat.',
+            'nilai_kontrak.max' => 'Nilai kontrak terlalu besar.',
         ];
     }
 }

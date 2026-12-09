@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\Client;
+use App\Models\FinanceCategory;
+use App\Models\FinanceEntry;
 use App\Models\FollowUp;
 use App\Models\Milestone;
 use App\Models\Project;
@@ -141,6 +143,8 @@ class DemoSeeder extends Seeder
                 'deadline' => today()->addDays(30),
                 'status' => Project::STATUS_BERJALAN,
                 'manager_id' => $director->id,
+                'nilai_kontrak' => 45000000,
+                'finance_notes' => 'Termin 1 dan 2 sudah masuk. Sisa pelunasan menunggu serah terima.',
                 'public_enabled' => true,
                 'created_by' => $director->id,
             ]
@@ -163,6 +167,8 @@ class DemoSeeder extends Seeder
                 'deadline' => today()->subDays(20),
                 'status' => Project::STATUS_SELESAI,
                 'manager_id' => $director->id,
+                'nilai_kontrak' => 16000000,
+                'finance_notes' => 'Proyek selesai dan sudah dibayar penuh. Cadangan garansi disisihkan untuk revisi pasca serah terima.',
                 'public_enabled' => true,
                 'created_by' => $director->id,
             ]
@@ -257,6 +263,8 @@ class DemoSeeder extends Seeder
             $staffOne->id => ['project_role' => 'Analis konten'],
         ]);
 
+        $this->seedFinance($website, $branding, $director, $staffOne, $staffTwo);
+
         if ($this->command) {
             $this->command->newLine();
             $this->command->info('Data demo Gercep berhasil dibuat.');
@@ -270,6 +278,63 @@ class DemoSeeder extends Seeder
             );
             $this->command->line('Public demo (Website Kopi Nusa): '.$website->public_url);
             $this->command->line('Public demo (Identitas Visual): '.$branding->public_url);
+        }
+    }
+
+    private function seedFinance(Project $website, Project $branding, User $director, User $staffOne, User $staffTwo): void
+    {
+        $categoryIds = FinanceCategory::query()->pluck('id', 'name')->all();
+
+        $categoryId = function (string $name, string $kind) use (&$categoryIds): int {
+            if (! isset($categoryIds[$name])) {
+                $categoryIds[$name] = FinanceCategory::create([
+                    'name' => $name,
+                    'kind' => $kind,
+                ])->id;
+            }
+
+            return (int) $categoryIds[$name];
+        };
+
+        FinanceEntry::query()
+            ->whereIn('project_id', [$website->id, $branding->id])
+            ->delete();
+
+        FinanceEntry::query()
+            ->whereNull('project_id')
+            ->whereIn('label', ['Langganan tools studio', 'Pendapatan maintenance'])
+            ->delete();
+
+        $entries = [
+            [$website, 'masuk', 'Pembayaran Klien', 'Termin 1 — DP 50%', 22500000, today()->subDays(18), null, null],
+            [$website, 'masuk', 'Pembayaran Klien', 'Termin 2 — pelunasan desain', 11250000, today()->subDays(6), null, null],
+            [$website, 'keluar', 'Gaji Tim', 'Gaji Salsabila — analisis & QA', 4500000, today()->subDays(10), $staffOne, null],
+            [$website, 'keluar', 'Gaji Tim', 'Gaji Bagas — desain & development', 5000000, today()->subDays(8), $staffTwo, null],
+            [$website, 'keluar', 'Hosting & Domain', 'Hosting dan domain satu tahun', 3500000, today()->subDays(5), null, null],
+            [$website, 'keluar', 'Operasional', 'Kebutuhan operasional proyek', 2000000, today()->subDays(3), null, null],
+            [$website, 'alokasi', 'Cadangan Garansi', 'Cadangan garansi 5%', 2250000, today()->subDays(2), null, 5],
+            [$website, 'alokasi', 'Cadangan Pajak', 'Cadangan pajak 2%', 900000, today()->subDay(), null, 2],
+            [$branding, 'masuk', 'Pembayaran Klien', 'Pelunasan proyek identitas visual', 16000000, today()->subDays(28), null, null],
+            [$branding, 'keluar', 'Gaji Tim', 'Gaji Bagas — desain identitas', 3000000, today()->subDays(30), $staffTwo, null],
+            [$branding, 'keluar', 'Lainnya', 'Cetak panduan brand', 850000, today()->subDays(26), null, null],
+            [$branding, 'alokasi', 'Cadangan Garansi', 'Cadangan garansi 3%', 480000, today()->subDays(25), null, 3],
+            [null, 'masuk', 'Pemasukan Lain', 'Pendapatan maintenance', 1200000, today()->subDays(2), null, null],
+            [null, 'keluar', 'Operasional', 'Langganan tools studio', 750000, today()->subDays(4), null, null],
+        ];
+
+        foreach ($entries as [$project, $type, $category, $label, $nominal, $date, $user, $percentage]) {
+            FinanceEntry::create([
+                'project_id' => $project?->id,
+                'finance_category_id' => $categoryId($category, $type),
+                'type' => $type,
+                'label' => $label,
+                'nominal' => $nominal,
+                'entry_date' => $date,
+                'user_id' => $user?->id,
+                'percentage' => $percentage,
+                'created_by' => $director->id,
+                'updated_by' => $director->id,
+            ]);
         }
     }
 

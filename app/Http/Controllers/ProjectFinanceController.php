@@ -2,38 +2,87 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SaveFinanceEntryRequest;
 use App\Http\Requests\UpdateProjectFinanceRequest;
+use App\Models\FinanceCategory;
+use App\Models\FinanceEntry;
 use App\Models\Project;
-use App\Models\ProjectFinance;
+use App\Services\FinanceService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProjectFinanceController extends Controller
 {
-    public function show(Project $project): View
+    public function show(Request $request, Project $project, FinanceService $finance): View
     {
         $this->authorize('viewFinance', $project);
 
-        $project->load(['client', 'finance.updater']);
-
-        $finance = $project->finance ?? new ProjectFinance([
-            'contract_value' => 0,
-            'amount_received' => 0,
-            'cost_value' => 0,
+        $project->load([
+            'client',
+            'manager',
+            'members',
+            'financeEntries.category',
+            'financeEntries.user',
         ]);
 
-        return view('projects.finance', compact('project', 'finance'));
+        $canManage = $request->user()->can('updateFinance', $project);
+        $isFinanceTeam = $request->user()->isFinanceTeam();
+        $summary = $finance->forProject($project, $project->financeEntries);
+
+        $users = $project->members
+            ->when($project->manager, fn ($members) => $members->push($project->manager))
+            ->unique('id')
+            ->sortBy('name')
+            ->values();
+
+        $categories = FinanceCategory::query()->ordered()->get(['id', 'name', 'kind']);
+
+        return view('projects.finance', compact(
+            'project',
+            'summary',
+            'canManage',
+            'isFinanceTeam',
+            'users',
+            'categories',
+        ));
     }
 
     public function update(UpdateProjectFinanceRequest $request, Project $project): RedirectResponse
     {
         $this->authorize('updateFinance', $project);
 
-        $data = $request->validated();
-        $data['updated_by'] = $request->user()->id;
+        $project->update($request->validated());
 
-        $project->finance()->updateOrCreate([], $data);
+        return back()->with('success', 'Pengaturan keuangan proyek berhasil disimpan.');
+    }
 
-        return back()->with('success', 'Data keuangan proyek berhasil disimpan.');
+    public function storeEntry(SaveFinanceEntryRequest $request, Project $project, FinanceService $finance): RedirectResponse
+    {
+        $this->authorize('updateFinance', $project);
+
+        $finance->createEntry($request->validated(), $request->user(), $project);
+
+        return back()->with('success', 'Transaksi keuangan proyek berhasil ditambahkan.');
+    }
+
+    public function updateEntry(SaveFinanceEntryRequest $request, Project $project, FinanceEntry $entry, FinanceService $finance): RedirectResponse
+    {
+        $this->authorize('updateFinance', $project);
+        abort_unless($entry->project_id === $project->id, 404);
+
+        $finance->updateEntry($entry, $request->validated(), $request->user());
+
+        return back()->with('success', 'Transaksi keuangan proyek berhasil diperbarui.');
+    }
+
+    public function destroyEntry(Project $project, FinanceEntry $entry): RedirectResponse
+    {
+        $this->authorize('updateFinance', $project);
+        abort_unless($entry->project_id === $project->id, 404);
+
+        $entry->delete();
+
+        return back()->with('success', 'Transaksi keuangan proyek berhasil dihapus.');
     }
 }

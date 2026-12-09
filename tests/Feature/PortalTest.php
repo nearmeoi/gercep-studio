@@ -35,7 +35,7 @@ class PortalTest extends TestCase
             ->assertDontSee('data-tour="app-sidebar"', false);
     }
 
-    public function test_portal_grid_is_role_aware_and_keeps_finance_hidden(): void
+    public function test_portal_grid_is_role_aware_and_shows_finance_to_the_finance_team(): void
     {
         $director = User::factory()->director()->create();
 
@@ -43,7 +43,7 @@ class PortalTest extends TestCase
             ->get(route('portal'))
             ->assertOk()
             ->assertSee('Pengguna')
-            ->assertDontSee('Keuangan');
+            ->assertSee('Keuangan');
     }
 
     public function test_portal_search_filters_module_cards(): void

@@ -166,12 +166,43 @@ return [
             'label' => 'Keuangan',
             'description' => 'Ringkasan, transaksi, cadangan, dan kategori keuangan.',
             'icon' => 'wallet',
-            'route' => 'projects.finance',
+            'route' => 'finance.index',
             'gate' => 'module.finance',
-            'enabled' => false,
+            'enabled' => true,
             'tint' => 'danger',
             'routes' => ['finance.*'],
-            'sidebar' => [],
+            'sidebar' => [
+                [
+                    'label' => 'Ringkasan',
+                    'route' => 'finance.index',
+                    'icon' => 'dashboard',
+                    'active' => ['finance.index'],
+                ],
+                [
+                    'label' => 'Transaksi',
+                    'route' => 'finance.transactions.index',
+                    'icon' => 'list-checks',
+                    'active' => ['finance.transactions.*'],
+                ],
+                [
+                    'label' => 'Per proyek',
+                    'route' => 'finance.projects',
+                    'icon' => 'folder',
+                    'active' => ['finance.projects'],
+                ],
+                [
+                    'label' => 'Cadangan',
+                    'route' => 'finance.reserves.index',
+                    'icon' => 'shield',
+                    'active' => ['finance.reserves.*'],
+                ],
+                [
+                    'label' => 'Kategori',
+                    'route' => 'finance.categories.index',
+                    'icon' => 'layers',
+                    'active' => ['finance.categories.*'],
+                ],
+            ],
         ],
 
         'users' => [

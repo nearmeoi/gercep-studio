@@ -86,6 +86,16 @@ class User extends Authenticatable
         return $this->role === self::ROLE_STAFF;
     }
 
+    /**
+     * Single source of truth for full finance access. This is intentionally a
+     * method instead of a database marker so the role hierarchy stays the only
+     * access model in the application.
+     */
+    public function isFinanceTeam(): bool
+    {
+        return $this->isAdmin();
+    }
+
     public function getRoleLabelAttribute(): string
     {
         return self::ROLES[$this->role] ?? Str::title($this->role);

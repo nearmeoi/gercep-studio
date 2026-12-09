@@ -34,12 +34,12 @@ class ProjectPolicy
 
     public function viewFinance(User $user, Project $project): bool
     {
-        return $user->isAdmin();
+        return $user->isFinanceTeam() || $project->isFinanceMember($user);
     }
 
     public function updateFinance(User $user, Project $project): bool
     {
-        return $user->isAdmin();
+        return $user->isFinanceTeam();
     }
 
     public function delete(User $user, Project $project): bool

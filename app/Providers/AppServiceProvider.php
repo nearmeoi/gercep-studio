@@ -30,13 +30,16 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Project::class, ProjectPolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);
 
-        Gate::define('view-project-finance', fn (User $user): bool => $user->isAdmin());
+        Gate::define('view-finance', fn (User $user): bool => $user->isFinanceTeam());
+        Gate::define('manage-finance', fn (User $user): bool => $user->isFinanceTeam());
+        Gate::define('manage-project-finance', fn (User $user, Project $project): bool => $user->isFinanceTeam());
+        Gate::define('view-project-finance', fn (User $user, Project $project): bool => $user->isFinanceTeam() || $project->isFinanceMember($user));
 
         Gate::define('module.dashboard', fn (User $user): bool => true);
         Gate::define('module.clients', fn (User $user): bool => true);
         Gate::define('module.projects', fn (User $user): bool => true);
         Gate::define('module.archive', fn (User $user): bool => true);
-        Gate::define('module.finance', fn (User $user): bool => $user->isAdmin());
+        Gate::define('module.finance', fn (User $user): bool => $user->isFinanceTeam());
         Gate::define('module.users', fn (User $user): bool => $user->isAdmin());
     }
 }

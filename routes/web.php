@@ -6,16 +6,21 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\Finance\FinanceCategoryController;
+use App\Http\Controllers\Finance\FinanceDashboardController;
+use App\Http\Controllers\Finance\FinanceProjectController;
+use App\Http\Controllers\Finance\FinanceReserveController;
+use App\Http\Controllers\Finance\FinanceTransactionController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\MilestoneController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProjectBoardController;
 use App\Http\Controllers\ProjectCalendarController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDocumentController;
 use App\Http\Controllers\ProjectFinanceController;
 use App\Http\Controllers\ProjectTeamController;
-use App\Http\Controllers\PortalController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\PublicRevisionController;
 use App\Http\Controllers\RevisionController;
@@ -123,6 +128,12 @@ Route::middleware(['auth', 'tutorial'])->group(function () {
         ->name('projects.finance');
     Route::put('projects/{project}/keuangan', [ProjectFinanceController::class, 'update'])
         ->name('projects.finance.update');
+    Route::post('projects/{project}/keuangan/transaksi', [ProjectFinanceController::class, 'storeEntry'])
+        ->name('projects.finance.entries.store');
+    Route::put('projects/{project}/keuangan/transaksi/{entry}', [ProjectFinanceController::class, 'updateEntry'])
+        ->name('projects.finance.entries.update');
+    Route::delete('projects/{project}/keuangan/transaksi/{entry}', [ProjectFinanceController::class, 'destroyEntry'])
+        ->name('projects.finance.entries.destroy');
     Route::patch('projects/{project}/final', [ProjectController::class, 'toggleFinal'])
         ->name('projects.final.toggle');
     Route::get('kalender-tim', [TeamCalendarController::class, 'index'])
@@ -160,6 +171,51 @@ Route::middleware(['auth', 'tutorial'])->group(function () {
         ->name('archive.index');
     Route::post('arsip', [ArchiveController::class, 'store'])
         ->name('archive.store');
+
+    // Module — Keuangan (finance team only)
+    Route::middleware('can:view-finance')
+        ->prefix('keuangan')
+        ->name('finance.')
+        ->group(function () {
+            Route::get('/', FinanceDashboardController::class)->name('index');
+
+            Route::get('transaksi/export', [FinanceTransactionController::class, 'export'])
+                ->name('transactions.export');
+            Route::get('transaksi', [FinanceTransactionController::class, 'index'])
+                ->name('transactions.index');
+            Route::get('transaksi/create', [FinanceTransactionController::class, 'create'])
+                ->name('transactions.create');
+            Route::get('transaksi/{entry}/edit', [FinanceTransactionController::class, 'edit'])
+                ->name('transactions.edit');
+
+            Route::get('proyek', [FinanceProjectController::class, 'index'])
+                ->name('projects');
+            Route::get('cadangan', [FinanceReserveController::class, 'index'])
+                ->name('reserves.index');
+            Route::get('kategori', [FinanceCategoryController::class, 'index'])
+                ->name('categories.index');
+
+            Route::middleware('can:manage-finance')->group(function () {
+                Route::post('transaksi', [FinanceTransactionController::class, 'store'])
+                    ->name('transactions.store');
+                Route::put('transaksi/{entry}', [FinanceTransactionController::class, 'update'])
+                    ->name('transactions.update');
+                Route::delete('transaksi/{entry}', [FinanceTransactionController::class, 'destroy'])
+                    ->name('transactions.destroy');
+
+                Route::post('cadangan', [FinanceReserveController::class, 'store'])
+                    ->name('reserves.store');
+                Route::delete('cadangan/{entry}', [FinanceReserveController::class, 'destroy'])
+                    ->name('reserves.destroy');
+
+                Route::post('kategori', [FinanceCategoryController::class, 'store'])
+                    ->name('categories.store');
+                Route::match(['put', 'patch'], 'kategori/{category}', [FinanceCategoryController::class, 'update'])
+                    ->name('categories.update');
+                Route::delete('kategori/{category}', [FinanceCategoryController::class, 'destroy'])
+                    ->name('categories.destroy');
+            });
+        });
 
     // Director-only user management (policy enforced)
     Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);

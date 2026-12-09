@@ -61,6 +61,8 @@ class Project extends Model
         'public_enabled',
         'tasks_finalized_at',
         'is_conversion',
+        'nilai_kontrak',
+        'finance_notes',
         'created_by',
     ];
 
@@ -73,6 +75,7 @@ class Project extends Model
             'public_enabled' => 'boolean',
             'tasks_finalized_at' => 'datetime',
             'is_conversion' => 'boolean',
+            'nilai_kontrak' => 'integer',
         ];
     }
 
@@ -119,6 +122,19 @@ class Project extends Model
     public function finance(): HasOne
     {
         return $this->hasOne(ProjectFinance::class);
+    }
+
+    public function financeEntries(): HasMany
+    {
+        return $this->hasMany(FinanceEntry::class)->orderByDesc('entry_date')->orderByDesc('id');
+    }
+
+    public function scopeWithFinanceTotals(Builder $query): Builder
+    {
+        return $query
+            ->withSum(['financeEntries as finance_inflow_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_MASUK)], 'nominal')
+            ->withSum(['financeEntries as finance_outflow_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_KELUAR)], 'nominal')
+            ->withSum(['financeEntries as finance_allocation_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_ALOKASI)], 'nominal');
     }
 
     public function documents(): HasMany
@@ -238,6 +254,27 @@ class Project extends Model
     public function isVisibleTo(User $user): bool
     {
         return $user->isAdmin() || $this->isMember($user);
+    }
+
+    /**
+     * Staff can read project finance only when they are the manager or a
+     * member. Finance roles bypass this scope.
+     */
+    public function scopeFinanceVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isFinanceTeam()) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($user) {
+            $query->where('manager_id', $user->id)
+                ->orWhereHas('members', fn (Builder $members) => $members->where('users.id', $user->id));
+        });
+    }
+
+    public function isFinanceMember(User $user): bool
+    {
+        return $user->isFinanceTeam() || $this->isMember($user);
     }
 
     public function isReferralProject(): bool
