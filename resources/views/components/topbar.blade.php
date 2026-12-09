@@ -4,10 +4,35 @@
     @if ($portal)
         <a href="{{ route('portal') }}" class="flex min-w-0 items-center gap-2.5" aria-label="Gercep Studio — Portal">
             <x-brand-mark class="h-8 w-8 shrink-0" />
-            <span class="truncate text-[13px] font-bold text-ink">Gercep Studio</span>
+            <span class="hidden truncate text-[13px] font-bold text-ink sm:inline">Gercep Studio</span>
         </a>
         <span class="hidden text-faint sm:inline">/</span>
         <span class="hidden text-xs font-medium text-muted sm:inline">Portal</span>
+
+        <form
+            method="GET"
+            action="{{ route('portal') }}"
+            role="search"
+            data-tour="portal-search"
+            x-data="{ q: @js((string) request()->query('q', '')) }"
+            @portal-search-reset.window="q = ''"
+            class="ml-1 flex min-w-0 max-w-sm flex-1 items-center sm:ml-3"
+        >
+            <label for="portal-search" class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface-muted px-3 py-1.5 transition focus-within:border-brand-300 focus-within:ring-2 focus-within:ring-brand-100">
+                <x-icon name="search" class="h-3.5 w-3.5 shrink-0 text-faint" />
+                <span class="sr-only">Cari modul</span>
+                <input
+                    id="portal-search"
+                    type="search"
+                    name="q"
+                    x-model="q"
+                    @input="$dispatch('portal-search', q)"
+                    class="min-w-0 flex-1 border-0 bg-transparent p-0 text-[12.5px] text-ink outline-none placeholder:text-faint focus:ring-0"
+                    placeholder="Cari"
+                    autocomplete="off"
+                >
+            </label>
+        </form>
     @else
         <button
             type="button"
