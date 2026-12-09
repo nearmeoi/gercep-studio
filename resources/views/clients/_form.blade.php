@@ -96,7 +96,7 @@
                     <div class="flex items-start gap-2.5">
                         <x-icon name="folder" class="mt-0.5 h-4 w-4 shrink-0 text-faint" />
                         <div>
-                            @if ($client->convertedProject)
+                            @if ($hasConvertedProject ?? false)
                                 <p class="text-[12px] font-semibold text-ink">Klien ini sudah dikonversi menjadi proyek.</p>
                                 <p class="text-[10.5px] leading-5 text-muted">Buka proyek hasil konversi untuk melihat progres dan detail pekerjaan.</p>
                             @else
@@ -105,11 +105,15 @@
                             @endif
                         </div>
                     </div>
-                    @if ($client->convertedProject)
-                        <a href="{{ route('projects.show', $client->convertedProject) }}" class="btn-secondary btn-sm self-start sm:self-auto">
-                            <x-icon name="external-link" class="h-3.5 w-3.5" />
-                            Lihat proyek
-                        </a>
+                    @if ($hasConvertedProject ?? false)
+                        @if ($client->convertedProject)
+                            <a href="{{ route('projects.show', $client->convertedProject) }}" class="btn-secondary btn-sm self-start sm:self-auto">
+                                <x-icon name="external-link" class="h-3.5 w-3.5" />
+                                Lihat proyek
+                            </a>
+                        @else
+                            <span class="badge badge-green self-start sm:self-auto">Sudah dikonversi</span>
+                        @endif
                     @else
                         <a href="{{ route('clients.projects.create', $client) }}" class="btn-secondary btn-sm self-start sm:self-auto">
                             <x-icon name="plus" class="h-3.5 w-3.5" />

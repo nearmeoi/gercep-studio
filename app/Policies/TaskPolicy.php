@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 
@@ -14,17 +15,17 @@ class TaskPolicy
 
     public function view(User $user, Task $task): bool
     {
-        return true;
+        return $task->project?->isVisibleTo($user) ?? false;
     }
 
-    public function create(User $user): bool
+    public function create(User $user, Project $project): bool
     {
-        return true;
+        return $project->isVisibleTo($user);
     }
 
     public function update(User $user, Task $task): bool
     {
-        return true;
+        return $task->project?->isVisibleTo($user) ?? false;
     }
 
     public function delete(User $user, Task $task): bool

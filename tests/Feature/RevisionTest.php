@@ -16,6 +16,7 @@ class RevisionTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
         $revision = Revision::factory()->create(['project_id' => $project->id]);
 
         $this->actingAs($staff)

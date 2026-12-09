@@ -269,9 +269,11 @@ class TutorialTest extends TestCase
     public function test_every_visible_tutorial_target_exists_for_each_role(): void
     {
         $project = Project::factory()->create();
-        $client = Client::factory()->deal()->create();
+        Client::factory()->deal()->create();
+        $staff = User::factory()->create();
+        $project->members()->attach($staff->id, ['project_role' => 'Anggota']);
 
-        foreach ([User::factory()->create(), User::factory()->director()->create()] as $user) {
+        foreach ([$staff, User::factory()->director()->create()] as $user) {
             foreach (app(TutorialService::class)->stepsFor($user) as $step) {
                 if (empty($step['target']) || empty($step['url'])) {
                     continue;

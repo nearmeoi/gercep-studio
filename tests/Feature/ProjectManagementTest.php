@@ -71,6 +71,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
 
         $first = Task::factory()->create([
             'project_id' => $project->id,
@@ -104,6 +105,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
 
         $task = Task::factory()->create([
             'project_id' => $project->id,
@@ -132,6 +134,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
         $task = Task::factory()->create([
             'project_id' => $project->id,
             'phase' => 'analisis',
@@ -155,6 +158,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
 
         $done = Task::factory()->done()->create(['project_id' => $project->id]);
         $inProgress = Task::factory()->create([
@@ -207,6 +211,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
         $done = Task::factory()->done()->create(['project_id' => $project->id]);
         $pending = Task::factory()->create([
             'project_id' => $project->id,
@@ -226,6 +231,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
         $originalToken = $project->public_token;
 
         Task::factory()->create(['project_id' => $project->id]);
@@ -285,6 +291,7 @@ class ProjectManagementTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create(['name' => 'Proyek Fase']);
+        $project->members()->attach($staff);
         Task::factory()->create([
             'project_id' => $project->id,
             'title' => 'Tugas analisis',

@@ -11,7 +11,10 @@
         : [];
     $railActive = collect($railNavigation)->firstWhere('active', true);
 
+    $railUser = auth()->user();
+
     $upcomingDeadlines = \App\Models\Project::query()
+        ->when($railUser, fn ($query) => $query->visibleTo($railUser))
         ->whereNotNull('deadline')
         ->whereDate('deadline', '>=', today())
         ->orderBy('deadline')
@@ -25,6 +28,7 @@
     $trailingBlanks = max(0, 42 - $leadingBlanks - $daysInMonth);
 
     $deadlineDays = \App\Models\Project::query()
+        ->when($railUser, fn ($query) => $query->visibleTo($railUser))
         ->whereNotNull('deadline')
         ->whereBetween('deadline', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
         ->get(['deadline'])

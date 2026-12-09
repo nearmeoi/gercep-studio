@@ -174,9 +174,14 @@ class ClientManagementTest extends TestCase
             'user_id' => $staff->id,
             'note' => 'Catatan follow-up penting.',
         ]);
-        Project::factory()->create([
+        $project = Project::factory()->create([
             'client_id' => $client->id,
             'name' => 'Proyek Terhubung',
+        ]);
+        $project->members()->attach($staff);
+        Project::factory()->create([
+            'client_id' => $client->id,
+            'name' => 'Proyek Tim Lain',
         ]);
 
         $this->actingAs($staff)
@@ -184,6 +189,7 @@ class ClientManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Catatan follow-up penting.')
             ->assertSee('Proyek Terhubung')
+            ->assertDontSee('Proyek Tim Lain')
             ->assertSee('Riwayat follow-up');
     }
 }

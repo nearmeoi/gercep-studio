@@ -22,7 +22,11 @@ class NavigationComposer
             });
 
         $projectCounts = array_fill_keys(array_keys(Project::STATUSES), 0);
-        Project::query()->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->get()
+        Project::query()
+            ->visibleTo(Auth::user())
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->get()
             ->each(function ($row) use (&$projectCounts) {
                 $projectCounts[$row->status] = (int) $row->aggregate;
             });

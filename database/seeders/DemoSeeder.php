@@ -140,6 +140,7 @@ class DemoSeeder extends Seeder
                 'start_date' => today()->subDays(21),
                 'deadline' => today()->addDays(30),
                 'status' => Project::STATUS_BERJALAN,
+                'manager_id' => $director->id,
                 'public_enabled' => true,
                 'created_by' => $director->id,
             ]
@@ -161,6 +162,7 @@ class DemoSeeder extends Seeder
                 'start_date' => today()->subDays(75),
                 'deadline' => today()->subDays(20),
                 'status' => Project::STATUS_SELESAI,
+                'manager_id' => $director->id,
                 'public_enabled' => true,
                 'created_by' => $director->id,
             ]
@@ -246,6 +248,14 @@ class DemoSeeder extends Seeder
 
         $website->syncProgress();
         $branding->syncProgress();
+
+        $website->members()->syncWithoutDetaching([
+            $staffOne->id => ['project_role' => 'Analis & QA'],
+            $staffTwo->id => ['project_role' => 'Desainer & Developer'],
+        ]);
+        $branding->members()->syncWithoutDetaching([
+            $staffOne->id => ['project_role' => 'Analis konten'],
+        ]);
 
         if ($this->command) {
             $this->command->newLine();

@@ -27,7 +27,7 @@ class ClientController extends Controller
 
         $clients = Client::query()
             ->with('latestFollowUp')
-            ->withCount('projects')
+            ->withCount(['projects' => fn ($query) => $query->visibleTo($request->user())])
             ->search($q)
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($source, fn ($query) => $query->where('source', $source))
@@ -66,29 +66,38 @@ class ClientController extends Controller
             ->with('success', 'Klien berhasil ditambahkan.');
     }
 
-    public function show(Client $client): View
+    public function show(Request $request, Client $client): View
     {
         $this->authorize('view', $client);
+
+        $user = $request->user();
+        $hasConvertedProject = $client->convertedProject()->exists();
 
         $client->load([
             'followUps.user',
             'latestFollowUp',
-            'convertedProject',
+            'convertedProject' => fn ($query) => $query->visibleTo($user),
             'projects' => fn ($query) => $query
+                ->visibleTo($user)
                 ->withCount([
                     'tasks',
                     'tasks as done_tasks_count' => fn ($taskQuery) => $taskQuery->where('status', 'done'),
                 ]),
         ]);
 
-        return view('clients.show', compact('client'));
+        return view('clients.show', compact('client', 'hasConvertedProject'));
     }
 
-    public function edit(Client $client): View
+    public function edit(Request $request, Client $client): View
     {
         $this->authorize('update', $client);
 
-        return view('clients.edit', compact('client'));
+        $hasConvertedProject = $client->convertedProject()->exists();
+        $client->load([
+            'convertedProject' => fn ($query) => $query->visibleTo($request->user()),
+        ]);
+
+        return view('clients.edit', compact('client', 'hasConvertedProject'));
     }
 
     public function update(UpdateClientRequest $request, Client $client): RedirectResponse

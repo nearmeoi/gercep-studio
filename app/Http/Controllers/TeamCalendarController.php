@@ -15,7 +15,7 @@ class TeamCalendarController extends Controller
         abort_unless($request->user()->isAdmin(), 403);
 
         $month = $this->resolveMonth($request);
-        $events = $calendar->forMonth($month);
+        $events = $calendar->forMonth($month, null, $request->user());
 
         return view('calendar.team', [
             'month' => $month,

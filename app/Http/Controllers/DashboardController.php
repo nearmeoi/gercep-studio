@@ -11,6 +11,8 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
+        $user = auth()->user();
+
         $counts = [
             'baru' => Client::where('status', Client::STATUS_BARU)->count(),
             'negosiasi' => Client::where('status', Client::STATUS_NEGOSIASI)->count(),
@@ -25,6 +27,7 @@ class DashboardController extends Controller
             ->get();
 
         $activeProjects = Project::query()
+            ->visibleTo($user)
             ->with('client')
             ->withCount([
                 'tasks',
@@ -50,14 +53,16 @@ class DashboardController extends Controller
             ->get();
 
         $weeklyDone = Task::query()
+            ->visibleTo($user)
             ->doneBetween(today()->startOfWeek(), today()->endOfWeek())
             ->count();
 
         $blockedTasks = Task::query()
+            ->visibleTo($user)
             ->where('status', Task::STATUS_TERHAMBAT)
             ->count();
 
-        $openTasks = Task::query()->pending()->count();
+        $openTasks = Task::query()->visibleTo($user)->pending()->count();
 
         return view('dashboard', compact(
             'counts',

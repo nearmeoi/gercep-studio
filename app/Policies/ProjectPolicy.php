@@ -14,7 +14,7 @@ class ProjectPolicy
 
     public function view(User $user, Project $project): bool
     {
-        return true;
+        return $project->isVisibleTo($user);
     }
 
     public function create(User $user): bool
@@ -24,12 +24,12 @@ class ProjectPolicy
 
     public function update(User $user, Project $project): bool
     {
-        return true;
+        return $project->isVisibleTo($user);
     }
 
     public function managePublicLink(User $user, Project $project): bool
     {
-        return true;
+        return $project->isVisibleTo($user);
     }
 
     public function viewFinance(User $user, Project $project): bool

@@ -65,6 +65,11 @@ class Task extends Model
         static::deleted(fn (Task $task) => $task->project?->syncProgress());
     }
 
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('project', fn (Builder $project) => $project->visibleTo($user));
+    }
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);

@@ -41,13 +41,13 @@ class EnsureTutorialStep
             return $next($request);
         }
 
-        $stepRoute = $this->tutorial->routeNameForStep($step);
+        $stepRoute = $this->tutorial->routeNameForStep($step, $user);
 
         if ($stepRoute === null || $stepRoute === $routeName) {
             return $next($request);
         }
 
-        $url = $this->tutorial->urlForStep($step);
+        $url = $this->tutorial->urlForStep($step, $user);
 
         if ($url === null) {
             return $next($request);

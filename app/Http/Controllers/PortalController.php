@@ -8,7 +8,6 @@ use App\Models\ProjectDocument;
 use App\Models\User;
 use App\Support\ModuleRegistry;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -20,13 +19,12 @@ class PortalController extends Controller
         $query = trim((string) $request->query('q', ''));
 
         $viewableProjectIds = Project::query()
-            ->get(['id'])
-            ->filter(fn (Project $project): bool => Gate::forUser($user)->allows('view', $project))
+            ->visibleTo($user)
             ->pluck('id');
 
         $badges = [
             'clients' => Client::overdueFollowUp()->count(),
-            'projects' => Project::query()->where('status', Project::STATUS_BERJALAN)->count(),
+            'projects' => Project::query()->visibleTo($user)->where('status', Project::STATUS_BERJALAN)->count(),
             'documents' => ProjectDocument::query()->whereIn('project_id', $viewableProjectIds)->count(),
             'users' => User::query()->where('is_active', true)->count(),
         ];

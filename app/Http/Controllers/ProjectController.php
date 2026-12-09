@@ -28,6 +28,7 @@ class ProjectController extends Controller
             : null;
 
         $projects = Project::query()
+            ->visibleTo($request->user())
             ->with('client')
             ->withCount([
                 'tasks',
@@ -75,11 +76,13 @@ class ProjectController extends Controller
             'progress_percent' => 0,
         ]);
 
+        $this->attachCreatorAsMember($project, $request->user());
+
         return redirect()->route('projects.show', $project)
             ->with('success', 'Proyek berhasil dibuat. Tambahkan tugas, lalu aktifkan tautan publik jika perlu dibagikan.');
     }
 
-    public function createFromClient(Client $client): View|RedirectResponse
+    public function createFromClient(Request $request, Client $client): View|RedirectResponse
     {
         $this->authorize('view', $client);
         $this->authorize('create', Project::class);
@@ -89,9 +92,14 @@ class ProjectController extends Controller
                 ->with('error', 'Jadikan Proyek hanya tersedia untuk klien berstatus Deal.');
         }
 
-        if ($existing = $client->convertedProject) {
+        if ($existing = $client->convertedProject()->visibleTo($request->user())->first()) {
             return redirect()->route('projects.show', $existing)
                 ->with('error', 'Klien ini sudah dikonversi menjadi proyek.');
+        }
+
+        if ($client->convertedProject()->exists()) {
+            return redirect()->route('clients.show', $client)
+                ->with('error', 'Klien ini sudah dikonversi menjadi proyek oleh anggota tim lain.');
         }
 
         return view('projects.convert', [
@@ -119,9 +127,14 @@ class ProjectController extends Controller
                 ->with('error', 'Jadikan Proyek hanya tersedia untuk klien berstatus Deal.');
         }
 
-        if ($existing = $client->convertedProject) {
+        if ($existing = $client->convertedProject()->visibleTo($request->user())->first()) {
             return redirect()->route('projects.show', $existing)
                 ->with('error', 'Klien ini sudah memiliki proyek hasil konversi.');
+        }
+
+        if ($client->convertedProject()->exists()) {
+            return redirect()->route('clients.show', $client)
+                ->with('error', 'Klien ini sudah dikonversi menjadi proyek oleh anggota tim lain.');
         }
 
         $data = $request->validated();
@@ -133,6 +146,8 @@ class ProjectController extends Controller
             'created_by' => $request->user()->id,
             'progress_percent' => 0,
         ]);
+
+        $this->attachCreatorAsMember($project, $request->user());
 
         return redirect()->route('projects.show', $project)
             ->with('success', 'Proyek berhasil dibuat dari klien Deal. Data calon proyek tetap dapat diperbarui lewat halaman klien.');
@@ -283,6 +298,17 @@ class ProjectController extends Controller
         $project->forceFill(['public_token' => Project::newPublicToken()])->save();
 
         return back()->with('success', 'Tautan publik baru dibuat. Tautan lama tidak berlaku lagi.');
+    }
+
+    private function attachCreatorAsMember(Project $project, User $user): void
+    {
+        if (! $user->isStaff()) {
+            return;
+        }
+
+        $project->members()->syncWithoutDetaching([
+            $user->id => ['project_role' => 'Project Manager'],
+        ]);
     }
 
     private function resolveWeek(Request $request): Carbon

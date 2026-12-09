@@ -18,6 +18,8 @@ class CrossProjectKanbanTest extends TestCase
         $staff = User::factory()->create();
         $first = Project::factory()->create();
         $second = Project::factory()->create();
+        $first->members()->attach($staff);
+        $second->members()->attach($staff);
 
         Task::factory()->create([
             'project_id' => $first->id,
@@ -44,6 +46,8 @@ class CrossProjectKanbanTest extends TestCase
         $other = User::factory()->create();
         $first = Project::factory()->create();
         $second = Project::factory()->create();
+        $first->members()->attach($staff);
+        $second->members()->attach($staff);
 
         Task::factory()->create([
             'project_id' => $first->id,
@@ -73,6 +77,7 @@ class CrossProjectKanbanTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
         $task = Task::factory()->create([
             'project_id' => $project->id,
             'status' => Task::STATUS_BELUM,
@@ -106,6 +111,7 @@ class CrossProjectKanbanTest extends TestCase
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
         $task = Task::factory()->create([
             'project_id' => $project->id,
             'title' => 'Tugas papan proyek',

@@ -24,6 +24,8 @@ class ArchiveTest extends TestCase
         $staff = User::factory()->create();
         $first = Project::factory()->create(['name' => 'Proyek Alpha']);
         $second = Project::factory()->create(['name' => 'Proyek Beta']);
+        $first->members()->attach($staff);
+        $second->members()->attach($staff);
 
         ProjectDocument::create([
             'project_id' => $first->id,
@@ -74,6 +76,7 @@ class ArchiveTest extends TestCase
 
         $staff = User::factory()->create();
         $project = Project::factory()->create();
+        $project->members()->attach($staff);
 
         $this->actingAs($staff)
             ->post(route('archive.store'), [

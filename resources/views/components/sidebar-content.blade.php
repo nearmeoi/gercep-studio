@@ -10,11 +10,15 @@
         : [];
 
     $navOverdueCount = \App\Models\Client::overdueFollowUp()->count();
+    $navVisibleProjectIds = \App\Models\Project::query()
+        ->visibleTo($sidebarUser)
+        ->pluck('id');
     $navActiveProjects = \App\Models\Project::query()
+        ->visibleTo($sidebarUser)
         ->where('status', \App\Models\Project::STATUS_BERJALAN)
         ->count();
     $navDocumentCount = \App\Models\ProjectDocument::query()
-        ->whereIn('project_id', \App\Models\Project::query()->pluck('id'))
+        ->whereIn('project_id', $navVisibleProjectIds)
         ->count();
     $navActiveUsers = $sidebarUser->isAdmin()
         ? \App\Models\User::query()->where('is_active', true)->count()

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -13,7 +14,7 @@ class CalendarService
     /**
      * @return Collection<int, array{date: string, type: string, title: string, subtitle: string, url: string}>
      */
-    public function forMonth(Carbon $month, ?Project $project = null): Collection
+    public function forMonth(Carbon $month, ?Project $project = null, ?User $user = null): Collection
     {
         $start = $month->copy()->startOfMonth();
         $end = $month->copy()->endOfMonth();
@@ -24,6 +25,7 @@ class CalendarService
             ->with(['project:id,name', 'assignee:id,name'])
             ->whereBetween('due_date', [$start->toDateString(), $end->toDateString()])
             ->when($project, fn ($query) => $query->where('project_id', $project->id))
+            ->when(! $project && $user, fn ($query) => $query->visibleTo($user))
             ->orderBy('due_date')
             ->get();
 
@@ -41,6 +43,7 @@ class CalendarService
             ->with('project:id,name')
             ->whereBetween('due_date', [$start->toDateString(), $end->toDateString()])
             ->when($project, fn ($query) => $query->where('project_id', $project->id))
+            ->when(! $project && $user, fn ($query) => $query->whereHas('project', fn ($projectQuery) => $projectQuery->visibleTo($user)))
             ->orderBy('due_date')
             ->get();
 
@@ -56,6 +59,7 @@ class CalendarService
 
         if (! $project) {
             $deadlines = Project::query()
+                ->when($user, fn ($query) => $query->visibleTo($user))
                 ->whereBetween('deadline', [$start->toDateString(), $end->toDateString()])
                 ->orderBy('deadline')
                 ->get(['id', 'name', 'deadline']);

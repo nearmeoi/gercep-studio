@@ -95,12 +95,19 @@ class PortalTest extends TestCase
             ->assertSee('data-tour="app-rail"', false);
     }
 
-    public function test_portal_counts_use_the_existing_project_scope(): void
+    public function test_portal_counts_only_include_projects_the_staff_member_follows(): void
     {
-        Project::factory()->create(['status' => Project::STATUS_BERJALAN]);
+        $running = Project::factory()->create(['status' => Project::STATUS_BERJALAN]);
         Project::factory()->create(['status' => Project::STATUS_SELESAI]);
 
         $staff = User::factory()->create();
+
+        $this->actingAs($staff)
+            ->get(route('portal'))
+            ->assertOk()
+            ->assertSee('0 berjalan');
+
+        $running->members()->attach($staff);
 
         $this->actingAs($staff)
             ->get(route('portal'))

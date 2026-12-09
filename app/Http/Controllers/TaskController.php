@@ -17,7 +17,7 @@ class TaskController extends Controller
 {
     public function create(Request $request, Project $project): View
     {
-        $this->authorize('create', Task::class);
+        $this->authorize('create', [Task::class, $project]);
 
         $phase = in_array($request->query('phase'), array_keys(Project::PHASES), true)
             ? $request->query('phase')
@@ -38,7 +38,7 @@ class TaskController extends Controller
 
     public function store(StoreTaskRequest $request, Project $project): RedirectResponse
     {
-        $this->authorize('create', Task::class);
+        $this->authorize('create', [Task::class, $project]);
 
         $data = $request->validated();
         $data['project_id'] = $project->id;

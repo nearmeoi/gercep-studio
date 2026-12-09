@@ -207,6 +207,39 @@ class Project extends Model
         return $this->tasks_finalized_at !== null;
     }
 
+    /**
+     * Staff only see projects they manage or follow; admins see everything.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($user) {
+            $query->where('manager_id', $user->id)
+                ->orWhereHas('members', fn (Builder $members) => $members->where('users.id', $user->id));
+        });
+    }
+
+    public function isMember(User $user): bool
+    {
+        if ($this->manager_id === $user->id) {
+            return true;
+        }
+
+        if ($this->relationLoaded('members')) {
+            return $this->members->contains('id', $user->id);
+        }
+
+        return $this->members()->whereKey($user->id)->exists();
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        return $user->isAdmin() || $this->isMember($user);
+    }
+
     public function isReferralProject(): bool
     {
         return $this->client?->isReferral() ?? false;

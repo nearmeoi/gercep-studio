@@ -37,8 +37,8 @@ class TutorialService
             })
             ->values()
             ->map(function (array $step) use ($user): array {
-                $step['url'] = $this->urlForStep($step);
-                $step['route_name'] = $this->routeNameForStep($step);
+                $step['url'] = $this->urlForStep($step, $user);
+                $step['route_name'] = $this->routeNameForStep($step, $user);
 
                 return $step;
             })
@@ -130,7 +130,7 @@ class TutorialService
         return null;
     }
 
-    public function routeNameForStep(array $step): ?string
+    public function routeNameForStep(array $step, User $user): ?string
     {
         if (empty($step['route'])) {
             return null;
@@ -138,7 +138,7 @@ class TutorialService
 
         $needs = $step['needs'] ?? null;
 
-        if ($needs === 'project' && ! Project::query()->exists()) {
+        if ($needs === 'project' && ! Project::query()->visibleTo($user)->exists()) {
             return 'projects.index';
         }
 
@@ -157,9 +157,9 @@ class TutorialService
         return $step['route'];
     }
 
-    public function urlForStep(array $step): ?string
+    public function urlForStep(array $step, User $user): ?string
     {
-        $routeName = $this->routeNameForStep($step);
+        $routeName = $this->routeNameForStep($step, $user);
 
         if ($routeName === null) {
             return null;
@@ -167,8 +167,12 @@ class TutorialService
 
         $needs = $step['needs'] ?? null;
 
-        if ($needs === 'project' && Project::query()->exists()) {
-            return route($routeName, Project::query()->orderBy('id')->first());
+        if ($needs === 'project') {
+            $project = Project::query()->visibleTo($user)->orderBy('id')->first();
+
+            if ($project !== null) {
+                return route($routeName, $project);
+            }
         }
 
         if (in_array($needs, ['client', 'deal-client'], true)) {

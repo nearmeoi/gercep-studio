@@ -42,11 +42,15 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 @if ($client->status === \App\Models\Client::STATUS_DEAL)
-                    @if ($client->convertedProject)
-                        <a href="{{ route('projects.show', $client->convertedProject) }}" class="btn-secondary">
-                            <x-icon name="folder" class="h-4 w-4" />
-                            Lihat proyek
-                        </a>
+                    @if ($hasConvertedProject)
+                        @if ($client->convertedProject)
+                            <a href="{{ route('projects.show', $client->convertedProject) }}" class="btn-secondary">
+                                <x-icon name="folder" class="h-4 w-4" />
+                                Lihat proyek
+                            </a>
+                        @else
+                            <span class="badge badge-green">Sudah dikonversi</span>
+                        @endif
                     @else
                         <a href="{{ route('clients.projects.create', $client) }}" class="btn-primary" data-tour="client-convert">
                             <x-icon name="plus" class="h-4 w-4" />
@@ -104,9 +108,11 @@
                             </div>
                         @endif
                         <div class="flex flex-wrap items-center gap-3 border-t border-line-soft pt-3">
-                            @if ($client->convertedProject)
+                            @if ($hasConvertedProject)
                                 <span class="badge badge-green">Sudah dikonversi</span>
-                                <a href="{{ route('projects.show', $client->convertedProject) }}" class="text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">Buka proyek hasil konversi</a>
+                                @if ($client->convertedProject)
+                                    <a href="{{ route('projects.show', $client->convertedProject) }}" class="text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">Buka proyek hasil konversi</a>
+                                @endif
                             @elseif ($client->status === \App\Models\Client::STATUS_DEAL)
                                 <span class="text-[11px] text-muted">Klien sudah Deal dan siap dijadikan proyek.</span>
                                 <a href="{{ route('clients.projects.create', $client) }}" class="text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">Jadikan Proyek</a>
@@ -247,7 +253,7 @@
 
                 @if ($client->projects->isEmpty())
                     <x-empty-state icon="folder" title="Belum ada proyek terhubung" description="Setelah status klien menjadi Deal, jadikan proyek agar progres bisa dipantau.">
-                        @if ($client->status === \App\Models\Client::STATUS_DEAL && ! $client->convertedProject)
+                        @if ($client->status === \App\Models\Client::STATUS_DEAL && ! $hasConvertedProject)
                             <a href="{{ route('clients.projects.create', $client) }}" class="btn-secondary btn-sm">Jadikan Proyek</a>
                         @else
                             <a href="{{ route('projects.create', ['client_id' => $client->id]) }}" class="btn-secondary btn-sm">Buat proyek</a>

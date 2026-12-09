@@ -45,7 +45,7 @@ class GlobalSearchService
 
         $groups = [
             $this->menuGroup($user, $term),
-            $this->projectGroup($term),
+            $this->projectGroup($term, $user),
             $this->clientGroup($term),
         ];
 
@@ -54,10 +54,10 @@ class GlobalSearchService
         }
 
         $groups = array_merge($groups, [
-            $this->taskGroup($term),
-            $this->milestoneGroup($term),
-            $this->revisionGroup($term),
-            $this->documentGroup($term),
+            $this->taskGroup($term, $user),
+            $this->milestoneGroup($term, $user),
+            $this->revisionGroup($term, $user),
+            $this->documentGroup($term, $user),
         ]);
 
         $groups = $this->presentGroups($groups);
@@ -156,9 +156,10 @@ class GlobalSearchService
         return $items;
     }
 
-    private function projectGroup(string $term): ?array
+    private function projectGroup(string $term, User $user): ?array
     {
         $projects = Project::query()
+            ->visibleTo($user)
             ->with('client:id,name,company')
             ->search($term)
             ->latest('updated_at')
@@ -205,11 +206,12 @@ class GlobalSearchService
         })->all());
     }
 
-    private function taskGroup(string $term): ?array
+    private function taskGroup(string $term, User $user): ?array
     {
         $like = $this->like($term);
 
         $tasks = Task::query()
+            ->visibleTo($user)
             ->with(['project:id,name', 'assignee:id,name'])
             ->where(function (Builder $query) use ($like) {
                 $query->where('title', 'like', $like)
@@ -237,12 +239,13 @@ class GlobalSearchService
         })->all());
     }
 
-    private function milestoneGroup(string $term): ?array
+    private function milestoneGroup(string $term, User $user): ?array
     {
         $like = $this->like($term);
 
         $milestones = Milestone::query()
             ->with('project:id,name')
+            ->whereHas('project', fn (Builder $project) => $project->visibleTo($user))
             ->where(function (Builder $query) use ($like) {
                 $query->where('title', 'like', $like)
                     ->orWhereHas('project', fn (Builder $project) => $project->where('name', 'like', $like));
@@ -267,12 +270,13 @@ class GlobalSearchService
         })->all());
     }
 
-    private function revisionGroup(string $term): ?array
+    private function revisionGroup(string $term, User $user): ?array
     {
         $like = $this->like($term);
 
         $revisions = Revision::query()
             ->with('project:id,name')
+            ->whereHas('project', fn (Builder $project) => $project->visibleTo($user))
             ->where(function (Builder $query) use ($like) {
                 $query->where('title', 'like', $like)
                     ->orWhere('description', 'like', $like)
@@ -298,12 +302,13 @@ class GlobalSearchService
         })->all());
     }
 
-    private function documentGroup(string $term): ?array
+    private function documentGroup(string $term, User $user): ?array
     {
         $like = $this->like($term);
 
         $documents = ProjectDocument::query()
             ->with('project:id,name')
+            ->whereHas('project', fn (Builder $project) => $project->visibleTo($user))
             ->where(function (Builder $query) use ($like) {
                 $query->where('title', 'like', $like)
                     ->orWhere('original_name', 'like', $like)
