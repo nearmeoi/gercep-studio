@@ -25,6 +25,11 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $root
 
+# `php artisan serve` menjalankan proses `php -S` terpisah. Tanpa variabel ini,
+# proses tersebut membaca `.env` lokal ketika config cache tidak ada, sehingga
+# aplikasi publik bisa diam-diam memakai database lokal.
+$env:APP_ENV = 'production'
+
 $logDir = Join-Path $root 'storage\logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 
@@ -125,6 +130,9 @@ if ($admin['INITIAL_ADMIN_EMAIL'] -and $admin['INITIAL_ADMIN_PASSWORD']) {
 Write-Host 'Membangun cache produksi...'
 & $php artisan config:cache --env=production
 if ($LASTEXITCODE -ne 0) { throw 'config:cache gagal.' }
+if (-not (Test-Path (Join-Path $root 'bootstrap\cache\config.php'))) {
+    throw 'config:cache selesai tetapi bootstrap\cache\config.php tidak ditemukan.'
+}
 & $php artisan route:cache --env=production
 if ($LASTEXITCODE -ne 0) { throw 'route:cache gagal.' }
 & $php artisan view:cache --env=production

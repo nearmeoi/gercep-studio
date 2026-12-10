@@ -205,6 +205,7 @@ Catatan penting:
 - Funnel gratis dan tanpa kartu kredit, tetapi tunduk pada fair use Tailscale.
 - Jangan bind server ke `0.0.0.0` tanpa tunnel. Script memakai `127.0.0.1:8080`.
 - `SESSION_SECURE_COOKIE=true` membuat login lokal lewat `http://127.0.0.1:8080` tidak menyimpan cookie. Gunakan URL HTTPS Tailscale.
+- Server publik wajib memakai `.env.production`. `start.ps1` mengunci `APP_ENV=production` untuk proses PHP, jadi cache yang terhapus tidak membuat server diam-diam pindah ke database lokal. Kalau `status.ps1` menampilkan peringatan config cache, jalankan ulang `start.ps1`.
 - Data ada di `database\production.sqlite` dan `storage\app\private`; backup keduanya.
 - Untuk domain sendiri dan uptime lebih serius, pindah ke Cloudflare named tunnel di VPS/Oracle.
 

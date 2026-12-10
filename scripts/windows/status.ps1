@@ -31,6 +31,19 @@ if ($listener) {
     Write-Host '  Server : mati' -ForegroundColor Yellow
 }
 
+# Cegah kejadian server publik diam-diam memakai database lokal.
+$configCache = Join-Path $root 'bootstrap\cache\config.php'
+if (Test-Path $configCache) {
+    $cachedConfig = Get-Content $configCache -Raw
+    if ($cachedConfig -match "'env'\s*=>\s*'production'" -and $cachedConfig -match 'production\.sqlite') {
+        Write-Host '  Mode   : produksi (config cache aktif)'
+    } else {
+        Write-Host '  Mode   : PERINGATAN cache bukan konfigurasi produksi' -ForegroundColor Yellow
+    }
+} else {
+    Write-Host '  Mode   : PERINGATAN config cache tidak ada, jalankan start.ps1' -ForegroundColor Yellow
+}
+
 if (Test-Path $tailscale) {
     $status = & $tailscale status --json | ConvertFrom-Json
     if ($status.BackendState -eq 'Running' -and $status.Self.DNSName) {
@@ -48,3 +61,5 @@ if (Test-Path $tailscale) {
 Write-Host ''
 Write-Host 'Log server : storage\logs\server.out.log'
 Write-Host 'Log error  : storage\logs\server.err.log'
+
+exit 0
