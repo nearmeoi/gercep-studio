@@ -155,7 +155,7 @@ class QuoteController extends Controller
 
     public function destroy(Request $request, Quote $quote): RedirectResponse
     {
-        abort_unless($request->user()->isAdmin() || $quote->created_by === $request->user()->id, 403);
+        abort_unless($quote->canBeDeletedBy($request->user()), 403);
 
         if ($quote->status !== Quote::STATUS_DRAFT) {
             return $this->locked($quote);
@@ -174,24 +174,15 @@ class QuoteController extends Controller
 
         abort_unless($quote->isOpen(), 404);
 
-        if ($quote->total === 0) {
-            return back()->with('error', 'Penawaran masih Rp 0. Isi harganya lebih dulu.');
-        }
-
-        if ($status !== Quote::STATUS_DITOLAK && ! $quote->isBudgeted()) {
-            return back()->with('error', 'RAB belum dikunci. Tim keuangan perlu mengisinya lebih dulu.');
+        if ($reason = $quote->statusBlocker($status)) {
+            return back()->with('error', $reason);
         }
 
         $user = $request->user();
         $canStart = $user->hasModule('projects') && $user->can('create', Project::class);
 
         $project = DB::transaction(function () use ($quote, $status, $user, $canStart): ?Project {
-            $quote->update(['status' => $status]);
-            $quote->client->logActivity(match ($status) {
-                Quote::STATUS_TERKIRIM => 'Penawaran "'.$quote->title.'" dikirim.',
-                Quote::STATUS_DITERIMA => 'Klien setuju dengan "'.$quote->title.'".',
-                default => '"'.$quote->title.'" tidak jadi.',
-            }, $user);
+            $quote->changeStatus($status, $user);
 
             return $status === Quote::STATUS_DITERIMA && $canStart ? $this->startProject($quote, $user) : null;
         });

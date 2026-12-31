@@ -6,6 +6,7 @@ use App\Models\Concerns\HasDocumentNumber;
 use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Contract extends Model
 {
@@ -28,7 +29,7 @@ class Contract extends Model
         'berakhir' => 'Sudah berakhir',
     ];
 
-    protected $fillable = ['title', 'party_type', 'party_name', 'start_date', 'end_date', 'value', 'file_path', 'file_name', 'notes', 'created_by'];
+    protected $fillable = ['project_id', 'title', 'party_type', 'party_name', 'start_date', 'end_date', 'value', 'file_path', 'file_name', 'notes', 'created_by'];
 
     protected function casts(): array
     {
@@ -46,6 +47,11 @@ class Contract extends Model
                 PrivateStorage::disk()->delete($contract->file_path);
             }
         });
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function scopeDisplayStatus(Builder $query, string $status): Builder

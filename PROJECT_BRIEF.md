@@ -56,6 +56,8 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Calon proyek = baris `quotes`. Satu klien boleh punya banyak calon proyek dan proyek.
 - Follow-up: catatan, ketertarikan, jadwal berikutnya. `follow_ups.is_automatic` menandai catatan sistem; `Client::latestFollowUp` mengabaikannya.
 - RAB di `quotes.budget`, dikunci lewat `Quote::fixBudget()` (khusus tim keuangan) dan wajib ada sebelum status `terkirim`/`diterima`. Status `diterima` membuat proyek otomatis.
+- Aksi massal: `BulkActionController` + komponen `resources/views/components/bulk/`. Menyetujui penawaran sengaja hanya satu per satu karena membuat proyek.
+- Dokumen proyek disusun `ProjectPaperService` langsung dari sumbernya (tidak disalin). Kontrak ditautkan lewat `contracts.project_id` (migrasi `2027_01_03_000000`).
 - Kolom `prospective_project_*` tidak dipakai lagi, disimpan sebagai cadangan.
 - Referral: perujuk, penerima komisi, tarif default 10%, status komisi, perkiraan nilai proyek; nominal dihitung otomatis dari nilai kontrak tiap proyek.
 - Detail klien menampilkan riwayat follow-up, relasi perujuk, kode referral, status komisi, bukti bayar, dan proyek terkait.
@@ -194,7 +196,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **215 test lulus**.
+- `php artisan test`: **227 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.

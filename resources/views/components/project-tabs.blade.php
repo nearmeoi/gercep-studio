@@ -19,7 +19,7 @@
 
     // Tim keuangan bisa membuka keuangan proyek tanpa menjadi anggotanya.
     if (auth()->user()->cannot('view', $project)) {
-        $tabs = [];
+        $tabs = auth()->user()->can('viewDocuments', $project) ? [['route' => 'projects.archive', 'label' => 'Dokumen']] : [];
     }
 
     if (auth()->user()->can('viewFinance', $project)) {

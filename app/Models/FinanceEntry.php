@@ -168,6 +168,12 @@ class FinanceEntry extends Model
             : $query->where('project_id', $projectId);
     }
 
+    /** Nomor kwitansi mengikuti transaksinya, jadi tidak berubah walau dicetak ulang. */
+    public function receiptNumber(): string
+    {
+        return 'KWT-'.$this->entry_date->format('Y').'-'.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+    }
+
     public function getTypeLabelAttribute(): string
     {
         return self::TYPES[$this->type] ?? $this->type;

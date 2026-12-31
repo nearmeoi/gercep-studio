@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccessController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\BulkActionController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\Company\AssetController;
 use App\Http\Controllers\Company\AttendanceController;
@@ -123,6 +124,7 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
         ->name('tutorial.stop');
 
     // Module 1 — Client Tracker
+    Route::post('clients/massal', [BulkActionController::class, 'clients'])->name('clients.bulk');
     Route::resource('clients', ClientController::class);
     Route::post('clients/{client}/follow-ups', [FollowUpController::class, 'store'])
         ->name('clients.follow-ups.store');
@@ -136,6 +138,7 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
         ->name('relations.template');
     Route::post('relations/import', [RelationController::class, 'import'])
         ->name('relations.import');
+    Route::post('relations/massal', [BulkActionController::class, 'relations'])->name('relations.bulk');
     Route::resource('relations', RelationController::class);
     Route::post('relations/{relation}/interaksi', [RelationController::class, 'logInteraction'])
         ->name('relations.interactions.store');
@@ -143,6 +146,7 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
         ->name('relations.client');
 
     // Penawaran harga
+    Route::post('quotes/massal', [BulkActionController::class, 'quotes'])->name('quotes.bulk');
     Route::resource('quotes', QuoteController::class);
     Route::patch('quotes/{quote}/status', [QuoteController::class, 'updateStatus'])
         ->name('quotes.status');
@@ -269,6 +273,9 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
 
             Route::get('transaksi/{entry}/bukti', [FinanceTransactionController::class, 'proof'])
                 ->name('transactions.proof');
+
+            Route::get('transaksi/{entry}/kwitansi', [FinanceTransactionController::class, 'receipt'])
+                ->name('transactions.receipt');
 
             Route::get('rekening', [FinanceAccountController::class, 'index'])
                 ->name('accounts.index');

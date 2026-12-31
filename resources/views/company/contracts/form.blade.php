@@ -53,6 +53,17 @@
                 <x-field-error name="file" />
             </div>
             <div class="sm:col-span-2">
+                <label for="project_id" class="label">Proyek (opsional)</label>
+                <select id="project_id" name="project_id" class="select">
+                    <option value="">Tidak terkait proyek</option>
+                    @foreach ($projects as $project)
+                        <option value="{{ $project->id }}" @selected((int) old('project_id', $contract->project_id) === $project->id)>{{ $project->name }}</option>
+                    @endforeach
+                </select>
+                <p class="help-text">Kontraknya ikut tampil di Dokumen proyek itu.</p>
+                <x-field-error name="project_id" />
+            </div>
+            <div class="sm:col-span-2">
                 <label for="notes" class="label">Catatan (opsional)</label>
                 <textarea id="notes" name="notes" rows="2" maxlength="2000" class="textarea min-h-[64px]">{{ old('notes', $contract->notes) }}</textarea>
                 <x-field-error name="notes" />

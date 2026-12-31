@@ -32,6 +32,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Satu klien boleh punya banyak proyek dan banyak **calon proyek** sekaligus.
 - **Ketertarikan** sekali ketuk (Sangat tertarik, Tertarik, Masih ragu, Tidak tertarik), tampil di daftar klien dan Dashboard.
 - Riwayat obrolan lengkap dengan siapa yang mencatat. "Terakhir dihubungi" hanya menghitung kontak oleh orang, bukan catatan otomatis penawaran.
+- **Aksi massal** lewat tombol **Pilih** di daftar Klien, Relasi, dan Penawaran. Aturannya sama dengan aksi satuan; baris yang tidak memenuhi syarat dilewati dan disebutkan alasannya.
 - Pencarian dan filter berdasarkan kelompok, ketertarikan, sumber, serta follow-up terlambat.
 - Follow-up terlambat tampil di Beranda, sidebar, dan lonceng notifikasi.
 - Khusus referral: direferensikan oleh, penerima komisi, tarif komisi (default 10%), status komisi, dan nilai proyek. Nominal komisi dihitung otomatis.
@@ -66,6 +67,8 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 ### Modul 3 — Keuangan (tim keuangan)
 - **Rekening & kas**: saldo per rekening dan pindah dana.
 - **Tagihan klien** `INV-2026-001`: draf, terkirim, bayar sebagian, lunas, dan halaman cetak.
+- **Kwitansi** `KWT-2026-001` siap cetak untuk setiap dana masuk, lengkap dengan terbilang.
+- **Dokumen proyek** otomatis memuat penawaran, invoice, kwitansi, bukti pembayaran, nota pengajuan biaya, dan kontrak proyek itu, digabung dengan berkas unggahan. Surat bernominal hanya tampil untuk yang berhak.
 - **Tagihan vendor & biaya rutin**: biaya bulanan/tahunan membuat tagihannya sendiri 7 hari sebelum jatuh tempo.
 - **Pengajuan biaya**: semua anggota bisa mengajukan penggantian dengan foto nota; tim keuangan menyetujui dan membayar.
 - **Penggajian**: gaji tetap, bonus, potongan, pembayaran sekaligus, dan slip gaji pribadi di Profil.
@@ -433,7 +436,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 215 tes: alur penjualan dan RAB, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 227 tes: alur penjualan dan RAB, aksi massal, dokumen proyek dan kwitansi, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 

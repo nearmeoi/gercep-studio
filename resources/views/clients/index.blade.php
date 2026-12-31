@@ -4,7 +4,7 @@
 @section('section', 'Klien')
 
 @section('content')
-<div class="space-y-5">
+<x-bulk.scope :ids="$clients->pluck('id')">
     <x-page-header title="Klien">
         <a href="{{ route('clients.create') }}" class="btn-primary" data-tour="client-add"><x-icon name="plus" class="h-4 w-4" />Tambah klien</a>
     </x-page-header>
@@ -15,6 +15,7 @@
             :current="$group" route="clients.index" param="kelompok" :query="['q' => $q, 'interest' => $interest, 'source' => $source]" />
     @endunless
 
+    <x-bulk.toolbar>
     <x-filter-bar :action="route('clients.index')" :value="$q" placeholder="Cari klien atau calon proyek" :fields="['interest', 'source']" :hidden="['overdue' => $overdue ? 1 : null, 'kelompok' => $group]">
         <select name="interest" class="select" aria-label="Ketertarikan">
             <option value="">Semua ketertarikan</option>
@@ -28,6 +29,7 @@
             <option value="referral" @selected($source === 'referral')>Dikenalkan seseorang</option>
         </select>
     </x-filter-bar>
+    </x-bulk.toolbar>
 
     <div class="card p-2">
         @forelse ($clients as $client)
@@ -39,8 +41,9 @@
                 ])->filter()->implode(' · ');
                 $last = $client->latestFollowUp;
             @endphp
-            <div class="flex items-center gap-1">
-                <a href="{{ route('clients.show', $client) }}" class="row-link min-w-0 flex-1 items-start md:items-center">
+            <div class="flex items-center gap-1 rounded-xl" :class="has({{ $client->id }}) && 'bg-brand-50'">
+                <x-bulk.check :id="$client->id" :label="$client->name" />
+                <a href="{{ route('clients.show', $client) }}" class="row-link min-w-0 flex-1 items-start md:items-center" @click="pick($event, {{ $client->id }})">
                     <x-avatar :user="null" :name="$client->name" size="h-10 w-10" text="text-xs" />
                     <span class="grid min-w-0 flex-1 gap-x-4 gap-y-1 md:grid-cols-[minmax(0,1.3fr)_132px_minmax(0,1fr)_minmax(0,.8fr)] md:items-center">
                         <span class="min-w-0">
@@ -59,9 +62,9 @@
                     </span>
                 </a>
                 @if ($client->whatsappUrl())
-                    <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="icon-btn h-10 w-10 shrink-0 text-[var(--success-text)]" title="Hubungi WA" aria-label="Hubungi WA {{ $client->name }}"><x-icon name="message" class="h-5 w-5" /></a>
+                    <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" x-show="!on" class="icon-btn h-10 w-10 shrink-0 text-[var(--success-text)]" title="Hubungi WA" aria-label="Hubungi WA {{ $client->name }}"><x-icon name="message" class="h-5 w-5" /></a>
                 @else
-                    <span class="w-10 shrink-0"></span>
+                    <span class="w-10 shrink-0" x-show="!on"></span>
                 @endif
             </div>
         @empty
@@ -73,5 +76,25 @@
             <div class="border-t border-line-soft px-3 py-3">{{ $clients->links() }}</div>
         @endif
     </div>
-</div>
+
+    <x-bulk.bar :action="route('clients.bulk')" noun="klien">
+        <button type="button" class="btn-primary" @click="ask = 'perbarui'">Perbarui</button>
+        @if (auth()->user()->isAdmin())
+            <button type="button" class="btn-secondary" @click="ask = 'hapus'" aria-label="Hapus"><x-icon name="trash" class="h-4 w-4 text-[var(--danger-text)]" /><span class="hidden sm:inline">Hapus</span></button>
+        @endif
+        <x-slot:dialogs>
+            <x-bulk.dialog name="perbarui" title="Perbarui" noun="klien" submit="Simpan">
+                <div>
+                    <label for="bulk-note" class="label">Catat obrolan (opsional)</label>
+                    <textarea id="bulk-note" name="note" rows="2" maxlength="5000" class="textarea min-h-[72px]" placeholder="Contoh: Dikirimi ucapan tahun baru"></textarea>
+                </div>
+                <x-bulk.choices name="interest" label="Seberapa tertarik?" :options="['' => 'Tetap'] + \App\Models\Client::INTERESTS" />
+                <x-bulk.choices name="schedule" label="Ingatkan lagi" :options="['' => 'Tetap'] + \App\Http\Controllers\BulkActionController::CLIENT_SCHEDULES" />
+            </x-bulk.dialog>
+            @if (auth()->user()->isAdmin())
+                <x-bulk.dialog name="hapus" title="Hapus" noun="klien" submit="Hapus" danger description="Terhapus permanen. Klien yang punya proyek, penawaran, atau tagihan akan dilewati." />
+            @endif
+        </x-slot:dialogs>
+    </x-bulk.bar>
+</x-bulk.scope>
 @endsection

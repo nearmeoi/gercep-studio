@@ -10,7 +10,7 @@ class ProjectPolicy
     public function before(User $user, string $ability): ?bool
     {
         // Tim keuangan tetap bisa membuka tab keuangan proyek tanpa modul Proyek.
-        return $user->hasModule('projects') || in_array($ability, ['viewFinance', 'updateFinance'], true) ? null : false;
+        return $user->hasModule('projects') || in_array($ability, ['viewFinance', 'updateFinance', 'viewDocuments'], true) ? null : false;
     }
 
     public function viewAny(User $user): bool
@@ -41,6 +41,12 @@ class ProjectPolicy
     public function viewFinance(User $user, Project $project): bool
     {
         return $user->isFinanceTeam() || $project->isFinanceMember($user);
+    }
+
+    /** Invoice dan kwitansi dibuat tim keuangan, jadi mereka ikut melihat daftarnya. */
+    public function viewDocuments(User $user, Project $project): bool
+    {
+        return $user->isFinanceTeam() || ($user->hasModule('projects') && $project->isVisibleTo($user));
     }
 
     public function updateFinance(User $user, Project $project): bool

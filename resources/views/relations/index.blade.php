@@ -7,7 +7,7 @@
 @php
     $exportParams = array_filter($filters, fn ($value) => $value !== null && $value !== '');
 @endphp
-<div class="space-y-5">
+<x-bulk.scope :ids="$relations->pluck('id')">
     <div class="flex items-center justify-between gap-3">
         <div>
             <h1 class="page-title">Relasi</h1>
@@ -71,6 +71,7 @@
 
     <x-filter-tabs :options="['' => 'Semua'] + array_map(fn ($kind) => $kind[0], \App\Models\Relation::KINDS)" :current="$filters['jenis']" route="relations.index" param="jenis" :query="['q' => $filters['q'], 'closeness_level' => $filters['closeness_level'], 'sapa' => $filters['sapa']]" />
 
+    <x-bulk.toolbar>
     <x-filter-bar :action="route('relations.index')" :value="$filters['q']" placeholder="Cari relasi" :fields="['closeness_level', 'sapa']" :hidden="['jenis' => $filters['jenis']]">
         <select name="closeness_level" class="select" aria-label="Kedekatan">
             <option value="">Semua kedekatan</option>
@@ -83,11 +84,13 @@
             <option value="1" @selected($filters['sapa'])>Waktunya disapa</option>
         </select>
     </x-filter-bar>
+    </x-bulk.toolbar>
 
     <div class="card p-2">
         @forelse ($relations as $relation)
-            <div class="flex items-center gap-1">
-                <a href="{{ route('relations.show', $relation) }}" class="row-link min-w-0 flex-1">
+            <div class="flex items-center gap-1 rounded-xl" :class="has({{ $relation->id }}) && 'bg-brand-50'">
+                <x-bulk.check :id="$relation->id" :label="$relation->full_name" />
+                <a href="{{ route('relations.show', $relation) }}" class="row-link min-w-0 flex-1" @click="pick($event, {{ $relation->id }})">
                     <x-avatar :user="null" :name="$relation->full_name" size="h-10 w-10" text="text-xs" />
                     <span class="grid min-w-0 flex-1 gap-x-4 gap-y-0.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,.9fr)] md:items-center">
                         <span class="min-w-0">
@@ -99,9 +102,9 @@
                     </span>
                 </a>
                 @if ($relation->whatsapp_url)
-                    <a href="{{ $relation->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn h-10 w-10 shrink-0 text-[var(--success-text)]" title="Sapa via WhatsApp" aria-label="Sapa {{ $relation->full_name }} via WhatsApp"><x-icon name="message" class="h-5 w-5" /></a>
+                    <a href="{{ $relation->whatsapp_url }}" target="_blank" rel="noopener noreferrer" x-show="!on" class="icon-btn h-10 w-10 shrink-0 text-[var(--success-text)]" title="Sapa via WhatsApp" aria-label="Sapa {{ $relation->full_name }} via WhatsApp"><x-icon name="message" class="h-5 w-5" /></a>
                 @else
-                    <span class="w-10 shrink-0"></span>
+                    <span class="w-10 shrink-0" x-show="!on"></span>
                 @endif
             </div>
         @empty
@@ -113,5 +116,29 @@
             <div class="border-t border-line-soft px-3 py-3">{{ $relations->links() }}</div>
         @endif
     </div>
-</div>
+
+    <x-bulk.bar :action="route('relations.bulk')" noun="relasi">
+        <button type="button" class="btn-primary" @click="ask = 'sapa'">Catat sapaan</button>
+        @can('create', \App\Models\Client::class)
+            <button type="button" class="btn-secondary" @click="ask = 'klien'">Jadikan klien</button>
+        @endcan
+        @if (auth()->user()->isAdmin())
+            <button type="button" class="btn-secondary" @click="ask = 'hapus'" aria-label="Hapus"><x-icon name="trash" class="h-4 w-4 text-[var(--danger-text)]" /></button>
+        @endif
+        <x-slot:dialogs>
+            <x-bulk.dialog name="sapa" title="Catat sapaan ke" noun="relasi" submit="Simpan">
+                <div>
+                    <label for="bulk-note" class="label">Isi sapaan (opsional)</label>
+                    <textarea id="bulk-note" name="note" rows="2" maxlength="2000" class="textarea min-h-[72px]" placeholder="Contoh: Dikirimi ucapan tahun baru"></textarea>
+                    <p class="mt-1.5 text-[13px] text-muted">Bila dikosongkan, hanya jadwalnya yang berubah.</p>
+                </div>
+                <x-bulk.choices name="schedule" label="Sapa lagi" value="30" :options="\App\Http\Controllers\BulkActionController::RELATION_SCHEDULES" />
+            </x-bulk.dialog>
+            <x-bulk.dialog name="klien" title="Jadikan calon klien:" noun="relasi" submit="Jadikan klien" description="Nama, perusahaan, dan kontaknya ikut disalin. Yang sudah ada di daftar klien akan dilewati." />
+            @if (auth()->user()->isAdmin())
+                <x-bulk.dialog name="hapus" title="Hapus" noun="relasi" submit="Hapus" danger description="Terhapus permanen. Relasi yang terhubung ke klien akan dilewati." />
+            @endif
+        </x-slot:dialogs>
+    </x-bulk.bar>
+</x-bulk.scope>
 @endsection

@@ -7,6 +7,9 @@
                 <p class="text-[13.5px] font-semibold text-ink">{{ $payment->entry_date->translatedFormat('d M Y') }}</p>
                 <p class="mt-0.5 truncate text-xs text-muted">{{ $payment->account?->name ?? 'Tanpa rekening' }}{{ $payment->notes ? ' · '.$payment->notes : '' }}</p>
             </div>
+            @if ($payment->isIncome())
+                <a href="{{ route('finance.transactions.receipt', $payment) }}" class="btn-secondary btn-sm"><x-icon name="printer" class="h-3.5 w-3.5" />Kwitansi</a>
+            @endif
             @if ($payment->proof_path)
                 <a href="{{ route('finance.transactions.proof', $payment) }}" class="icon-btn" title="Unduh bukti" aria-label="Unduh bukti"><x-icon name="download" class="h-4 w-4" /></a>
             @endif

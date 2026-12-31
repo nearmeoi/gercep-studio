@@ -289,6 +289,36 @@ class Client extends Model
     }
 
     /** Catat kejadian ke riwayat klien, lengkap dengan siapa yang melakukannya. */
+    /**
+     * Satu catatan obrolan: riwayat bertambah, ketertarikan dan jadwal klien ikut terbaru.
+     */
+    public function recordFollowUp(User $user, string $note, ?string $interest, mixed $nextDate, mixed $date = null): void
+    {
+        $followUp = $this->followUps()->create([
+            'user_id' => $user->id,
+            'follow_up_date' => $date ?? today(),
+            'note' => $note,
+            'status' => $this->status,
+        ]);
+
+        $this->interest = $interest ?? $this->interest;
+        $this->next_follow_up_date = $nextDate;
+        $this->syncStatus();
+
+        $followUp->update($this->only(['interest', 'status', 'next_follow_up_date']));
+    }
+
+    /** Alasan klien tidak boleh dihapus, atau null bila aman. */
+    public function deletionBlocker(): ?string
+    {
+        return match (true) {
+            $this->projects()->exists() => 'Klien masih memiliki proyek terhubung. Hapus atau pindahkan proyek terlebih dahulu.',
+            $this->commissionEntries()->exists() => 'Komisi klien ini sudah tercatat di keuangan, jadi datanya perlu disimpan.',
+            $this->quotes()->exists() || $this->invoices()->exists() => 'Klien masih memiliki penawaran atau tagihan, jadi riwayatnya perlu disimpan. Pilih "Tidak tertarik" bila sudah tidak aktif.',
+            default => null,
+        };
+    }
+
     public function logActivity(string $note, User $user): void
     {
         $this->syncStatus();

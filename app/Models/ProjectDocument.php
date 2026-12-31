@@ -13,7 +13,7 @@ class ProjectDocument extends Model
         'spesifikasi' => 'Spesifikasi',
         'berita_acara' => 'Berita acara',
         'invoice' => 'Invoice',
-        'kuitansi' => 'Kuitansi',
+        'kuitansi' => 'Kwitansi',
     ];
 
     protected $fillable = [

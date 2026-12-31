@@ -8,6 +8,7 @@ use App\Models\FinanceAccount;
 use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\FinanceService;
 use App\Support\PrivateStorage;
@@ -124,6 +125,17 @@ class FinanceTransactionController extends Controller
         return redirect()
             ->route('finance.transactions.index', ['project_id' => $projectId])
             ->with('success', 'Transaksi keuangan berhasil dihapus.');
+    }
+
+    /** Kwitansi hanya untuk uang yang diterima. */
+    public function receipt(FinanceEntry $entry): View
+    {
+        abort_unless($entry->isIncome(), 404);
+
+        return view('finance.transactions.receipt', [
+            'entry' => $entry->load(['invoice.client', 'project.client', 'account']),
+            'company' => Setting::values(),
+        ]);
     }
 
     public function proof(FinanceEntry $entry): StreamedResponse

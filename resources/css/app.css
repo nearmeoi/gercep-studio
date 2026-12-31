@@ -369,6 +369,9 @@
     .choice:focus-visible, .choice:has(input:focus-visible) { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
     .choice.is-on, .choice:has(input:checked) { background-color: rgb(var(--brand-500)); border-color: rgb(var(--brand-500)); color: #fff; }
 
+    /* Bilah aksi massal; di HP menutupi menu bawah selama memilih. */
+    .bulk-bar { @apply fixed inset-x-3 z-40 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl bg-surface p-2.5 lg:left-[calc(248px+2.5rem)] lg:right-10 lg:mx-auto lg:max-w-3xl; bottom: max(.75rem, env(safe-area-inset-bottom)); box-shadow: 0 0 0 1px rgb(var(--line)), 0 16px 40px -12px rgb(63 17 153 / .35); }
+
     .steps { @apply flex items-center; }
     .steps li { @apply relative flex flex-1 flex-col items-center gap-1.5 text-[13px] font-medium text-muted; }
     .steps li > span { @apply relative z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-surface text-[13px] font-bold; box-shadow: inset 0 0 0 2px rgb(var(--line-strong)); }

@@ -25,7 +25,7 @@
         <x-more-menu>
             @if ($quote->isOpen())<a href="{{ route('quotes.edit', $quote) }}" class="menu-item"><x-icon name="pencil" class="h-4 w-4 text-faint" />Ubah harga</a>@endif
             @if ($priced)<a href="{{ route('quotes.print', $quote) }}" class="menu-item"><x-icon name="printer" class="h-4 w-4 text-faint" />Cetak / PDF</a>@endif
-            @if ($quote->status === Quote::STATUS_DRAFT && (auth()->user()->isAdmin() || $quote->created_by === auth()->id()))
+            @if ($quote->status === Quote::STATUS_DRAFT && $quote->canBeDeletedBy(auth()->user()))
                 <x-confirm-form :action="route('quotes.destroy', $quote)" title="Hapus calon proyek ini?" description="Belum dikirim ke klien, jadi aman dihapus." label="Hapus" class="menu-item text-[var(--danger-text)]" style="display: flex" />
             @endif
         </x-more-menu>

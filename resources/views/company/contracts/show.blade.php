@@ -20,6 +20,7 @@
             'Mulai berlaku' => $contract->start_date->translatedFormat('d F Y'),
             'Berakhir' => $contract->end_date?->translatedFormat('d F Y') ?? 'Tanpa batas waktu',
             'Nilai' => $contract->value ? \App\Support\Rupiah::format($contract->value) : null,
+            'Proyek' => $contract->project?->name,
             'Berkas' => $contract->file_name ?? 'Belum diunggah',
         ]" />
         @if ($contract->notes)

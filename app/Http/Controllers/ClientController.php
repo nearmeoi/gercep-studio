@@ -37,7 +37,7 @@ class ClientController extends Controller
             ->when($source, fn ($query) => $query->where('source', $source))
             ->when($overdue, fn ($query) => $query->overdueFollowUp())
             ->latest('updated_at')
-            ->paginate(10)
+            ->paginate(20)
             ->withQueryString();
 
         $counts = collect(Client::GROUPS)->map(fn (string $label, string $key): int => Client::query()->inGroup($key)->count());
@@ -168,16 +168,8 @@ class ClientController extends Controller
     {
         $this->authorize('delete', $client);
 
-        if ($client->projects()->exists()) {
-            return back()->with('error', 'Klien masih memiliki proyek terhubung. Hapus atau pindahkan proyek terlebih dahulu.');
-        }
-
-        if ($client->commissionEntries()->exists()) {
-            return back()->with('error', 'Komisi klien ini sudah tercatat di keuangan, jadi datanya perlu disimpan.');
-        }
-
-        if ($client->quotes()->exists() || $client->invoices()->exists()) {
-            return back()->with('error', 'Klien masih memiliki penawaran atau tagihan, jadi riwayatnya perlu disimpan. Pilih "Tidak tertarik" bila sudah tidak aktif.');
+        if ($reason = $client->deletionBlocker()) {
+            return back()->with('error', $reason);
         }
 
         DB::transaction(fn () => $client->delete());

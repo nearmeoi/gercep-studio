@@ -16,18 +16,7 @@ class FollowUpController extends Controller
         $data = $request->validated();
 
         DB::transaction(function () use ($request, $client, $data): void {
-            $followUp = $client->followUps()->create([
-                'user_id' => $request->user()->id,
-                'follow_up_date' => $data['follow_up_date'],
-                'note' => $data['note'],
-                'status' => $client->status,
-            ]);
-
-            $client->interest = $data['interest'] ?? $client->interest;
-            $client->next_follow_up_date = $data['next_follow_up_date'] ?? null;
-            $client->syncStatus();
-
-            $followUp->update($client->only(['interest', 'status', 'next_follow_up_date']));
+            $client->recordFollowUp($request->user(), $data['note'], $data['interest'] ?? null, $data['next_follow_up_date'] ?? null, $data['follow_up_date']);
         });
 
         return redirect()->route('clients.show', $client)->with('success', $client->next_follow_up_date

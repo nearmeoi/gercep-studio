@@ -154,6 +154,31 @@ class Quote extends Model
         return $this->total - $this->budget_total - $this->commission();
     }
 
+    /** Alasan statusnya belum bisa diubah, atau null bila boleh. */
+    public function statusBlocker(string $status): ?string
+    {
+        return match (true) {
+            $this->total === 0 => 'Penawaran masih Rp 0. Isi harganya lebih dulu.',
+            $status !== self::STATUS_DITOLAK && ! $this->isBudgeted() => 'RAB belum dikunci. Tim keuangan perlu mengisinya lebih dulu.',
+            default => null,
+        };
+    }
+
+    public function changeStatus(string $status, User $user): void
+    {
+        $this->update(['status' => $status]);
+        $this->client->logActivity(match ($status) {
+            self::STATUS_TERKIRIM => 'Penawaran "'.$this->title.'" dikirim.',
+            self::STATUS_DITERIMA => 'Klien setuju dengan "'.$this->title.'".',
+            default => '"'.$this->title.'" tidak jadi.',
+        }, $user);
+    }
+
+    public function canBeDeletedBy(User $user): bool
+    {
+        return $user->isAdmin() || $this->created_by === $user->id;
+    }
+
     /** Langkah berikutnya dalam satu kalimat pendek, dipakai di daftar. */
     public function nextStep(): string
     {

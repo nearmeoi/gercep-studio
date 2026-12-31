@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Company;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contract;
+use App\Models\Project;
 use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class ContractController extends Controller
 
     public function create(): View
     {
-        return view('company.contracts.form', ['contract' => new Contract(['party_type' => 'klien', 'start_date' => today()])]);
+        return $this->form(new Contract(['party_type' => 'klien', 'start_date' => today()]));
     }
 
     public function store(Request $request): RedirectResponse
@@ -50,7 +51,7 @@ class ContractController extends Controller
 
     public function edit(Contract $contract): View
     {
-        return view('company.contracts.form', compact('contract'));
+        return $this->form($contract);
     }
 
     public function update(Request $request, Contract $contract): RedirectResponse
@@ -79,12 +80,21 @@ class ContractController extends Controller
         return PrivateStorage::disk()->download($contract->file_path, $contract->file_name);
     }
 
+    private function form(Contract $contract): View
+    {
+        return view('company.contracts.form', [
+            'contract' => $contract,
+            'projects' => Project::query()->orderBy('name')->get(['id', 'name']),
+        ]);
+    }
+
     /**
      * @return array<string, mixed>
      */
     private function validated(Request $request): array
     {
         $data = $request->validate([
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'title' => ['required', 'string', 'max:160'],
             'party_type' => ['required', Rule::in(array_keys(Contract::PARTY_TYPES))],
             'party_name' => ['required', 'string', 'max:120'],

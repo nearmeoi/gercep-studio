@@ -6,7 +6,6 @@ use App\Http\Requests\LogInteractionRequest;
 use App\Http\Requests\StoreRelationRequest;
 use App\Http\Requests\UpdateRelationRequest;
 use App\Models\Client;
-use App\Models\InteractionLog;
 use App\Models\Relation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +32,7 @@ class RelationController extends Controller
             ->orderByRaw("CASE WHEN followup_status = 'Perlu Disapa Segera' THEN 0 WHEN next_followup_date IS NULL THEN 2 ELSE 1 END")
             ->orderBy('next_followup_date')
             ->orderByDesc('id')
-            ->paginate(12)
+            ->paginate(20)
             ->withQueryString();
 
         $attention = Relation::query()->needsGreeting()->count();
@@ -126,25 +125,12 @@ class RelationController extends Controller
         $this->authorize('update', $relation);
 
         $data = $request->validated();
-        $nextFollowUp = $data['next_followup_date'] ?? now()->addDays(30)->toDateString();
+        // Tanpa isian jadwal: sapa lagi sebulan lagi. Dikosongkan sengaja: tidak perlu diingatkan.
+        $nextDate = array_key_exists('next_followup_date', $data) ? $data['next_followup_date'] : today()->addDays(30);
 
-        DB::transaction(function () use ($request, $relation, $data, $nextFollowUp): void {
-            InteractionLog::create([
-                'relation_id' => $relation->id,
-                'user_id' => $request->user()->id,
-                'interaction_date' => $data['interaction_date'],
-                'interaction_type' => $data['interaction_type'],
-                'summary' => $data['summary'],
-                'next_followup_date' => $nextFollowUp,
-            ]);
-
-            $relation->update([
-                'last_interaction_date' => $data['interaction_date'],
-                'last_interaction_type' => $data['interaction_type'],
-                'next_followup_date' => $nextFollowUp,
-                'followup_status' => $data['followup_status'],
-            ]);
-        });
+        DB::transaction(fn () => $relation->recordInteraction(
+            $request->user(), $data['summary'], $nextDate, $data['interaction_type'], $data['interaction_date'], $data['followup_status'],
+        ));
 
         return redirect()
             ->route('relations.show', $relation)
@@ -157,25 +143,11 @@ class RelationController extends Controller
         $this->authorize('view', $relation);
         $this->authorize('create', Client::class);
 
-        $client = $relation->clients()->where('source', Client::SOURCE_DIRECT)->first();
+        $client = $relation->toClient($request->user());
 
-        if ($client) {
-            return redirect()->route('clients.show', $client)->with('success', "{$relation->full_name} sudah ada di daftar klien.");
-        }
-
-        $client = Client::create([
-            'name' => mb_substr($relation->full_name, 0, 120),
-            'company' => $relation->company,
-            'whatsapp' => $relation->whatsapp_number,
-            'email' => filter_var($relation->email_linkedin, FILTER_VALIDATE_EMAIL) ?: null,
-            'needs_notes' => $relation->identified_needs,
-            'source' => Client::SOURCE_DIRECT,
-            'status' => Client::STATUS_BARU,
-            'relation_id' => $relation->id,
-            'created_by' => $request->user()->id,
-        ]);
-
-        return redirect()->route('clients.show', $client)->with('success', "{$relation->full_name} kini menjadi calon klien.");
+        return redirect()->route('clients.show', $client)->with('success', $client->wasRecentlyCreated
+            ? "{$relation->full_name} kini menjadi calon klien."
+            : "{$relation->full_name} sudah ada di daftar klien.");
     }
 
     public function export(Request $request): StreamedResponse
