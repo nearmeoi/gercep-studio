@@ -73,6 +73,8 @@
             'dilepas' => 'badge-gray',
         ],
         'contract' => [
+            'belum_ttd' => 'badge-yellow',
+            'ttd' => 'badge-green',
             'aktif' => 'badge-green',
             'segera' => 'badge-yellow',
             'berakhir' => 'badge-gray',
@@ -103,7 +105,7 @@
         'claim' => \App\Models\ExpenseClaim::STATUSES,
         'leave' => \App\Models\LeaveRequest::STATUSES,
         'asset' => \App\Models\Asset::CONDITIONS,
-        'contract' => \App\Models\Contract::DISPLAY_STATUSES,
+        'contract' => \App\Models\Contract::FILTERS + ['ttd' => 'Sudah ditandatangani'],
         'payroll' => \App\Models\PayrollRun::STATUSES,
     ];
 

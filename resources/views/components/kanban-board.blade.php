@@ -2,11 +2,12 @@
     'lanes',
     'scope' => 'project',
     'showProject' => false,
+    'reorderUrl' => null,
     'emptyMessage' => 'Belum ada tugas di kolom ini.',
 ])
 
 <div
-    x-data="kanbanBoard({ scope: @js($scope) })"
+    x-data="kanbanBoard({ scope: @js($scope), reorderUrl: @js($reorderUrl) })"
     @dragstart="onDragStart($event)"
     @dragend="onDragEnd($event)"
     @dragover="onDragOver($event)"
@@ -121,6 +122,9 @@
                     message: null,
                     dragCard: null,
                     dragLane: null,
+                    // Hanya papan satu proyek yang punya urutan; papan gabungan mengikuti urutan tiap proyek.
+                    reorderUrl: config.reorderUrl || null,
+                    marker: null,
                     busy: false,
                     messageTimer: null,
 
@@ -226,6 +230,48 @@
                         list.insertBefore(card, before ?? this.laneEmpty(lane) ?? null);
                     },
 
+                    cardBelow(lane, y) {
+                        return [...lane.querySelectorAll('[data-kanban-card]')].find((card) => {
+                            const box = card.getBoundingClientRect();
+
+                            return card !== this.dragCard && y < box.top + box.height / 2;
+                        }) ?? this.laneEmpty(lane);
+                    },
+
+                    showMarker(lane, y) {
+                        if (!this.marker) {
+                            this.marker = document.createElement('div');
+                            this.marker.className = 'drop-line';
+                        }
+
+                        this.laneList(lane).insertBefore(this.marker, this.cardBelow(lane, y));
+                    },
+
+                    async request(url, method, body) {
+                        const response = await fetch(url, {
+                            method,
+                            headers: {
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                            },
+                            body: JSON.stringify(body),
+                        });
+                        const payload = await response.json().catch(() => ({}));
+
+                        if (!response.ok) {
+                            throw new Error(payload.message ?? 'Perubahan gagal disimpan. Periksa koneksi, lalu coba lagi.');
+                        }
+
+                        return payload;
+                    },
+
+                    saveOrder(lane) {
+                        const ids = [...lane.querySelectorAll('[data-kanban-card]')].map((card) => Number(card.dataset.taskId));
+
+                        return this.request(this.reorderUrl, 'POST', { ids });
+                    },
+
                     onDragStart(event) {
                         const card = event.target.closest?.('[data-kanban-card]');
 
@@ -251,6 +297,7 @@
                         this.dragCard?.classList.remove('opacity-40');
                         this.dragCard = null;
                         this.dragLane = null;
+                        this.marker?.remove();
                         this.clearLaneHover();
                     },
 
@@ -263,6 +310,10 @@
 
                         event.preventDefault();
                         event.dataTransfer.dropEffect = 'move';
+
+                        if (this.reorderUrl) {
+                            this.showMarker(lane, event.clientY);
+                        }
 
                         if (!lane.classList.contains('ring-brand-300')) {
                             this.clearLaneHover();
@@ -292,7 +343,26 @@
 
                         const fromLane = this.dragLane;
 
+                        const before = this.reorderUrl ? this.cardBelow(lane, event.clientY) : null;
+                        const home = card.nextElementSibling === this.marker ? this.marker.nextElementSibling : card.nextElementSibling;
+
                         if (fromLane === lane) {
+                            if (!this.reorderUrl || before === home) {
+                                return;
+                            }
+
+                            this.busy = true;
+                            this.laneList(lane).insertBefore(card, before);
+
+                            try {
+                                await this.saveOrder(lane);
+                            } catch (error) {
+                                this.laneList(lane).insertBefore(card, home);
+                                this.setMessage(error.message, 'error');
+                            } finally {
+                                this.busy = false;
+                            }
+
                             return;
                         }
 
@@ -308,34 +378,30 @@
                         this.busy = true;
                         this.board?.setAttribute('aria-busy', 'true');
 
-                        this.insertByOrder(lane, card);
+                        if (this.reorderUrl) {
+                            this.laneList(lane).insertBefore(card, before);
+                        } else {
+                            this.insertByOrder(lane, card);
+                        }
+
                         this.applyStatus(card, nextStatus);
                         this.refreshLane(fromLane);
                         this.refreshLane(lane);
                         this.refreshSummary();
 
                         try {
-                            const response = await fetch(updateUrl, {
-                                method: 'PATCH',
-                                headers: {
-                                    'Accept': 'application/json',
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
-                                },
-                                body: JSON.stringify({ status: nextStatus }),
-                            });
-
-                            const payload = await response.json().catch(() => ({}));
-
-                            if (!response.ok) {
-                                throw new Error(payload.message ?? 'Status tugas gagal diperbarui.');
-                            }
+                            const payload = await this.request(updateUrl, 'PATCH', { status: nextStatus });
 
                             this.applyStatus(card, payload.task.status);
                             this.refreshSummary(payload.project);
                             this.setMessage(`"${title}" dipindah ke ${payload.task.status_label}.`);
+
+                            if (this.reorderUrl) {
+                                // Statusnya sudah tersimpan, jadi kartu tetap di sini walau urutannya gagal.
+                                await this.saveOrder(lane).catch((error) => this.setMessage(error.message, 'error'));
+                            }
                         } catch (error) {
-                            this.insertByOrder(fromLane, card);
+                            this.laneList(fromLane).insertBefore(card, home);
                             this.applyStatus(card, previousStatus);
                             this.refreshLane(fromLane);
                             this.refreshLane(lane);

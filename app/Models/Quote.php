@@ -108,7 +108,7 @@ class Quote extends Model
     /**
      * Bayaran tim yang disepakati untuk proyek ini.
      *
-     * @return Collection<int, array{user_id: int, amount: int}>
+     * @return Collection<int, array{user_id: int, role?: string|null, amount: int}>
      */
     public function budgetTeam(): Collection
     {
@@ -126,13 +126,13 @@ class Quote extends Model
     }
 
     /**
-     * @param  array<int, array{user_id: int|string, amount: int|string}>  $team
+     * @param  array<int, array{user_id: int|string, role?: string|null, amount: int|string}>  $team
      * @param  array<int, array{description: string, amount: int|string}>  $costs
      */
     public function fixBudget(array $team, array $costs, User $user): void
     {
         $budget = [
-            'team' => array_values(array_map(fn (array $row): array => ['user_id' => (int) $row['user_id'], 'amount' => (int) $row['amount']], $team)),
+            'team' => array_values(array_map(fn (array $row): array => ['user_id' => (int) $row['user_id'], 'role' => trim($row['role'] ?? '') ?: null, 'amount' => (int) $row['amount']], $team)),
             'costs' => array_values(array_map(fn (array $row): array => ['description' => trim($row['description']), 'amount' => (int) $row['amount']], $costs)),
         ];
 

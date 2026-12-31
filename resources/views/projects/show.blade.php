@@ -8,11 +8,20 @@
 @endphp
 
 @section('content')
-<div class="space-y-5">
+<x-bulk.scope :ids="$project->tasks->pluck('id')">
     <x-project-header :project="$project">
-        <a href="{{ route('projects.tasks.create', $project) }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" />Tugas</a>
+        <x-project-status :project="$project" />
+        <a href="{{ route('projects.tasks.create', $project) }}" class="{{ $project->readyToFinish() ? 'btn-secondary' : 'btn-primary' }}"><x-icon name="plus" class="h-4 w-4" />Tugas</a>
         <x-more-menu>
             <a href="{{ route('projects.edit', $project) }}" class="menu-item"><x-icon name="pencil" class="h-4 w-4 text-faint" />Ubah proyek</a>
+            @if ($project->status === \App\Models\Project::STATUS_BERJALAN)
+                <form method="POST" action="{{ route('projects.status', $project) }}">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="status" value="tertunda">
+                    <button type="submit" class="menu-item"><x-icon name="clock" class="h-4 w-4 text-faint" />Tunda proyek</button>
+                </form>
+            @endif
             @if (auth()->user()->isAdmin())
                 <form method="POST" action="{{ route('projects.archived.toggle', $project) }}">
                     @csrf
@@ -40,9 +49,35 @@
 
     <x-project-tabs :project="$project" />
 
+    @php $about = array_filter(['Deskripsi' => $project->description, 'Tujuan' => $project->goal, 'Termasuk lingkup' => $project->in_scope, 'Di luar lingkup (internal)' => $project->out_of_scope]); @endphp
+    @if ($about)
+        <section class="card p-5" id="tentang" x-data="{ full: false, long: false }" x-init="$nextTick(() => long = [...$el.querySelectorAll('[data-about]')].some((text) => text.offsetParent === null || text.scrollHeight > text.clientHeight + 1))">
+            <div class="flex items-center justify-between gap-3">
+                <h2 class="card-title">Tentang proyek</h2>
+                <button type="button" class="text-[13.5px] font-semibold text-brand-600 hover:text-brand-700" x-show="long" x-cloak @click="full = !full" :aria-expanded="full" x-text="full ? 'Ringkas' : 'Selengkapnya'"></button>
+            </div>
+            <div class="mt-3 grid gap-x-8 gap-y-4 {{ ['', '', 'sm:grid-cols-2', 'sm:grid-cols-2 lg:grid-cols-3', 'sm:grid-cols-2 xl:grid-cols-4'][count($about)] }}">
+                @foreach ($about as $label => $text)
+                    {{-- Di HP cukup dua yang pertama, supaya daftar tugas tidak terdorong jauh. --}}
+                    <div class="min-w-0" @if ($loop->index > 1) :class="full || 'max-sm:hidden'" @endif>
+                        <p class="section-label">{{ $label }}</p>
+                        <p class="prose-lite mt-1 line-clamp-2 break-words sm:line-clamp-3" data-about :class="full && '!line-clamp-none'">{{ $text }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @else
+        <a href="{{ route('projects.edit', $project) }}" class="flex items-center gap-2 rounded-2xl border border-dashed border-line-strong px-5 py-3.5 text-[13.5px] font-semibold text-muted hover:border-brand-400 hover:text-brand-600"><x-icon name="pencil" class="h-4 w-4" />Tulis tentang proyek ini: tujuan dan lingkupnya</a>
+    @endif
+
     <div class="grid items-start gap-5 lg:grid-cols-12">
         <div class="space-y-3 lg:col-span-8">
-            <div class="space-y-3" data-tour="project-tasks">
+            @if ($totalTasks > 0)
+                <x-bulk.toolbar>
+                    <p class="px-1 text-[13px] text-muted" x-text="on ? 'Ketuk tugas yang ingin diubah' : 'Tarik titik di kiri tugas untuk mengurutkan'">Tarik titik di kiri tugas untuk mengurutkan</p>
+                </x-bulk.toolbar>
+            @endif
+            <div class="space-y-3" data-tour="project-tasks" data-task-sort="{{ route('projects.tasks.reorder', $project) }}">
                 @php $firstOpen = collect($phaseStats)->first(fn ($phase) => $phase['total'] > 0 && $phase['percent'] < 100)['key'] ?? null; @endphp
                 @foreach ($phaseStats as $phase)
                     {{-- Hanya fase yang sedang dikerjakan yang terbuka, supaya halaman tidak penuh. --}}
@@ -50,6 +85,8 @@
                         class="card scroll-mt-20 p-2"
                         id="fase-{{ $phase['key'] }}"
                         data-task-group
+                        data-phase="{{ $phase['key'] }}"
+                        x-effect="if (on) open = true"
                         x-data="{ open: {{ $phase['key'] === $firstOpen || ($firstOpen === null && $loop->first) ? 'true' : 'false' }} || location.hash === '#fase-{{ $phase['key'] }}' }"
                         @hashchange.window="if (location.hash === '#fase-{{ $phase['key'] }}') open = true"
                     >
@@ -58,16 +95,13 @@
                             <h2 class="card-title flex-1">{{ $phase['label'] }}</h2>
                             <span class="when-all-done items-center text-[var(--success-text)]"><x-icon name="check-circle" class="h-4 w-4" /></span>
                             <span class="text-[13px] tabular-nums text-muted">
-                                @if ($phase['total'] > 0)
-                                    <span data-group-count>{{ $phase['done'] }}/{{ $phase['total'] }}</span>
-                                @else
-                                    Kosong
-                                @endif
+                                <span data-group-count>{{ $phase['total'] > 0 ? $phase['done'].'/'.$phase['total'] : 'Kosong' }}</span>
                             </span>
                         </button>
                         <div x-show="open" x-transition.opacity.duration.200ms>
+                            <div data-task-list>
                             @foreach ($phase['tasks'] as $task)
-                                <x-task-row :task="$task" show-assignee>
+                                <x-task-row :task="$task" show-assignee sortable>
                                     <form method="POST" action="{{ route('tasks.status', $task) }}" class="{{ in_array($task->status, ['belum', 'done'], true) ? 'reveal' : '' }} hidden shrink-0 sm:block">
                                         @csrf
                                         @method('PATCH')
@@ -85,6 +119,7 @@
                                     </form>
                                 </x-task-row>
                             @endforeach
+                            </div>
                             <a href="{{ route('projects.tasks.create', ['project' => $project, 'phase' => $phase['key']]) }}" class="menu-item text-muted">
                                 <x-icon name="plus" class="mr-1 h-4 w-4" />Tambah tugas
                             </a>
@@ -92,29 +127,6 @@
                     </section>
                 @endforeach
             </div>
-
-            <x-fold title="Tentang proyek">
-                <div class="space-y-4">
-                    <div>
-                        <p class="section-label">Deskripsi</p>
-                        <p class="prose-lite mt-1.5">{{ $project->description ?: 'Belum ada deskripsi.' }}</p>
-                    </div>
-                    <div>
-                        <p class="section-label">Tujuan</p>
-                        <p class="prose-lite mt-1.5">{{ $project->goal ?: 'Belum ada tujuan yang dicatat.' }}</p>
-                    </div>
-                    <div>
-                        <p class="section-label">Termasuk lingkup</p>
-                        <p class="prose-lite mt-1.5">{{ $project->in_scope ?: 'Belum ada rincian lingkup.' }}</p>
-                    </div>
-                    @if ($project->out_of_scope)
-                        <div class="rounded-xl bg-surface-muted p-3.5">
-                            <p class="flex items-center gap-1.5 section-label"><x-icon name="lock" class="h-3 w-3" />Di luar lingkup · internal</p>
-                            <p class="prose-lite mt-1.5">{{ $project->out_of_scope }}</p>
-                        </div>
-                    @endif
-                </div>
-            </x-fold>
         </div>
 
         <div class="space-y-3 lg:col-span-4">
@@ -299,5 +311,38 @@
             </x-fold>
         </div>
     </div>
-</div>
+
+    <x-bulk.bar :action="route('projects.tasks.bulk', $project)" noun="tugas">
+        <button type="button" class="btn-primary" @click="ask = 'ubah'">Ubah</button>
+        @if (auth()->user()->isAdmin())
+            <button type="button" class="btn-secondary" @click="ask = 'hapus'" aria-label="Hapus"><x-icon name="trash" class="h-4 w-4 text-[var(--danger-text)]" /><span class="hidden sm:inline">Hapus</span></button>
+        @endif
+        <x-slot:dialogs>
+            <x-bulk.dialog name="ubah" title="Ubah" noun="tugas" submit="Simpan">
+                <x-bulk.choices name="status" label="Status" :options="['' => 'Tetap'] + \App\Models\Task::STATUSES" />
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="bulk-assignee" class="label">Penanggung jawab</label>
+                        <select id="bulk-assignee" name="assignee" class="select">
+                            <option value="">Tetap</option>
+                            <option value="0">Belum ditentukan</option>
+                            @foreach ($assignees as $assignee)<option value="{{ $assignee->id }}">{{ $assignee->name }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="bulk-due" class="label">Tenggat (kosongkan bila tetap)</label>
+                        <input id="bulk-due" name="due_date" type="date" class="input tabular-nums">
+                    </div>
+                </div>
+            </x-bulk.dialog>
+            @if (auth()->user()->isAdmin())
+                <x-bulk.dialog name="hapus" title="Hapus" noun="tugas" submit="Hapus" danger description="Terhapus permanen dan progres proyek dihitung ulang." />
+            @endif
+        </x-slot:dialogs>
+    </x-bulk.bar>
+</x-bulk.scope>
 @endsection
+
+@push('scripts')
+    <script defer src="{{ asset('js/task-sort.js') }}?v={{ @filemtime(public_path('js/task-sort.js')) }}"></script>
+@endpush

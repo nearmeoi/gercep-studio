@@ -231,6 +231,12 @@ class Project extends Model
         })->all();
     }
 
+    /** Semua tugas beres, tinggal ditutup. */
+    public function readyToFinish(): bool
+    {
+        return $this->status === self::STATUS_BERJALAN && $this->progress_percent >= 100;
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;

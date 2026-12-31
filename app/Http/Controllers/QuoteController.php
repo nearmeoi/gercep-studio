@@ -130,13 +130,14 @@ class QuoteController extends Controller
 
         $filled = fn (string $key, string $field): array => array_values(array_filter(
             (array) $request->input($key, []),
-            fn ($row): bool => is_array($row) && (filled($row[$field] ?? null) || (int) ($row['amount'] ?? 0) > 0),
+            fn ($row): bool => is_array($row) && (filled($row[$field] ?? null) || filled($row['role'] ?? null) || (int) ($row['amount'] ?? 0) > 0),
         ));
         $request->merge(['team' => $filled('team', 'user_id'), 'costs' => $filled('costs', 'description')]);
 
         $data = $request->validate([
             'team' => ['array', 'max:30'],
             'team.*.user_id' => ['required', 'integer', 'distinct', 'exists:users,id'],
+            'team.*.role' => ['nullable', 'string', 'max:60'],
             'team.*.amount' => ['required', 'integer', 'min:0', 'max:9999999999'],
             'costs' => ['array', 'max:50'],
             'costs.*.description' => ['required', 'string', 'max:160'],
@@ -145,6 +146,7 @@ class QuoteController extends Controller
             'team.*.user_id.required' => 'Pilih anggota pada setiap baris tim.',
             'team.*.user_id.distinct' => 'Setiap anggota cukup satu baris.',
             'costs.*.description.required' => 'Tulis nama biaya pada setiap baris.',
+            'team.*.role.max' => 'Peran maksimal 60 karakter.',
             '*.*.amount.*' => 'Nominal harus berupa rupiah bulat.',
         ]);
 
@@ -244,7 +246,7 @@ class QuoteController extends Controller
         ]);
 
         // Tim di RAB langsung menjadi anggota proyek.
-        $members = $quote->budgetTeam()->pluck('user_id')->mapWithKeys(fn (int $id): array => [$id => ['project_role' => 'Anggota']])->all();
+        $members = $quote->budgetTeam()->mapWithKeys(fn (array $row): array => [$row['user_id'] => ['project_role' => $row['role'] ?? 'Anggota']])->all();
 
         if (! $user->isAdmin()) {
             $members[$user->id] = ['project_role' => 'Project Manager'];

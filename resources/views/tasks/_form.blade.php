@@ -95,12 +95,6 @@
                     </select>
                     <x-field-error name="status" />
                 </div>
-                <div>
-                    <label for="sort_order" class="label">Urutan tampil</label>
-                    <input id="sort_order" name="sort_order" type="number" min="0" max="9999" value="{{ old('sort_order', $task->sort_order) }}" class="input @error('sort_order') border-danger @enderror" placeholder="Otomatis">
-                    <x-field-error name="sort_order" />
-                    <p class="help-text">Kosongkan untuk menempatkan di urutan terakhir.</p>
-                </div>
             </div>
         </section>
 

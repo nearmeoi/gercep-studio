@@ -13,7 +13,7 @@ class WorkOrder extends Model
 
     public const NUMBER_PREFIX = 'SPK';
 
-    protected $fillable = ['project_id', 'user_id', 'signed_by', 'issue_date', 'scope', 'amount'];
+    protected $fillable = ['project_id', 'user_id', 'signed_by', 'role', 'issue_date', 'scope', 'amount'];
 
     protected function casts(): array
     {
@@ -48,7 +48,7 @@ class WorkOrder extends Model
         foreach ($team->whereIn('user_id', $members) as $row) {
             static::query()->firstOrCreate(
                 ['project_id' => $project->id, 'user_id' => $row['user_id']],
-                ['signed_by' => $signer, 'issue_date' => today(), 'scope' => $project->in_scope, 'amount' => $row['amount']],
+                ['signed_by' => $signer, 'issue_date' => today(), 'role' => $row['role'] ?? null, 'scope' => $project->in_scope, 'amount' => $row['amount']],
             );
         }
     }

@@ -243,7 +243,7 @@ class SalesFlowTest extends TestCase
         $this->actingAs($finance)->get(route('projects.finance', $project))->assertOk()
             ->assertSee('Rp 1.000.000 dari Rp 3.000.000')->assertSee('Rp 250.000 dari Rp 200.000');
         $this->get(route('projects.finance', [$project, 'bayar' => $member->id]))->assertOk()
-            ->assertSee('value="Bayaran Raka Putra"', false)->assertSee('value="2000000"', false);
+            ->assertSee('value="Bayaran Raka Putra"', false)->assertSee('value="2.000.000"', false);
         $this->assertSame(2, FinanceEntry::count());
     }
 

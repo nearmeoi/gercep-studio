@@ -74,7 +74,8 @@ class ProjectFinanceController extends Controller
 
         $finance->createEntry($request->validated(), $request->user(), $project);
 
-        return back()->with('success', 'Transaksi keuangan proyek berhasil ditambahkan.');
+        // Bukan back(): alamat "?bayar=" akan membuka lagi formulir yang baru selesai diisi.
+        return redirect()->route('projects.finance', $project)->with('success', 'Transaksi keuangan proyek berhasil ditambahkan.');
     }
 
     public function updateEntry(SaveFinanceEntryRequest $request, Project $project, FinanceEntry $entry, FinanceService $finance): RedirectResponse

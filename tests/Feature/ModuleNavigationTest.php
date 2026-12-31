@@ -151,7 +151,7 @@ class ModuleNavigationTest extends TestCase
             ->get(route('projects.finance', $project))
             ->assertOk()
             ->assertSee('Baca saja')
-            ->assertDontSee('Tambah transaksi proyek');
+            ->assertDontSee('Catat transaksi');
 
         $this->actingAs($staff)
             ->get(route('finance.transactions.index'))
@@ -165,7 +165,7 @@ class ModuleNavigationTest extends TestCase
         $this->actingAs($director)
             ->get(route('projects.finance', $project))
             ->assertOk()
-            ->assertSee('Tambah transaksi proyek');
+            ->assertSee('Catat transaksi');
 
         $this->actingAs($colleague)
             ->get(route('projects.finance', $project))

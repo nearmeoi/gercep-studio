@@ -132,14 +132,14 @@ class FinanceModuleTest extends TestCase
             ->assertSee('Disembunyikan')
             ->assertSee('Rp 5.000.000')
             ->assertSee('Rp 10.000.000')
-            ->assertDontSee('Tambah transaksi proyek')
+            ->assertDontSee('Catat transaksi')
             ->assertDontSee('Simpan pengaturan');
 
         $this->actingAs(User::factory()->director()->create())
             ->get(route('projects.finance', $project))
             ->assertOk()
             ->assertSee('Rp 6.000.000')
-            ->assertSee('Tambah transaksi proyek');
+            ->assertSee('Catat transaksi');
     }
 
     public function test_staff_outside_the_project_gets_forbidden_and_managers_can_read(): void

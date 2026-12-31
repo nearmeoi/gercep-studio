@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
+use App\Models\Project;
 use App\Models\Quote;
 use App\Models\Relation;
+use App\Models\Task;
 use App\Models\User;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -137,6 +139,78 @@ class BulkActionController extends Controller
         $sending = $data['action'] === Quote::STATUS_TERKIRIM;
 
         return $this->each($query, $data['ids'], $sending ? 'penawaran ditandai terkirim' : 'penawaran ditandai tidak jadi', fn (Quote $quote): ?string => $this->changeStatus($quote, $data['action'], $user));
+    }
+
+    public function projects(Request $request): RedirectResponse
+    {
+        $data = $this->input($request, ['status', 'arsip'], [
+            'status' => ['required_if:action,status', 'nullable', Rule::in(array_keys(Project::STATUSES))],
+        ]);
+        $user = $request->user();
+        $query = Project::query()->visibleTo($user);
+
+        if ($data['action'] === 'arsip') {
+            abort_unless($user->isAdmin(), 403);
+            $restore = $request->boolean('restore');
+
+            return $this->each($query, $data['ids'], $restore ? 'proyek dikembalikan' : 'proyek diarsipkan', function (Project $project) use ($restore): ?string {
+                if ($project->isArchived() !== $restore) {
+                    return $restore ? 'tidak ada di arsip' : 'sudah diarsipkan';
+                }
+
+                $project->forceFill(['archived_at' => $restore ? null : now()])->save();
+
+                return null;
+            });
+        }
+
+        return $this->each($query, $data['ids'], 'proyek ditandai '.mb_strtolower(Project::STATUSES[$data['status']]), function (Project $project) use ($data): ?string {
+            if ($project->status === $data['status']) {
+                return 'statusnya sudah begitu';
+            }
+
+            $project->update(['status' => $data['status']]);
+
+            return null;
+        });
+    }
+
+    public function tasks(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorize('update', $project);
+
+        $data = $this->input($request, ['ubah', 'hapus'], [
+            'status' => ['nullable', Rule::in(array_keys(Task::STATUSES))],
+            'assignee' => ['nullable', 'integer', $request->input('assignee') === '0' ? 'in:0' : 'exists:users,id'],
+            'due_date' => ['nullable', 'date'],
+        ]);
+        $query = Task::query()->where('project_id', $project->id);
+
+        if ($data['action'] === 'hapus') {
+            abort_unless($request->user()->isAdmin(), 403);
+
+            return $this->each($query, $data['ids'], 'tugas dihapus', function (Task $task): null {
+                $task->delete();
+
+                return null;
+            });
+        }
+
+        $changes = array_filter(['status' => $data['status'] ?? null, 'due_date' => $data['due_date'] ?? null]);
+
+        if (isset($data['assignee'])) {
+            $changes['assignee_id'] = (int) $data['assignee'] ?: null;
+        }
+
+        if ($changes === []) {
+            return back()->with('error', 'Belum ada yang diubah. Pilih status, penanggung jawab, atau tenggatnya.');
+        }
+
+        return $this->each($query, $data['ids'], 'tugas diperbarui', function (Task $task) use ($changes): null {
+            $task->update($changes);
+
+            return null;
+        });
     }
 
     private function changeStatus(Quote $quote, string $status, User $user): ?string

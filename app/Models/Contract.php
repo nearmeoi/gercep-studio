@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class Contract extends Model
 {
@@ -31,6 +32,9 @@ class Contract extends Model
         'berakhir' => 'Sudah berakhir',
     ];
 
+    /** Saringan di daftar: masa berlaku ditambah yang belum ditandatangani. */
+    public const FILTERS = ['belum_ttd' => 'Belum ditandatangani'] + self::DISPLAY_STATUSES;
+
     protected $fillable = ['project_id', 'signed_by', 'terms', 'title', 'party_type', 'party_name', 'start_date', 'end_date', 'value', 'file_path', 'file_name', 'notes', 'created_by'];
 
     protected function casts(): array
@@ -38,6 +42,7 @@ class Contract extends Model
         return [
             'start_date' => 'date',
             'end_date' => 'date',
+            'signed_at' => 'datetime',
             'value' => 'integer',
         ];
     }
@@ -49,6 +54,14 @@ class Contract extends Model
             if ($contract->isClient()) {
                 $contract->terms ??= self::defaultTerms();
                 $contract->signed_by ??= User::mainDirector()?->id;
+            }
+        });
+
+        // Mengunggah PDF atau foto berarti kontraknya sudah ditandatangani; berkas Word masih konsep.
+        static::saving(function (Contract $contract): void {
+            if ($contract->isDirty('file_path')) {
+                $isDraft = $contract->file_path === null || Str::endsWith(Str::lower((string) $contract->file_name), ['.doc', '.docx']);
+                $contract->signed_at = $isDraft ? null : now();
             }
         });
 
@@ -89,6 +102,27 @@ class Contract extends Model
         return $this->party_type === 'klien';
     }
 
+    public function isSigned(): bool
+    {
+        return $this->signed_at !== null;
+    }
+
+    public function needsSignature(): bool
+    {
+        return $this->isClient() && ! $this->isSigned();
+    }
+
+    /** Satu label yang paling perlu diketahui: tanda tangan dulu, baru masa berlaku. */
+    public function getBadgeStatusAttribute(): string
+    {
+        return match (true) {
+            $this->needsSignature() => 'belum_ttd',
+            $this->display_status !== 'aktif' => $this->display_status,
+            $this->isSigned() => 'ttd',
+            default => 'aktif',
+        };
+    }
+
     /** @return Collection<int, array{title: string, points: list<string>}> */
     public function articles(): Collection
     {
@@ -110,6 +144,7 @@ class Contract extends Model
         $notice = today()->addDays(self::NOTICE_DAYS);
 
         return match ($status) {
+            'belum_ttd' => $query->where('party_type', 'klien')->whereNull('signed_at'),
             'segera' => $query->whereDate('end_date', '>=', today())->whereDate('end_date', '<=', $notice),
             'berakhir' => $query->whereDate('end_date', '<', today()),
             default => $query->where(fn (Builder $query) => $query->whereNull('end_date')->orWhereDate('end_date', '>', $notice)),

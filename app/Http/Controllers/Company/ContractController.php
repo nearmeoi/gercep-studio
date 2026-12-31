@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -17,7 +18,7 @@ class ContractController extends Controller
 {
     public function index(Request $request): View
     {
-        $status = array_key_exists((string) $request->query('status'), Contract::DISPLAY_STATUSES) ? (string) $request->query('status') : '';
+        $status = array_key_exists((string) $request->query('status'), Contract::FILTERS) ? (string) $request->query('status') : '';
         $term = is_string($request->query('q')) ? trim($request->query('q')) : '';
 
         return view('company.contracts.index', [
@@ -65,6 +66,28 @@ class ContractController extends Controller
         }
 
         return redirect()->route('contracts.show', $contract)->with('success', 'Kontrak diperbarui.');
+    }
+
+    /** Unggah kontrak yang sudah ditandatangani; statusnya ikut berubah. */
+    public function sign(Request $request, Contract $contract): RedirectResponse
+    {
+        $file = $request->validate([
+            'signed_file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+        ], [
+            'signed_file.required' => 'Pilih foto atau PDF kontraknya.',
+            'signed_file.uploaded' => 'Berkas gagal diunggah. Ukuran maksimal 10 MB.',
+            'signed_file.mimes' => 'Berkas harus berupa PDF atau foto (JPG, PNG, WebP).',
+            'signed_file.max' => 'Ukuran berkas maksimal 10 MB.',
+        ])['signed_file'];
+
+        $oldFile = $contract->file_path;
+        $contract->update($this->stored($file));
+
+        if ($oldFile) {
+            PrivateStorage::disk()->delete($oldFile);
+        }
+
+        return redirect()->route('contracts.show', $contract)->with('success', 'Kontrak sudah ditandatangani. Berkasnya tersimpan.');
     }
 
     public function destroy(Contract $contract): RedirectResponse
@@ -125,9 +148,15 @@ class ContractController extends Controller
         $file = $data['file'] ?? null;
         unset($data['file']);
 
-        return $file === null ? $data : $data + [
+        return $file === null ? $data : $data + $this->stored($file);
+    }
+
+    /** @return array{file_path: string|false, file_name: string} */
+    private function stored(UploadedFile $file): array
+    {
+        return [
             'file_path' => $file->store('contracts', PrivateStorage::diskName()),
-            'file_name' => mb_substr($file->getClientOriginalName(), 0, 190),
+            'file_name' => mb_substr($file->getClientOriginalName(), -190),
         ];
     }
 }

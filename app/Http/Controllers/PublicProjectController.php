@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\Setting;
 use App\Services\WeeklyReportService;
 use Illuminate\Http\Response;
 
@@ -89,6 +90,10 @@ class PublicProjectController extends Controller
                     'phase' => Project::PHASES[$task->phase] ?? $task->phase,
                 ])->values(),
             ],
+            'is_finished' => $project->status === Project::STATUS_SELESAI,
+            'is_paused' => $project->status === Project::STATUS_TERTUNDA,
+            // Kontak studio, bukan kontak perorangan.
+            'contact' => ['phone' => Setting::read('company_phone'), 'email' => Setting::read('company_email')],
             'token' => $project->public_token,
         ];
 

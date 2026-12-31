@@ -4,20 +4,23 @@
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const toast = (message) => window.dispatchEvent(new CustomEvent('toast', { detail: message }));
 
-    const refreshCounts = (row, project) => {
-        const group = row.closest('[data-task-group]');
-
+    const refreshGroup = (group) => {
         if (group) {
             const total = group.querySelectorAll('[data-task-row]').length;
             const done = group.querySelectorAll('[data-task-row].is-done').length;
             const count = group.querySelector('[data-group-count]');
 
             if (count) {
-                count.textContent = count.dataset.groupCount === 'left' ? count.dataset.template.replace('#', Number(count.dataset.total) - done) : `${done}/${total}`;
+                count.textContent = count.dataset.groupCount === 'left' ? count.dataset.template.replace('#', Number(count.dataset.total) - done) : (total > 0 ? `${done}/${total}` : 'Kosong');
             }
 
             group.classList.toggle('is-all-done', total > 0 && done === total);
         }
+    };
+    window.refreshTaskGroup = refreshGroup;
+
+    const refreshCounts = (row, project) => {
+        refreshGroup(row.closest('[data-task-group]'));
 
         if (project) {
             document.querySelectorAll(`[data-project-progress="${row.dataset.project}"]`).forEach((element) => {

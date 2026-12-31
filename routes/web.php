@@ -176,7 +176,9 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
     // Module 2 — Projects & tasks
     Route::get('projects/kanban', [ProjectBoardController::class, 'all'])
         ->name('projects.kanban.all');
+    Route::post('projects/massal', [BulkActionController::class, 'projects'])->name('projects.bulk');
     Route::resource('projects', ProjectController::class);
+    Route::patch('projects/{project}/status', [ProjectController::class, 'updateStatus'])->name('projects.status');
     Route::get('projects/{project}/kanban', [ProjectBoardController::class, 'kanban'])
         ->name('projects.kanban');
     Route::get('projects/{project}/kalender', [ProjectCalendarController::class, 'show'])
@@ -225,6 +227,8 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
         ->name('projects.tasks.create');
     Route::post('projects/{project}/tasks', [TaskController::class, 'store'])
         ->name('projects.tasks.store');
+    Route::post('projects/{project}/tasks/massal', [BulkActionController::class, 'tasks'])->name('projects.tasks.bulk');
+    Route::post('projects/{project}/tasks/urutan', [TaskController::class, 'reorder'])->name('projects.tasks.reorder');
     Route::get('tasks/{task}/edit', [TaskController::class, 'edit'])->name('tasks.edit');
     Route::put('tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::patch('tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
@@ -384,6 +388,7 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
             Route::resource('kontrak', ContractController::class)->parameters(['kontrak' => 'contract'])->names('contracts');
             Route::get('kontrak/{contract}/cetak', [ContractController::class, 'print'])->name('contracts.print');
             Route::get('kontrak/{contract}/berkas', [ContractController::class, 'file'])->name('contracts.file');
+            Route::post('kontrak/{contract}/berkas', [ContractController::class, 'sign'])->name('contracts.sign');
         });
     });
 

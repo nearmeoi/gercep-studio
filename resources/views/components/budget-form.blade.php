@@ -2,9 +2,9 @@
 
 @php
     $rows = fn (string $key, $saved, string $field) => collect(old($key, $saved->all()))
-        ->map(fn ($row) => [$field => (string) ($row[$field] ?? ''), 'amount' => (string) ($row['amount'] ?? '')])
+        ->map(fn ($row) => [$field => (string) ($row[$field] ?? ''), 'role' => (string) ($row['role'] ?? ''), 'amount' => (string) ($row['amount'] ?? '')])
         ->values()
-        ->whenEmpty(fn ($rows) => $rows->push([$field => '', 'amount' => '']))
+        ->whenEmpty(fn ($rows) => $rows->push([$field => '', 'role' => '', 'amount' => '']))
         ->all();
     $rate = $quote->client->isReferral() ? (float) $quote->client->commission_rate : 0;
 @endphp
@@ -26,24 +26,28 @@
             <legend class="label">{{ $title }}</legend>
             <div class="space-y-3 sm:space-y-2">
                 <template x-for="(row, index) in {{ $key }}" :key="index">
-                    <div class="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-2 [&>:first-child]:col-span-2 sm:grid-cols-[minmax(0,1fr)_170px_32px] sm:[&>:first-child]:col-span-1">
+                    <div class="grid grid-cols-[minmax(0,1fr)_32px] items-center gap-2 {{ $key === 'team' ? 'max-sm:[&>:nth-child(-n+2)]:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_150px_32px]' : 'max-sm:[&>:first-child]:col-span-2 sm:grid-cols-[minmax(0,1fr)_150px_32px]' }}">
                         @if ($key === 'team')
                             <select class="select" :name="`team[${index}][user_id]`" x-model="row.user_id" aria-label="Anggota">
                                 <option value="">Pilih anggota</option>
                                 @foreach ($people as $person)<option value="{{ $person->id }}" :selected="row.user_id === '{{ $person->id }}'">{{ $person->name }}</option>@endforeach
                             </select>
+                            <input type="text" class="input" :name="`team[${index}][role]`" x-model="row.role" list="peran-tim" maxlength="60" placeholder="Sebagai apa" aria-label="Peran">
                         @else
                             <input type="text" class="input" :name="`costs[${index}][description]`" x-model="row.description" maxlength="160" placeholder="Contoh: Hosting dan domain" aria-label="Nama biaya">
                         @endif
                         <input type="number" class="input text-right tabular-nums" :name="`{{ $key }}[${index}][amount]`" x-model="row.amount" min="0" step="1" placeholder="Rp" aria-label="Nominal">
-                        <button type="button" class="icon-btn h-8 w-8" @click="{{ $key }}.length > 1 ? {{ $key }}.splice(index, 1) : {{ $key }} = [{ {{ $field }}: '', amount: '' }]" aria-label="Hapus baris"><x-icon name="x" class="h-3.5 w-3.5" /></button>
+                        <button type="button" class="icon-btn h-8 w-8" @click="{{ $key }}.length > 1 ? {{ $key }}.splice(index, 1) : {{ $key }} = [{ {{ $field }}: '', role: '', amount: '' }]" aria-label="Hapus baris"><x-icon name="x" class="h-3.5 w-3.5" /></button>
                     </div>
                 </template>
             </div>
-            <button type="button" class="mt-2 flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-600" @click="{{ $key }}.push({ {{ $field }}: '', amount: '' })"><x-icon name="plus" class="h-4 w-4" />{{ $add }}</button>
+            <button type="button" class="mt-2 flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-600" @click="{{ $key }}.push({ {{ $field }}: '', role: '', amount: '' })"><x-icon name="plus" class="h-4 w-4" />{{ $add }}</button>
             @foreach (collect($errors->get($key.'.*'))->flatten()->unique() as $message)<p class="error-text">{{ $message }}</p>@endforeach
         </fieldset>
     @endforeach
+    <datalist id="peran-tim">
+        @foreach (['Project Manager', 'Desainer UI/UX', 'Frontend Developer', 'Backend Developer', 'Fullstack Developer', 'Mobile Developer', 'Penulis konten', 'Penguji (QA)'] as $role)<option value="{{ $role }}"></option>@endforeach
+    </datalist>
     <div class="flex flex-wrap items-end justify-between gap-4 border-t border-line pt-4">
         <div>
             <p class="text-[13px] text-muted">Laba setelah semua biaya{{ $rate > 0 ? ' dan komisi '.\App\Support\Rupiah::format((int) round($quote->total * $rate / 100)) : '' }}</p>
