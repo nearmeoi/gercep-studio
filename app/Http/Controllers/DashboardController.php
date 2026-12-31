@@ -2,77 +2,67 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\Task;
+use App\Services\AttentionService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request, AttentionService $attention): View
     {
-        $user = auth()->user();
+        $user = $request->user();
 
-        $counts = [
-            'baru' => Client::where('status', Client::STATUS_BARU)->count(),
-            'negosiasi' => Client::where('status', Client::STATUS_NEGOSIASI)->count(),
-            'deal' => Client::where('status', Client::STATUS_DEAL)->count(),
-            'overdue' => Client::overdueFollowUp()->count(),
-        ];
-
-        $overdueClients = Client::overdueFollowUp()
-            ->with('latestFollowUp')
-            ->orderBy('next_follow_up_date')
-            ->limit(6)
-            ->get();
-
-        $activeProjects = Project::query()
+        $myTasks = fn () => Task::query()
             ->visibleTo($user)
-            ->with('client')
-            ->withCount([
-                'tasks',
-                'tasks as done_tasks_count' => fn ($query) => $query->where('status', Task::STATUS_DONE),
-            ])
-            ->where('status', Project::STATUS_BERJALAN)
-            ->orderByRaw('CASE WHEN deadline IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('deadline')
-            ->limit(4)
-            ->get();
+            ->whereHas('project', fn ($project) => $project->notArchived())
+            ->pending()
+            ->where('assignee_id', $user->id);
 
-        $recentClients = Client::query()
-            ->with('latestFollowUp')
-            ->latest('updated_at')
-            ->limit(5)
-            ->get();
+        return view('dashboard', [
+            'greeting' => $this->greeting(),
+            'attendance' => Attendance::currentFor($user),
+            'attention' => $attention->for($user),
+            'todayFollowUps' => ! $user->hasModule('sales') ? collect() : Client::query()
+                ->open()
+                ->whereDate('next_follow_up_date', today())
+                ->orderBy('name')
+                ->limit(5)
+                ->get(),
+            'myTasks' => $myTasks()
+                ->with('project:id,name')
+                ->orderByRaw('CASE WHEN due_date IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('due_date')
+                ->orderBy('id')
+                ->limit(6)
+                ->get(),
+            'myTaskCount' => $myTasks()->count(),
+            'activeProjects' => Project::query()
+                ->visibleTo($user)
+                ->notArchived()
+                ->with('client')
+                ->withCount([
+                    'tasks',
+                    'tasks as done_tasks_count' => fn ($query) => $query->where('status', Task::STATUS_DONE),
+                ])
+                ->where('status', Project::STATUS_BERJALAN)
+                ->orderByRaw('CASE WHEN deadline IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('deadline')
+                ->limit(4)
+                ->get(),
+        ]);
+    }
 
-        $todayFollowUps = Client::query()
-            ->open()
-            ->whereDate('next_follow_up_date', today())
-            ->orderBy('next_follow_up_date')
-            ->limit(5)
-            ->get();
-
-        $weeklyDone = Task::query()
-            ->visibleTo($user)
-            ->doneBetween(today()->startOfWeek(), today()->endOfWeek())
-            ->count();
-
-        $blockedTasks = Task::query()
-            ->visibleTo($user)
-            ->where('status', Task::STATUS_TERHAMBAT)
-            ->count();
-
-        $openTasks = Task::query()->visibleTo($user)->pending()->count();
-
-        return view('dashboard', compact(
-            'counts',
-            'overdueClients',
-            'activeProjects',
-            'recentClients',
-            'todayFollowUps',
-            'weeklyDone',
-            'blockedTasks',
-            'openTasks',
-        ));
+    private function greeting(): string
+    {
+        return match (true) {
+            now()->hour < 11 => 'Selamat pagi',
+            now()->hour < 15 => 'Selamat siang',
+            now()->hour < 18 => 'Selamat sore',
+            default => 'Selamat malam',
+        };
     }
 }

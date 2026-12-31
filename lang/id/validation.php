@@ -166,7 +166,7 @@ return [
         'assignee_id' => 'PIC',
         'due_date' => 'Tenggat',
         'sort_order' => 'Urutan',
-        'is_completed' => 'Status milestone',
+        'is_completed' => 'Status tahap',
     ],
 
 ];

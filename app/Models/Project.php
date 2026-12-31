@@ -59,7 +59,6 @@ class Project extends Model
         'status',
         'progress_percent',
         'public_enabled',
-        'tasks_finalized_at',
         'is_conversion',
         'nilai_kontrak',
         'finance_notes',
@@ -73,7 +72,7 @@ class Project extends Model
             'deadline' => 'date',
             'progress_percent' => 'integer',
             'public_enabled' => 'boolean',
-            'tasks_finalized_at' => 'datetime',
+            'archived_at' => 'datetime',
             'is_conversion' => 'boolean',
             'nilai_kontrak' => 'integer',
         ];
@@ -81,6 +80,13 @@ class Project extends Model
 
     protected static function booted(): void
     {
+        // Klien yang punya proyek otomatis Deal, lewat jalan mana pun proyeknya dibuat.
+        static::created(function (Project $project): void {
+            if ($project->client && $project->client->status !== Client::STATUS_DEAL) {
+                $project->client->update(['status' => Client::STATUS_DEAL]);
+            }
+        });
+
         static::creating(function (Project $project) {
             if (! $project->public_token) {
                 $project->public_token = static::newPublicToken();
@@ -135,6 +141,28 @@ class Project extends Model
             ->withSum(['financeEntries as finance_inflow_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_MASUK)], 'nominal')
             ->withSum(['financeEntries as finance_outflow_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_KELUAR)], 'nominal')
             ->withSum(['financeEntries as finance_allocation_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_ALOKASI)], 'nominal');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('issue_date')->latest('id');
+    }
+
+    public function bills(): HasMany
+    {
+        return $this->hasMany(Bill::class)->latest('due_date');
+    }
+
+    /** Penawaran yang menjadi dasar proyek ini. */
+    public function quote(): HasOne
+    {
+        return $this->hasOne(Quote::class)->latest('id');
+    }
+
+    /** Surat Perintah Kerja untuk tiap anggota tim. */
+    public function workOrders(): HasMany
+    {
+        return $this->hasMany(WorkOrder::class)->orderBy('id');
     }
 
     public function documents(): HasMany
@@ -218,9 +246,21 @@ class Project extends Model
         return $this->public_enabled && $this->public_token !== null;
     }
 
-    public function isFinalized(): bool
+    public function isArchived(): bool
     {
-        return $this->tasks_finalized_at !== null;
+        return $this->archived_at !== null;
+    }
+
+    /** Proyek yang masih dipakai sehari-hari; arsip hanya tampil bila diminta. */
+    public function scopeNotArchived(Builder $query): Builder
+    {
+        return $query->whereNull('archived_at');
+    }
+
+    /** Belum selesai dan belum diarsipkan. */
+    public function scopeOngoing(Builder $query): Builder
+    {
+        return $query->notArchived()->where('status', '!=', self::STATUS_SELESAI);
     }
 
     /**
@@ -230,6 +270,10 @@ class Project extends Model
     {
         if ($user->isAdmin()) {
             return $query;
+        }
+
+        if (! $user->hasModule('projects')) {
+            return $query->whereRaw('1 = 0');
         }
 
         return $query->where(function (Builder $query) use ($user) {
@@ -253,7 +297,7 @@ class Project extends Model
 
     public function isVisibleTo(User $user): bool
     {
-        return $user->isAdmin() || $this->isMember($user);
+        return $user->isAdmin() || ($user->hasModule('projects') && $this->isMember($user));
     }
 
     /**
@@ -266,6 +310,10 @@ class Project extends Model
             return $query;
         }
 
+        if (! $user->hasModule('projects')) {
+            return $query->whereRaw('1 = 0');
+        }
+
         return $query->where(function (Builder $query) use ($user) {
             $query->where('manager_id', $user->id)
                 ->orWhereHas('members', fn (Builder $members) => $members->where('users.id', $user->id));
@@ -274,7 +322,7 @@ class Project extends Model
 
     public function isFinanceMember(User $user): bool
     {
-        return $user->isFinanceTeam() || $this->isMember($user);
+        return $user->isFinanceTeam() || ($user->hasModule('projects') && $this->isMember($user));
     }
 
     public function isReferralProject(): bool
@@ -282,9 +330,14 @@ class Project extends Model
         return $this->client?->isReferral() ?? false;
     }
 
+    /** Komisi dihitung per proyek dari nilai kontraknya sendiri. */
     public function referralCommissionAmount(): ?float
     {
-        return $this->client?->commissionAmount();
+        if (! $this->isReferralProject() || $this->client->commission_rate === null) {
+            return null;
+        }
+
+        return round($this->nilai_kontrak * ((float) $this->client->commission_rate / 100), 2);
     }
 
     public function doneTasksCount(): int

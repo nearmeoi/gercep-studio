@@ -2,69 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
 use App\Models\Client;
+use App\Models\Invoice;
 use App\Models\Project;
-use App\Models\ProjectDocument;
-use App\Models\Relation;
+use App\Models\Task;
 use App\Models\User;
 use App\Support\ModuleRegistry;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
+/**
+ * Halaman pertama setelah masuk: pintu ke setiap modul yang dibuka untuk akun ini.
+ */
 class PortalController extends Controller
 {
     public function __invoke(Request $request, ModuleRegistry $registry): View
     {
         $user = $request->user();
-        $query = trim((string) $request->query('q', ''));
 
-        $viewableProjectIds = Project::query()
-            ->visibleTo($user)
-            ->pluck('id');
-
-        $badges = [
-            'clients' => Client::overdueFollowUp()->count(),
-            'relations' => Relation::query()->count(),
-            'referrals' => Client::query()->referral()->count(),
-            'projects' => Project::query()->visibleTo($user)->where('status', Project::STATUS_BERJALAN)->count(),
-            'documents' => ProjectDocument::query()->whereIn('project_id', $viewableProjectIds)->count(),
-            'users' => User::query()->where('is_active', true)->count(),
-        ];
-
-        $modules = collect($registry->accessible($user))
-            ->map(function (array $module) use ($badges): array {
-                $badge = match ($module['key']) {
-                    'clients' => $badges['clients'] > 0 ? $badges['clients'].' follow-up' : null,
-                    'relations' => $badges['relations'] > 0 ? $badges['relations'].' relasi' : null,
-                    'projects' => $badges['projects'].' berjalan',
-                    'archive' => $badges['documents'].' dokumen',
-                    'users' => $badges['users'].' akun aktif',
-                    default => null,
-                };
-
-                return [
-                    'key' => $module['key'],
-                    'label' => $module['label'],
-                    'description' => $module['description'],
-                    'icon' => $module['icon'],
-                    'image' => $module['image'] ?? null,
-                    'tint' => $module['tint'] ?? 'info',
-                    'url' => route($module['route']),
-                    'badge' => $badge,
-                    'search' => Str::lower($module['label'].' '.$module['description']),
-                ];
-            })
-            ->when($query !== '', function ($modules) use ($query) {
-                $needle = Str::lower($query);
-
-                return $modules->filter(fn (array $module): bool => Str::contains($module['search'], $needle))->values();
-            })
-            ->values();
-
-        return view('portal.index', [
-            'modules' => $modules,
-            'query' => $query,
+        return view('portal', [
+            'modules' => collect($registry->accessible($user))
+                ->map(fn (array $module): array => $module + ['status' => $this->status($module['key'], $user) ?? $module['description']])
+                ->values(),
         ]);
+    }
+
+    /** Satu kalimat keadaan terkini per modul, tanpa nominal. */
+    private function status(string $module, User $user): ?string
+    {
+        return match ($module) {
+            'home' => $this->count(
+                Task::query()->visibleTo($user)->whereHas('project', fn ($project) => $project->notArchived())->pending()->where('assignee_id', $user->id)->count(),
+                'tugas menunggu Anda', 'Tidak ada tugas yang menunggu',
+            ),
+            'executive' => 'Keadaan studio '.today()->translatedFormat('F Y'),
+            'sales' => $user->hasModule('sales') ? $this->count(Client::overdueFollowUp()->count(), 'follow-up terlambat', 'Semua follow-up sesuai jadwal') : null,
+            'projects' => $this->count(Project::query()->visibleTo($user)->notArchived()->where('status', Project::STATUS_BERJALAN)->count(), 'proyek berjalan', 'Belum ada proyek berjalan'),
+            'finance' => $this->count(Invoice::overdue()->count(), 'tagihan lewat jatuh tempo', 'Tidak ada tagihan yang terlambat'),
+            'company' => $user->hasModule('attendance') ? $this->count(Attendance::query()->whereDate('work_date', today())->count(), 'orang sudah absen hari ini', 'Belum ada yang absen hari ini') : null,
+            default => null,
+        };
+    }
+
+    private function count(int $count, string $some, string $none): string
+    {
+        return $count > 0 ? "{$count} {$some}" : $none;
     }
 }

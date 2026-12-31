@@ -8,6 +8,11 @@ use App\Models\User;
 
 class TaskPolicy
 {
+    public function before(User $user): ?bool
+    {
+        return $user->hasModule('projects') ? null : false;
+    }
+
     public function viewAny(User $user): bool
     {
         return true;

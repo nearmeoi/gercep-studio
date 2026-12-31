@@ -1,16 +1,22 @@
 @php
     $initialMode = request()->cookie('gs_mode') === 'dark' ? 'dark' : 'light';
-    $initialTheme = $initialMode === 'dark' || request()->cookie('gs_theme') === 'purple' ? 'purple' : 'blue';
-    $isPortal = request()->routeIs('portal');
+    $currentModule = app(\App\Support\ModuleRegistry::class)->current(request());
 
-    $searchMenuGroups = auth()->check() && ! $isPortal
+    $isPortal = request()->routeIs('portal');
+    // Alamat modul yang tertutup untuk akun ini; tautannya dimatikan oleh feel.js.
+    $closedPaths = auth()->check()
+        ? collect(config('access.modules'))->reject(fn ($module, $key) => auth()->user()->hasModule($key))->pluck('paths')->flatten()->implode(',')
+        : '';
+
+    $searchMenuGroups = auth()->check()
         ? app(\App\Services\GlobalSearchService::class)->menuGroups(auth()->user())
         : [];
 
     $searchIcons = collect([
         'dashboard', 'users', 'folder', 'calendar', 'user', 'user-plus', 'list', 'bell',
         'check-square', 'flag', 'refresh', 'archive', 'columns', 'wallet', 'upload', 'plus', 'search',
-        'link', 'trending-up',
+        'link', 'trending-up', 'home', 'target', 'building', 'clock', 'shield', 'layers', 'list-checks', 'file-text',
+        'landmark', 'receipt', 'settings', 'banknote', 'repeat', 'package', 'clipboard', 'chart', 'dashboard',
     ])->mapWithKeys(fn (string $name) => [
         $name => view('components.icon', [
             'name' => $name,
@@ -20,9 +26,9 @@
     ])->all();
 
     $favoriteCurrentPath = request()->getRequestUri();
-    $favoriteCurrentLabel = trim((string) \Illuminate\Support\Facades\View::getSection('title')) ?: 'Dashboard';
+    $favoriteCurrentLabel = trim((string) \Illuminate\Support\Facades\View::getSection('title')) ?: 'Beranda';
     $favoriteCurrentIcon = match (true) {
-        request()->routeIs('dashboard') => 'dashboard',
+        request()->routeIs('dashboard') => 'home',
         request()->routeIs('clients.*') => 'users',
         request()->routeIs('relations.*') => 'link',
         request()->routeIs('referrals.*') => 'trending-up',
@@ -31,6 +37,8 @@
         request()->routeIs('team.calendar') => 'calendar',
         request()->routeIs('users.create') => 'user-plus',
         request()->routeIs('users.*') => 'user',
+        request()->routeIs('quotes.*') => 'file-text',
+        request()->routeIs('finance.*') => 'wallet',
         default => 'star',
     };
     $navFavorites = auth()->check()
@@ -45,46 +53,28 @@
     ])->all();
 @endphp
 <!DOCTYPE html>
-<html lang="id" class="h-full" data-theme="{{ $initialTheme }}" data-mode="{{ $initialMode }}">
+<html lang="id" class="h-full" data-mode="{{ $initialMode }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
-    <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
-    <script>
-        (function () {
-            try {
-                var readCookie = function (name) {
-                    var match = document.cookie.split('; ').find(function (part) {
-                        return part.indexOf(name + '=') === 0;
-                    });
-
-                    return match ? match.split('=')[1] : null;
-                };
-
-                var storedMode = localStorage.getItem('gs-mode');
-                var storedTheme = localStorage.getItem('gs-theme');
-                var cookieMode = readCookie('gs_mode');
-                var cookieTheme = readCookie('gs_theme');
-
-                var mode = storedMode === 'dark' || (storedMode !== 'light' && cookieMode === 'dark') ? 'dark' : 'light';
-                var theme = mode === 'dark' || storedTheme === 'purple' || (storedTheme !== 'blue' && cookieTheme === 'purple') ? 'purple' : 'blue';
-
-                document.documentElement.setAttribute('data-theme', theme);
-                document.documentElement.setAttribute('data-mode', mode);
-            } catch (error) {
-                // Keep the server-rendered appearance when storage is unavailable.
-            }
-        })();
-    </script>
+    <title>@yield('title', 'Beranda') · {{ config('app.name') }}</title>
+    <x-head-brand />
     <link rel="preload" href="{{ asset('fonts/PlusJakartaSans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
     @stack('head')
+    {{-- Muat halaman tujuan sejak jari menekan tautan, supaya perpindahan terasa langsung. --}}
+    <script type="speculationrules">
+        {"prefetch":[{"source":"document","eagerness":"conservative","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*export*","/*unduh*","/*template*","/*bukti*","/*slip*","/*cetak*"]}},{"not":{"selector_matches":"[target=_blank],[data-no-prefetch]"}}]}}]}
+    </script>
+    <script defer src="{{ asset('js/feel.js') }}?v={{ @filemtime(public_path('js/feel.js')) }}"></script>
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
 </head>
 <body
-    class="min-h-screen bg-canvas"
+    class="min-h-screen {{ $isPortal ? 'shell-portal' : 'bg-canvas' }}"
+    data-closed-paths="{{ $closedPaths }}"
+    data-module="{{ $currentModule['key'] ?? 'home' }}"
     :class="mobileNav ? 'overflow-hidden' : ''"
     x-data="appShell()"
     @open-help.window="help = true"
@@ -92,7 +82,7 @@
     @tour-close-drawer.window="closeMobileNav(false)"
     @tour-open-settings.window="openSettings()"
     @tour-close-settings.window="closeSettings(false)"
-    @tour-expand-sidebar.window="sidebarCollapsed = false"
+    @toast.window="showFavoriteToast($event.detail)"
     @keydown.window="
         if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') {
             $event.preventDefault();
@@ -104,39 +94,36 @@
         else if (settingsOpen) closeSettings();
         else if (mobileNav) closeMobileNav();
         notificationsOpen = false;
-        scheduleOpen = false;
+        quickCreate = false;
     "
 >
     @unless ($isPortal)
-        <x-app-rail />
         <x-app-sidebar />
-        <x-global-search />
-        <x-settings-sheet />
     @endunless
+    <x-global-search />
+    <x-notifications />
+    <x-settings-sheet />
 
     @if ($isPortal)
-        <div class="app-main-wrap min-h-screen">
-            <x-topbar :portal="true" />
-
-            <main class="app-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-                @yield('content')
-            </main>
+        <div class="on-brand portal-shell">
+            <x-portal-bar />
+            <main class="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-10 sm:px-6 lg:px-10">@yield('content')</main>
         </div>
     @else
-        <div
-            class="app-main-wrap min-h-screen transition-[padding-left] duration-200 lg:pl-[var(--sidebar-offset)]"
-            style="--sidebar-offset: 328px"
-            :style="`--sidebar-offset: ${sidebarCollapsed ? '64px' : '328px'}`"
-        >
+        <div class="app-main-wrap min-h-screen lg:pl-[248px]">
             <x-topbar />
 
-            <main class="app-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+            <main class="app-main mx-auto w-full max-w-[1180px] px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
+                <x-section-tabs />
                 @yield('content')
             </main>
         </div>
+
+        <x-bottom-nav />
     @endif
 
     <x-toast />
+    <x-celebrate />
 
     <div
         x-show="favoriteToast"
@@ -152,10 +139,8 @@
         aria-live="polite"
     >
         <div class="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border border-line bg-white p-3.5 shadow-pop">
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-amber-500">
-                <x-icon name="star" class="h-4 w-4 fill-current" />
-            </span>
-            <p class="pt-0.5 text-[12.5px] font-medium leading-5 text-ink" x-text="favoriteToast"></p>
+            <x-icon name="sparkles" class="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+            <p class="pt-0.5 text-[13.5px] font-medium leading-5 text-ink" x-text="favoriteToast"></p>
         </div>
     </div>
 
@@ -180,7 +165,7 @@
                     <x-icon name="book-open" class="h-5 w-5 shrink-0 text-faint" />
                     <div>
                         <h2 id="help-title" class="text-base font-semibold text-ink">Panduan singkat</h2>
-                        <p class="text-xs text-muted">Dua modul, satu alur kerja.</p>
+                        <p class="text-xs text-muted">Dari lead sampai proyek selesai.</p>
                     </div>
                 </div>
                 <button type="button" class="icon-btn" @click="help = false" aria-label="Tutup panduan">
@@ -190,24 +175,24 @@
 
             <div class="mt-5 space-y-3">
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="users" class="h-4 w-4 text-faint" /> Client Tracker</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Catat lead, ubah status pipeline, dan simpan follow-up. Tanggal follow-up berikutnya otomatis masuk ke pengingat dashboard.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="users" class="h-4 w-4 text-faint" /> Client Tracker</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Catat lead, ubah status pipeline, dan simpan follow-up. Tanggal follow-up berikutnya otomatis masuk ke pengingat di Beranda.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="folder" class="h-4 w-4 text-faint" /> Project Management</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Tugas dikelompokkan per fase. Progres proyek dihitung otomatis dari jumlah tugas yang berstatus Done. Laporan mingguan juga dibuat otomatis.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="folder" class="h-4 w-4 text-faint" /> Project Management</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Tugas dikelompokkan per fase. Progres proyek dihitung otomatis dari jumlah tugas yang berstatus Done. Laporan mingguan juga dibuat otomatis.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="link" class="h-4 w-4 text-faint" /> Relasi &amp; Referral</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi 10% dihitung otomatis dari nilai proyek.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="link" class="h-4 w-4 text-faint" /> Relasi &amp; Referral</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi dihitung otomatis dari nilai kontrak tiap proyek.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, milestone, daftar tugas, dan laporan mingguan — tanpa data internal.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, tahap, daftar tugas, dan laporan mingguan — tanpa data internal.</p>
                 </div>
                 <div class="rounded-xl border border-line bg-[#FAFBFC] p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="lock" class="h-4 w-4 text-faint" /> Akses</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Staff dapat membuat dan mengubah klien, proyek, dan tugas. Superadmin dan Direktur/Admin dapat mengelola pengguna; hanya Superadmin yang dapat mengelola akun Superadmin.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="lock" class="h-4 w-4 text-faint" /> Akses</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Staff dapat membuat dan mengubah klien, proyek, dan tugas. Superadmin dan Direktur/Admin dapat mengelola pengguna; hanya Superadmin yang dapat mengelola akun Superadmin.</p>
                 </div>
             </div>
 
@@ -222,9 +207,7 @@
             return {
                 mobileNav: false,
                 quickCreate: false,
-                userMenu: false,
                 help: false,
-                sidebarCollapsed: false,
                 globalSearch: false,
                 searchQuery: '',
                 searchEndpoint: @js(route('search')),
@@ -246,89 +229,39 @@
                 favoriteToast: '',
                 favoriteToastTimer: null,
                 notificationsOpen: false,
-                scheduleOpen: false,
                 settingsOpen: false,
                 mobileNavTrigger: null,
                 globalSearchTrigger: null,
                 settingsTrigger: null,
-                theme: document.documentElement.getAttribute('data-theme') === 'purple' ? 'purple' : 'blue',
                 mode: document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light',
 
                 init() {
-                    this.applyAppearance(this.theme, this.mode, false);
 
                     window.addEventListener('storage', (event) => {
-                        if (event.key !== 'gs-theme' && event.key !== 'gs-mode') {
-                            return;
-                        }
-
-                        let theme = this.theme;
-                        let mode = this.mode;
-
-                        try {
-                            theme = localStorage.getItem('gs-theme') || theme;
-                            mode = localStorage.getItem('gs-mode') || mode;
-                        } catch (error) {
-                            return;
-                        }
-
-                        this.applyAppearance(theme, mode, false);
-                    });
-
-                    window.addEventListener('resize', () => {
-                        if (this.notificationsOpen) {
-                            this.positionRailPanel(this.$refs.notificationsPanel, this.$refs.notificationsButton);
-                        }
-
-                        if (this.scheduleOpen) {
-                            this.positionRailPanel(this.$refs.calendarPanel, this.$refs.calendarButton);
-                        }
-
-                        if (this.settingsOpen && this.$refs.settingsPanel?.getClientRects().length) {
-                            this.positionRailPanel(this.$refs.settingsPanel, this.$refs.settingsButton);
+                        if (event.key === 'gs-mode' && event.newValue) {
+                            this.setMode(event.newValue, false);
                         }
                     });
 
                     this.$watch('searchQuery', (value) => this.queueSearch(value));
                 },
 
-                applyAppearance(theme, mode, persist = true) {
-                    mode = mode === 'dark' ? 'dark' : 'light';
-                    theme = mode === 'dark' || theme === 'purple' ? 'purple' : 'blue';
-
-                    this.theme = theme;
-                    this.mode = mode;
-
-                    document.documentElement.setAttribute('data-theme', theme);
-                    document.documentElement.setAttribute('data-mode', mode);
+                setMode(mode, persist = true) {
+                    this.mode = mode === 'dark' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-mode', this.mode);
 
                     if (!persist) {
                         return;
                     }
 
                     try {
-                        localStorage.setItem('gs-theme', theme);
-                        localStorage.setItem('gs-mode', mode);
+                        localStorage.setItem('gs-mode', this.mode);
                     } catch (error) {
-                        // Preferences still apply for this page when storage is unavailable.
+                        // Pilihan tetap berlaku untuk halaman ini bila penyimpanan tidak tersedia.
                     }
 
-                    const maxAge = 60 * 60 * 24 * 365;
                     const secure = location.protocol === 'https:' ? ';secure' : '';
-                    document.cookie = `gs_theme=${theme};path=/;max-age=${maxAge};samesite=lax${secure}`;
-                    document.cookie = `gs_mode=${mode};path=/;max-age=${maxAge};samesite=lax${secure}`;
-                },
-
-                setTheme(theme) {
-                    this.applyAppearance(theme, theme === 'blue' ? 'light' : this.mode);
-                },
-
-                setMode(mode) {
-                    this.applyAppearance(this.theme, mode);
-                },
-
-                toggleDark() {
-                    this.setMode(this.mode === 'dark' ? 'light' : 'dark');
+                    document.cookie = `gs_mode=${this.mode};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax${secure}`;
                 },
 
                 openMobileNav(trigger = null) {
@@ -357,9 +290,7 @@
                     this.settingsOpen = false;
                     this.mobileNav = false;
                     this.quickCreate = false;
-                    this.userMenu = false;
                     this.notificationsOpen = false;
-                    this.scheduleOpen = false;
                     clearTimeout(this.searchTimer);
                     this.searchAbort?.abort();
                     this.searchRequestId++;
@@ -546,65 +477,14 @@
                     }
                 },
 
-                positionRailPanel(panel, trigger) {
-                    if (!panel || !trigger) {
-                        return;
-                    }
-
-                    // On the very first open Alpine may not have switched x-show on yet.
-                    // Force a measurable box without flashing it, then keep the panel
-                    // anchored to its trigger and clamped inside the viewport.
-                    const hidden = panel.getClientRects().length === 0;
-
-                    if (hidden) {
-                        panel.style.visibility = 'hidden';
-                        panel.style.display = 'block';
-                    }
-
-                    const padding = 16;
-                    const viewport = window.innerHeight;
-                    const triggerRect = trigger.getBoundingClientRect();
-                    const panelRect = panel.parentElement.getBoundingClientRect();
-
-                    panel.style.top = 'auto';
-                    panel.style.bottom = 'auto';
-                    panel.style.maxHeight = 'none';
-                    panel.style.overflowY = '';
-
-                    const naturalHeight = panel.offsetHeight;
-                    const available = viewport - padding * 2;
-                    const height = Math.min(naturalHeight, available);
-
-                    if (naturalHeight > available) {
-                        panel.style.maxHeight = `${available}px`;
-                        panel.style.overflowY = 'auto';
-                    } else {
-                        panel.style.maxHeight = '';
-                    }
-
-                    const top = Math.max(padding, Math.min(triggerRect.top, viewport - height - padding));
-                    panel.style.top = `${top - panelRect.top}px`;
-
-                    if (hidden) {
-                        panel.style.visibility = '';
-                        panel.style.display = '';
-                    }
-                },
-
                 openSettings(trigger = null) {
                     this.settingsTrigger = trigger || document.activeElement;
                     this.settingsOpen = true;
 
                     this.$nextTick(() => {
-                        const mobilePanel = this.$refs.mobileSettingsPanel;
+                        const panel = this.$refs.settingsPanel;
 
-                        if (!mobilePanel || mobilePanel.getClientRects().length === 0) {
-                            return;
-                        }
-
-                        const first = this.focusable(mobilePanel)[0];
-
-                        (first || mobilePanel)?.focus?.();
+                        (this.focusable(panel)[0] || panel)?.focus?.();
                     });
                 },
 

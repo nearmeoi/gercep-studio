@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveFinanceEntryRequest;
+use App\Models\FinanceAccount;
 use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\FinanceService;
+use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,11 +20,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FinanceTransactionController extends Controller
 {
+    public const LINKED_MESSAGE = 'Transaksi ini berasal dari dokumen lain. Ubah lewat dokumen ini agar angkanya tetap sama.';
+
     public function index(Request $request): View
     {
         $base = $this->filteredQuery($request);
         $entries = (clone $base)
-            ->with(['project:id,name', 'category:id,name', 'user:id,name'])
+            ->with(['project:id,name', 'category:id,name', 'user:id,name', 'account:id,name'])
             ->orderByDesc('entry_date')
             ->orderByDesc('id')
             ->paginate(20)
@@ -42,6 +47,7 @@ class FinanceTransactionController extends Controller
             'totals' => $totals,
             'projects' => $projects,
             'categories' => $categories,
+            'accounts' => FinanceAccount::query()->orderBy('name')->get(['id', 'name']),
             'filters' => $this->filters($request),
         ]);
     }
@@ -71,8 +77,12 @@ class FinanceTransactionController extends Controller
             ->with('success', 'Transaksi keuangan berhasil ditambahkan.');
     }
 
-    public function edit(FinanceEntry $entry): View
+    public function edit(FinanceEntry $entry): View|RedirectResponse
     {
+        if ($source = $entry->source()) {
+            return redirect($source['url'])->with('error', self::LINKED_MESSAGE);
+        }
+
         $entry->load(['project:id,name', 'category:id,name', 'user:id,name']);
 
         return view('finance.transactions.form', [
@@ -85,6 +95,10 @@ class FinanceTransactionController extends Controller
 
     public function update(SaveFinanceEntryRequest $request, FinanceEntry $entry, FinanceService $finance): RedirectResponse
     {
+        if ($source = $entry->source()) {
+            return redirect($source['url'])->with('error', self::LINKED_MESSAGE);
+        }
+
         $finance->updateEntry($entry, $request->validated(), $request->user());
 
         return redirect()
@@ -92,20 +106,49 @@ class FinanceTransactionController extends Controller
             ->with('success', 'Transaksi keuangan berhasil diperbarui.');
     }
 
-    public function destroy(FinanceEntry $entry): RedirectResponse
+    public function destroy(Request $request, FinanceEntry $entry): RedirectResponse
     {
         $projectId = $entry->project_id;
+        $source = $entry->source();
+
+        if ($entry->isLockedToSource()) {
+            return redirect($source['url'])->with('error', self::LINKED_MESSAGE);
+        }
+
         $entry->delete();
+
+        // Dihapus dari halaman dokumennya: kembali ke sana.
+        if ($source && $request->boolean('kembali')) {
+            return redirect($source['url'])->with('success', 'Pembayaran dihapus dan sisanya dihitung ulang.');
+        }
 
         return redirect()
             ->route('finance.transactions.index', ['project_id' => $projectId])
             ->with('success', 'Transaksi keuangan berhasil dihapus.');
     }
 
+    /** Kwitansi hanya untuk uang yang diterima. */
+    public function receipt(FinanceEntry $entry): View
+    {
+        abort_unless($entry->isIncome(), 404);
+
+        return view('finance.transactions.receipt', [
+            'entry' => $entry->load(['invoice.client', 'project.client', 'account']),
+            'company' => Setting::values(),
+        ]);
+    }
+
+    public function proof(FinanceEntry $entry): StreamedResponse
+    {
+        abort_unless($entry->proof_path && PrivateStorage::disk()->exists($entry->proof_path), 404);
+
+        return PrivateStorage::disk()->download($entry->proof_path, $entry->proof_name ?: basename($entry->proof_path));
+    }
+
     public function export(Request $request): StreamedResponse
     {
         $query = $this->filteredQuery($request)
-            ->with(['project:id,name', 'category:id,name', 'user:id,name'])
+            ->with(['project:id,name', 'category:id,name', 'user:id,name', 'account:id,name'])
             ->orderBy('entry_date')
             ->orderBy('id');
 
@@ -119,7 +162,7 @@ class FinanceTransactionController extends Controller
             }
 
             fwrite($output, "\xEF\xBB\xBF");
-            fputcsv($output, ['Tanggal', 'Jenis', 'Kategori', 'Label', 'Proyek', 'Nominal (Rp)', 'Anggota', 'Catatan']);
+            fputcsv($output, ['Tanggal', 'Jenis', 'Kategori', 'Label', 'Proyek', 'Nominal (Rp)', 'Rekening', 'Anggota', 'Catatan']);
 
             $query->chunk(200, function ($entries) use ($output): void {
                 foreach ($entries as $entry) {
@@ -130,6 +173,7 @@ class FinanceTransactionController extends Controller
                         $entry->label,
                         $entry->project?->name ?? 'Non-proyek',
                         $entry->nominal,
+                        $entry->account?->name,
                         $entry->user?->name,
                         $entry->notes,
                     ]);
@@ -162,23 +206,27 @@ class FinanceTransactionController extends Controller
             ->when($filters['project_id'] === 'none', fn (Builder $query) => $query->whereNull('project_id'))
             ->when(is_int($filters['project_id']), fn (Builder $query) => $query->where('project_id', $filters['project_id']))
             ->when($filters['category_id'] !== null, fn (Builder $query) => $query->where('finance_category_id', $filters['category_id']))
+            ->when($filters['account_id'] === 'none', fn (Builder $query) => $query->withoutAccount())
+            ->when(is_int($filters['account_id']), fn (Builder $query) => $query->where('account_id', $filters['account_id']))
             ->when($filters['date_from'] !== '', fn (Builder $query) => $query->whereDate('entry_date', '>=', $filters['date_from']))
             ->when($filters['date_to'] !== '', fn (Builder $query) => $query->whereDate('entry_date', '<=', $filters['date_to']));
     }
 
     /**
-     * @return array{q: string, type: string, project_id: int|string|null, category_id: int|null, date_from: string, date_to: string}
+     * @return array{q: string, type: string, project_id: int|string|null, category_id: int|null, account_id: int|string|null, date_from: string, date_to: string}
      */
     private function filters(Request $request): array
     {
         $type = (string) $request->query('type', '');
         $project = $request->query('project_id');
+        $account = $request->query('account_id');
 
         return [
             'q' => trim((string) $request->query('q', '')),
             'type' => array_key_exists($type, FinanceEntry::TYPES) ? $type : '',
             'project_id' => $project === 'none' ? 'none' : (ctype_digit((string) $project) ? (int) $project : null),
             'category_id' => ctype_digit((string) $request->query('category_id')) ? (int) $request->query('category_id') : null,
+            'account_id' => $account === 'none' ? 'none' : (ctype_digit((string) $account) ? (int) $account : null),
             'date_from' => (string) $request->query('date_from', ''),
             'date_to' => (string) $request->query('date_to', ''),
         ];

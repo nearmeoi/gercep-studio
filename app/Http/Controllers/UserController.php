@@ -7,7 +7,6 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -26,7 +25,7 @@ class UserController extends Controller
         }
 
         $users = (clone $visibleUsers)
-            ->orderByRaw("CASE role WHEN 'superadmin' THEN 0 WHEN 'director' THEN 1 ELSE 2 END")
+            ->orderByRaw("CASE role WHEN 'superadmin' THEN 0 WHEN 'director' THEN 1 WHEN 'finance' THEN 2 ELSE 3 END")
             ->orderBy('name')
             ->paginate(12);
 
@@ -34,7 +33,7 @@ class UserController extends Controller
             'total' => (clone $visibleUsers)->count(),
             'superadmins' => $actor->isSuperadmin() ? User::where('role', User::ROLE_SUPERADMIN)->count() : 0,
             'directors' => (clone $visibleUsers)->where('role', User::ROLE_DIRECTOR)->count(),
-            'staff' => (clone $visibleUsers)->where('role', User::ROLE_STAFF)->count(),
+            'staff' => (clone $visibleUsers)->whereIn('role', [User::ROLE_STAFF, User::ROLE_FINANCE])->count(),
             'inactive' => (clone $visibleUsers)->where('is_active', false)->count(),
         ];
 
@@ -125,7 +124,14 @@ class UserController extends Controller
             }
         }
 
-        $user->update($data);
+        $user->fill($data);
+
+        // Pengecualian dibuat untuk peran lama; peran baru mulai dari bawaannya.
+        if ($user->isDirty('role')) {
+            $user->module_access = null;
+        }
+
+        $user->save();
 
         return redirect()->route('users.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');

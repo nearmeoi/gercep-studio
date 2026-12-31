@@ -16,25 +16,25 @@
     <div class="grid gap-4 xl:grid-cols-4" data-kanban-board data-kanban-scope="{{ $scope }}">
         @foreach ($lanes as $key => $lane)
             <section
-                class="card flex min-h-[260px] flex-col overflow-hidden transition-colors"
+                class="lane hue-{{ ['berjalan' => 2, 'ditinjau' => 4, 'done' => 3][$key] ?? 0 }} flex min-h-[260px] flex-col overflow-hidden transition-colors"
                 data-kanban-lane="{{ $key }}"
                 aria-label="Kolom {{ $lane['label'] }}"
             >
-                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3.5">
+                <div class="flex items-center justify-between gap-3 px-4 pb-1 pt-3.5">
                     <div>
-                        <h2 class="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.06em] text-ink">
-                            <span class="h-2 w-2 rounded-full {{ $key === 'done' ? 'bg-emerald-500' : ($key === 'ditinjau' ? 'bg-amber-500' : ($key === 'berjalan' ? 'bg-brand-500' : 'bg-slate-300')) }}"></span>
+                        <h2 class="flex items-center gap-2 text-[13px] font-semibold text-ink">
+                            <span class="h-2.5 w-2.5 rounded-full bg-[rgb(var(--module))]"></span>
                             {{ $lane['label'] }}
                         </h2>
-                        <p class="mt-0.5 text-[10px] text-faint">{{ $lane['hint'] }}</p>
+                        <p class="mt-0.5 text-xs text-faint">{{ $lane['hint'] }}</p>
                     </div>
-                    <span class="badge badge-gray" data-kanban-count>{{ $lane['tasks']->count() }}</span>
+                    <span class="lane-count" data-kanban-count>{{ $lane['tasks']->count() }}</span>
                 </div>
 
                 <div class="flex-1 space-y-2.5 p-3" data-kanban-cards>
                     @foreach ($lane['tasks'] as $task)
                         <article
-                            class="group cursor-grab rounded-lg border border-line bg-surface p-3 shadow-sm transition hover:border-brand-200 hover:shadow-md active:cursor-grabbing"
+                            class="group cursor-grab rounded-xl bg-surface p-3 shadow-card transition hover:shadow-md active:cursor-grabbing"
                             draggable="true"
                             data-kanban-card
                             data-task-id="{{ $task->id }}"
@@ -52,21 +52,21 @@
                                             <circle cx="1" cy="14" r="1" /><circle cx="5" cy="14" r="1" />
                                         </svg>
                                     </span>
-                                    <a href="{{ route('tasks.edit', $task) }}" draggable="false" class="text-[12px] font-semibold leading-5 text-ink hover:text-brand-600">{{ $task->title }}</a>
+                                    <a href="{{ route('tasks.edit', $task) }}" draggable="false" class="text-[13px] font-semibold leading-5 text-ink hover:text-brand-600">{{ $task->title }}</a>
                                 </div>
                                 @if ($task->isOverdue())
                                     <span class="badge badge-red shrink-0"><x-icon name="alert-circle" class="h-2.5 w-2.5" />Telat</span>
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+                            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                                 @if ($showProject && $task->project)
                                     <a href="{{ route('projects.show', $task->project) }}" draggable="false" class="badge badge-gray max-w-[170px] hover:text-ink" title="{{ $task->project->name }}">
                                         <x-icon name="folder" class="h-2.5 w-2.5 shrink-0" />
                                         <span class="truncate">{{ $task->project->name }}</span>
                                     </a>
                                 @endif
-                                <span class="badge badge-gray">{{ \App\Models\Project::PHASE_SHORT[$task->phase] ?? $task->phase }}</span>
+                                <span class="badge">{{ \App\Models\Project::PHASE_SHORT[$task->phase] ?? $task->phase }}</span>
                                 @if ($task->status === \App\Models\Task::STATUS_TERHAMBAT)
                                     <span class="badge badge-red" data-kanban-flag>Terhambat</span>
                                 @endif
@@ -79,15 +79,15 @@
                                 <div class="flex min-w-0 items-center gap-1.5">
                                     @if ($task->assignee)
                                         <x-avatar :user="$task->assignee" size="h-5 w-5" text="text-[7px]" />
-                                        <span class="truncate text-[10px] text-muted">{{ $task->assignee->name }}</span>
+                                        <span class="truncate text-xs text-muted">{{ $task->assignee->name }}</span>
                                     @else
-                                        <span class="text-[10px] text-faint">Tanpa PIC</span>
+                                        <span class="text-xs text-faint">Tanpa PIC</span>
                                     @endif
                                 </div>
-                                <form method="POST" action="{{ route('tasks.status', $task) }}">
+                                <form method="POST" action="{{ route('tasks.status', $task) }}" class="kanban-status">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="status" onchange="this.form.submit()" data-kanban-status-select class="rounded-md border border-line bg-surface px-1.5 py-1 text-[9.5px] font-semibold text-subtle" aria-label="Ubah status {{ $task->title }}">
+                                    <select name="status" onchange="this.form.submit()" data-kanban-status-select class="rounded-md border-0 bg-surface-hover px-1.5 py-1 text-xs font-semibold text-subtle" aria-label="Ubah status {{ $task->title }}">
                                         @foreach (\App\Models\Task::STATUSES as $value => $label)
                                             <option value="{{ $value }}" @selected($task->status === $value)>{{ $label }}</option>
                                         @endforeach
@@ -101,14 +101,14 @@
                         'flex flex-1 items-center justify-center rounded-lg border border-dashed border-line px-4 py-8 text-center',
                         'hidden' => $lane['tasks']->isNotEmpty(),
                     ])>
-                        <p class="text-[11px] leading-5 text-faint">{{ $emptyMessage }}<br><span class="hidden sm:inline">Tarik kartu ke sini untuk memindahkan.</span></p>
+                        <p class="text-xs leading-5 text-faint">{{ $emptyMessage }}<br><span class="hidden sm:inline">Tarik kartu ke sini untuk memindahkan.</span></p>
                     </div>
                 </div>
             </section>
         @endforeach
     </div>
 
-    <p data-kanban-message role="status" aria-live="polite" class="mt-4 hidden rounded-lg bg-surface-hover px-3.5 py-2.5 text-[11.5px] font-medium"></p>
+    <p data-kanban-message role="status" aria-live="polite" class="mt-4 hidden rounded-lg bg-surface-hover px-3.5 py-2.5 text-xs font-medium"></p>
 </div>
 
 @once

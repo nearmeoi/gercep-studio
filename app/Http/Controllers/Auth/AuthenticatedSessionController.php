@@ -20,10 +20,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('portal');
         }
 
-        $googleConfigured = filled(config('services.google.client_id'))
-            && filled(config('services.google.client_secret'));
-
-        return view('auth.login', compact('googleConfigured'));
+        return view('auth.login');
     }
 
     public function store(LoginRequest $request): RedirectResponse
@@ -57,8 +54,10 @@ class AuthenticatedSessionController extends Controller
 
         Auth::user()->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        return redirect()->intended(route('portal'))
-            ->with('success', 'Selamat datang, '.Auth::user()->name.'.');
+        // Alamat depan tidak dihitung sebagai tujuan khusus, jadi tetap mendarat di portal.
+        $intended = $request->session()->pull('url.intended');
+
+        return redirect()->to($intended && $intended !== route('dashboard') ? $intended : route('portal'));
     }
 
     public function destroy(Request $request): RedirectResponse

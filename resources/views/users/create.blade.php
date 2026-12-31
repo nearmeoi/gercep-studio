@@ -7,13 +7,9 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('users.index') }}" class="hover:text-subtle">Pengguna</a>
-                <span>/</span>
-                <span>Baru</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Tambah pengguna</h1>
-            <p class="mt-1 text-[13px] text-muted">Buat akun untuk anggota tim dan tentukan kode karyawannya.</p>
+            <x-back :href="route('users.index')" label="Pengguna" />
+            <h1 class="page-title">Tambah pengguna</h1>
+            <p class="mt-1 text-[13.5px] text-muted">Buat akun untuk anggota tim dan tentukan kode karyawannya.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('users.index') }}" class="btn-secondary">Batal</a>

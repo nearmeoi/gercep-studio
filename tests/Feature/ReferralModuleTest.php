@@ -16,7 +16,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_pipeline_only_lists_referral_clients(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $relation = Relation::factory()->create(['full_name' => 'Rama Wijaya']);
         $referral = Client::factory()->referral()->create([
             'name' => 'Nadia Referral',
@@ -39,7 +39,7 @@ class ReferralModuleTest extends TestCase
     {
         Storage::fake('local');
 
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $client = Client::factory()->referral()->create([
             'project_value' => 25000000,
             'commission_rate' => 10,
@@ -72,7 +72,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_marking_commission_unpaid_clears_the_paid_date(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $client = Client::factory()->referral()->create([
             'commission_status' => Client::COMMISSION_SUDAH,
             'commission_paid_date' => now(),
@@ -95,7 +95,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_invalid_commission_proof_reopens_the_editor_with_an_inline_error(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $client = Client::factory()->referral()->create();
 
         $this->actingAs($staff)
@@ -113,7 +113,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_non_referral_clients_are_hidden_from_referral_actions(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $client = Client::factory()->create();
 
         $this->actingAs($staff)->get(route('referrals.slip', $client))->assertNotFound();
@@ -127,7 +127,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_referral_slip_renders_commission_details(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $relation = Relation::factory()->create(['full_name' => 'Rama Wijaya']);
         $client = Client::factory()->referral()->create([
             'name' => 'Nadia Kusuma',
@@ -149,7 +149,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_referral_export_contains_pipeline_columns(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $client = Client::factory()->referral()->create([
             'name' => 'Nadia Kusuma',
             'project_value' => 15000000,
@@ -166,7 +166,7 @@ class ReferralModuleTest extends TestCase
 
     public function test_client_can_be_linked_to_a_relation_and_receives_a_referral_code(): void
     {
-        $staff = User::factory()->create();
+        $staff = User::factory()->finance()->create();
         $relation = Relation::factory()->create(['full_name' => 'Rama Wijaya']);
 
         $this->actingAs($staff)

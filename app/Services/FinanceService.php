@@ -2,11 +2,21 @@
 
 namespace App\Services;
 
+use App\Models\Bill;
+use App\Models\Client;
+use App\Models\ExpenseClaim;
+use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
+use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\PrivateStorage;
+use App\Support\Rupiah;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class FinanceService
 {
@@ -52,11 +62,45 @@ class FinanceService
     }
 
     /**
+     * RAB dibanding uang yang sudah keluar. Komisi referral dan cadangan punya
+     * bagiannya sendiri, jadi tidak dihitung di sini.
+     *
+     * @return array{team: Collection<int, array{user_id: int, name: string, planned: int, spent: int, left: int}>, costs: Collection<int, array{description: string, amount: int}>, costs_planned: int, costs_spent: int, planned: int, spent: int, profit: int}
+     */
+    public function budgetProgress(Project $project): array
+    {
+        $quote = $project->quote;
+        $spending = $project->financeEntries->where('type', FinanceEntry::TYPE_KELUAR)->whereNull('commission_client_id');
+        $paid = $spending->whereNotNull('user_id')->groupBy('user_id')->map->sum('nominal');
+        $planned = $quote->budgetTeam()->pluck('amount', 'user_id');
+        // Anggota yang dibayar tanpa ada di RAB tetap tampil supaya totalnya jujur.
+        $names = User::query()->whereKey($planned->keys()->merge($paid->keys())->unique())->orderBy('name')->pluck('name', 'id');
+
+        $team = $names->map(fn (string $name, int $id): array => [
+            'user_id' => $id,
+            'name' => $name,
+            'planned' => (int) ($planned[$id] ?? 0),
+            'spent' => (int) ($paid[$id] ?? 0),
+            'left' => max(0, (int) ($planned[$id] ?? 0) - (int) ($paid[$id] ?? 0)),
+        ])->values();
+
+        return [
+            'team' => $team,
+            'costs' => $quote->budgetCosts(),
+            'costs_planned' => (int) $quote->budgetCosts()->sum('amount'),
+            'costs_spent' => (int) $spending->whereNull('user_id')->sum('nominal'),
+            'planned' => $quote->budget_total,
+            'spent' => (int) $spending->sum('nominal'),
+            'profit' => $quote->plannedProfit(),
+        ];
+    }
+
+    /**
      * @return array<string, int|float|null>
      */
     public function forAggregatedProject(Project $project): array
     {
-        $referral = $project->client?->commissionAmount();
+        $referral = $project->referralCommissionAmount();
 
         return $this->summarizeTotals(
             (int) $project->nilai_kontrak,
@@ -73,7 +117,7 @@ class FinanceService
     public function forProject(Project $project, ?Collection $entries = null): array
     {
         $entries ??= $project->financeEntries()->get();
-        $referral = $project->client?->commissionAmount();
+        $referral = $project->referralCommissionAmount();
 
         return $this->summarize(
             (int) $project->nilai_kontrak,
@@ -93,16 +137,15 @@ class FinanceService
         $projectInflow = (int) $projects->sum('finance_inflow_total');
 
         $inflow = $projectInflow + (int) $globalEntries->where('type', FinanceEntry::TYPE_MASUK)->sum('nominal');
+        // Komisi sudah dipotong dari laba proyek; transaksi bayarnya jangan dihitung lagi.
         $outflow = (int) $projects->sum('finance_outflow_total')
-            + (int) $globalEntries->where('type', FinanceEntry::TYPE_KELUAR)->sum('nominal');
+            + (int) $globalEntries->where('type', FinanceEntry::TYPE_KELUAR)->whereNull('commission_client_id')->sum('nominal');
         $allocation = (int) $projects->sum('finance_allocation_total')
             + (int) $globalEntries->where('type', FinanceEntry::TYPE_ALOKASI)->sum('nominal');
 
-        $referral = (int) $projects->sum(function (Project $project): int {
-            $amount = $project->client?->commissionAmount();
-
-            return $amount === null ? 0 : (int) round($amount);
-        });
+        $referral = (int) $projects->sum(
+            fn (Project $project): int => (int) round((float) $project->referralCommissionAmount())
+        );
 
         $expense = $outflow + $allocation;
         $profit = $contract - $expense - $referral;
@@ -192,6 +235,8 @@ class FinanceService
             'notes' => $data['notes'] ?? null,
             'user_id' => $type === FinanceEntry::TYPE_KELUAR ? ($data['user_id'] ?? null) : null,
             'percentage' => $type === FinanceEntry::TYPE_ALOKASI ? $percentage : null,
+            // Alokasi tidak memindahkan uang, jadi tidak punya rekening.
+            'account_id' => $type === FinanceEntry::TYPE_ALOKASI ? null : ($data['account_id'] ?? null),
             'created_by' => $actor->id,
             'updated_by' => $actor->id,
         ];
@@ -202,7 +247,7 @@ class FinanceService
      */
     public function createEntry(array $data, User $actor, ?Project $project = null): FinanceEntry
     {
-        return FinanceEntry::create($this->prepareEntryData($data, $actor, $project));
+        return FinanceEntry::create($this->prepareEntryData($data, $actor, $project) + $this->storeProof($data['proof'] ?? null));
     }
 
     /**
@@ -213,10 +258,157 @@ class FinanceService
         $values = $this->prepareEntryData($data, $actor, $entry->project);
         unset($values['created_by']);
         $values['updated_by'] = $actor->id;
+        $proof = $this->storeProof($data['proof'] ?? null);
+        $oldProof = $entry->proof_path;
 
-        $entry->update($values);
+        $entry->update($values + $proof);
+
+        if ($proof !== [] && $oldProof) {
+            PrivateStorage::disk()->delete($oldProof);
+        }
 
         return $entry;
+    }
+
+    /**
+     * @return array{proof_path?: string, proof_name?: string}
+     */
+    public function storeProof(?UploadedFile $file): array
+    {
+        return $file === null ? [] : [
+            'proof_path' => $file->store('finance-proofs', PrivateStorage::diskName()),
+            'proof_name' => mb_substr($file->getClientOriginalName(), 0, 190),
+        ];
+    }
+
+    /**
+     * Catat pembayaran klien sebagai dana masuk. Tagihan dikunci selama proses
+     * agar dua pembayaran bersamaan tidak melebihi sisa tagihan.
+     *
+     * @param  array{nominal: int, entry_date: string, account_id: int, notes?: string|null, proof?: UploadedFile|null}  $data
+     */
+    public function payInvoice(Invoice $invoice, array $data, User $actor): FinanceEntry
+    {
+        return DB::transaction(function () use ($invoice, $data, $actor): FinanceEntry {
+            $locked = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+
+            if (! $locked->canReceivePayment()) {
+                throw ValidationException::withMessages(['nominal' => 'Tagihan ini tidak sedang menunggu pembayaran.']);
+            }
+
+            if ($data['nominal'] > $locked->outstanding()) {
+                throw ValidationException::withMessages([
+                    'nominal' => 'Nominal melebihi sisa tagihan '.Rupiah::format($locked->outstanding()).'.',
+                ]);
+            }
+
+            return FinanceEntry::create([
+                'project_id' => $locked->project_id,
+                'invoice_id' => $locked->id,
+                'finance_category_id' => FinanceCategory::firstOrCreate(
+                    ['name' => 'Pembayaran Klien'],
+                    ['kind' => FinanceCategory::KIND_MASUK],
+                )->id,
+                'type' => FinanceEntry::TYPE_MASUK,
+                'label' => mb_substr($locked->number.' — '.$locked->title, 0, 160),
+                'nominal' => $data['nominal'],
+                'entry_date' => $data['entry_date'],
+                'account_id' => $data['account_id'],
+                'notes' => $data['notes'] ?? null,
+                'created_by' => $actor->id,
+                'updated_by' => $actor->id,
+            ] + $this->storeProof($data['proof'] ?? null));
+        });
+    }
+
+    /**
+     * @param  array{nominal: int, entry_date: string, account_id: int, notes?: string|null, proof?: UploadedFile|null}  $data
+     */
+    public function payBill(Bill $bill, array $data, User $actor): FinanceEntry
+    {
+        return DB::transaction(function () use ($bill, $data, $actor): FinanceEntry {
+            $locked = Bill::query()->lockForUpdate()->findOrFail($bill->id);
+
+            if ($data['nominal'] > $locked->outstanding()) {
+                throw ValidationException::withMessages([
+                    'nominal' => 'Nominal melebihi sisa yang harus dibayar '.Rupiah::format($locked->outstanding()).'.',
+                ]);
+            }
+
+            return $this->paySource([
+                'bill_id' => $locked->id,
+                'project_id' => $locked->project_id,
+                'finance_category_id' => $locked->finance_category_id,
+                'label' => $locked->vendor_name.' — '.$locked->title,
+            ], $data, $actor);
+        });
+    }
+
+    /**
+     * @param  array{entry_date: string, account_id: int, notes?: string|null, proof?: UploadedFile|null}  $data
+     */
+    public function payClaim(ExpenseClaim $claim, array $data, User $actor): FinanceEntry
+    {
+        return DB::transaction(function () use ($claim, $data, $actor): FinanceEntry {
+            $locked = ExpenseClaim::query()->with('user:id,name')->lockForUpdate()->findOrFail($claim->id);
+
+            if ($locked->status !== ExpenseClaim::STATUS_DISETUJUI) {
+                throw ValidationException::withMessages(['account_id' => 'Hanya pengajuan yang disetujui yang bisa dibayar.']);
+            }
+
+            return $this->paySource([
+                'expense_claim_id' => $locked->id,
+                'project_id' => $locked->project_id,
+                'finance_category_id' => $locked->finance_category_id,
+                'label' => 'Ganti biaya '.$locked->user->name.' — '.$locked->title,
+            ], ['nominal' => $locked->nominal] + $data, $actor);
+        });
+    }
+
+    /**
+     * Samakan transaksi komisi dengan nominal yang dinyatakan sudah dibayar.
+     * Hanya selisihnya yang dicatat, misalnya setelah ada proyek baru.
+     */
+    public function recordCommission(Client $client, int $accountId, User $actor): void
+    {
+        DB::transaction(function () use ($client, $accountId, $actor): void {
+            $locked = Client::query()->lockForUpdate()->findOrFail($client->id);
+            $delta = (int) $locked->commission_paid_amount - (int) $locked->commissionEntries()->sum('nominal');
+
+            if ($delta <= 0) {
+                return;
+            }
+
+            $this->paySource([
+                'commission_client_id' => $locked->id,
+                'finance_category_id' => FinanceCategory::firstOrCreate(
+                    ['name' => 'Komisi Referral'],
+                    ['kind' => FinanceCategory::KIND_KELUAR],
+                )->id,
+                'label' => 'Komisi '.$locked->referral_code.' — '.$locked->name,
+            ], [
+                'nominal' => $delta,
+                'entry_date' => $locked->commission_paid_date->toDateString(),
+                'account_id' => $accountId,
+            ], $actor);
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $source
+     * @param  array<string, mixed>  $data
+     */
+    private function paySource(array $source, array $data, User $actor): FinanceEntry
+    {
+        return FinanceEntry::create(['label' => mb_substr($source['label'], 0, 160)] + $source + [
+            'type' => FinanceEntry::TYPE_KELUAR,
+            'nominal' => $data['nominal'],
+            'entry_date' => $data['entry_date'],
+            'account_id' => $data['account_id'],
+            'notes' => $data['notes'] ?? null,
+            'created_by' => $actor->id,
+            'updated_by' => $actor->id,
+        ] + $this->storeProof($data['proof'] ?? null));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -18,11 +19,14 @@ class User extends Authenticatable
 
     public const ROLE_DIRECTOR = 'director';
 
+    public const ROLE_FINANCE = 'finance';
+
     public const ROLE_STAFF = 'staff';
 
     public const ROLES = [
         self::ROLE_SUPERADMIN => 'Superadmin',
         self::ROLE_DIRECTOR => 'Direktur / Admin',
+        self::ROLE_FINANCE => 'Staf Keuangan',
         self::ROLE_STAFF => 'Staff',
     ];
 
@@ -33,7 +37,6 @@ class User extends Authenticatable
         'role',
         'password',
         'is_active',
-        'google_id',
         'last_login_at',
         'tutorial_completed_at',
         'tutorial_step',
@@ -49,6 +52,7 @@ class User extends Authenticatable
     {
         return [
             'is_active' => 'boolean',
+            'module_access' => 'array',
             'last_login_at' => 'datetime',
             'tutorial_completed_at' => 'datetime',
             'email_verified_at' => 'datetime',
@@ -87,13 +91,53 @@ class User extends Authenticatable
     }
 
     /**
-     * Single source of truth for full finance access. This is intentionally a
-     * method instead of a database marker so the role hierarchy stays the only
-     * access model in the application.
+     * Boleh membuka modul di config/access.php? Superadmin dan Direktur selalu
+     * boleh; lainnya mengikuti bawaan peran kecuali diatur khusus.
      */
+    public function hasModule(string $module): bool
+    {
+        if (config("access.modules.{$module}") === null) {
+            return false;
+        }
+
+        return $this->isAdmin() || (bool) ($this->module_access[$module] ?? $this->roleAllowsModule($module));
+    }
+
+    public function roleAllowsModule(string $module): bool
+    {
+        $roles = config("access.modules.{$module}.roles");
+
+        return $roles === null || in_array($this->role, $roles, true);
+    }
+
+    /** Hanya pengecualian yang disimpan, supaya bawaan peran tetap berlaku untuk sisanya. */
+    public function setModuleAccess(string $module, bool $allowed): void
+    {
+        $access = $this->module_access ?? [];
+        unset($access[$module]);
+
+        if ($allowed !== $this->roleAllowsModule($module)) {
+            $access[$module] = $allowed;
+        }
+
+        $this->module_access = $access === [] ? null : $access;
+    }
+
+    public function hasCustomAccess(): bool
+    {
+        return ! $this->isAdmin() && ! empty($this->module_access);
+    }
+
+    /** Satu-satunya penentu akses penuh ke nominal, tagihan, dan gaji. */
+    /** Penanda tangan surat perusahaan. */
+    public static function mainDirector(): ?self
+    {
+        return static::query()->active()->where('role', self::ROLE_DIRECTOR)->orderBy('id')->first();
+    }
+
     public function isFinanceTeam(): bool
     {
-        return $this->isAdmin();
+        return $this->hasModule('finance');
     }
 
     public function getRoleLabelAttribute(): string
@@ -116,6 +160,16 @@ class User extends Authenticatable
     public function assignedTasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assignee_id');
+    }
+
+    public function payrollItems(): HasMany
+    {
+        return $this->hasMany(PayrollItem::class)->latest('id');
+    }
+
+    public function salary(): HasOne
+    {
+        return $this->hasOne(EmployeeSalary::class);
     }
 
     public function favorites(): HasMany

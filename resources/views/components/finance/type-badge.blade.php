@@ -2,9 +2,9 @@
 
 @php
     $styles = [
-        'masuk' => 'bg-[var(--success-soft)] text-[var(--success-text)]',
-        'keluar' => 'bg-[var(--danger-soft)] text-[var(--danger-text)]',
-        'alokasi' => 'bg-[var(--warning-soft)] text-[var(--warning-text)]',
+        'masuk' => 'badge-green',
+        'keluar' => 'badge-red',
+        'alokasi' => 'badge-amber',
     ];
     $icons = [
         'masuk' => 'trending-up',

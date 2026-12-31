@@ -6,7 +6,6 @@ use App\Http\Requests\LogInteractionRequest;
 use App\Http\Requests\StoreRelationRequest;
 use App\Http\Requests\UpdateRelationRequest;
 use App\Models\Client;
-use App\Models\InteractionLog;
 use App\Models\Relation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -30,22 +29,15 @@ class RelationController extends Controller
             ->withCount([
                 'clients as referrals_count' => fn (Builder $query) => $query->where('source', Client::SOURCE_REFERRAL),
             ])
-            ->orderByRaw("CASE WHEN followup_status = 'Perlu Disapa Segera' THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE WHEN followup_status = 'Perlu Disapa Segera' THEN 0 WHEN next_followup_date IS NULL THEN 2 ELSE 1 END")
             ->orderBy('next_followup_date')
             ->orderByDesc('id')
-            ->paginate(12)
+            ->paginate(20)
             ->withQueryString();
 
-        $stats = [
-            'total' => Relation::query()->count(),
-            'connectors' => Relation::query()
-                ->whereIn('relation_category', [Relation::CATEGORIES[1], Relation::CATEGORIES[3]])
-                ->count(),
-            'attention' => Relation::query()->where('followup_status', Relation::FOLLOWUP_STATUSES[0])->count(),
-            'referrals' => Client::query()->referral()->count(),
-        ];
+        $attention = Relation::query()->needsGreeting()->count();
 
-        return view('relations.index', compact('relations', 'filters', 'stats'));
+        return view('relations.index', compact('relations', 'filters', 'attention'));
     }
 
     public function create(): View
@@ -82,7 +74,7 @@ class RelationController extends Controller
 
         $relation->load([
             'interactionLogs.user',
-            'clients' => fn ($query) => $query->with('latestFollowUp')->latest('updated_at')->latest('id'),
+            'clients' => fn ($query) => $query->with('latestFollowUp')->withSum('projects', 'nilai_kontrak')->latest('updated_at')->latest('id'),
         ]);
 
         $referrals = $relation->clients
@@ -133,29 +125,29 @@ class RelationController extends Controller
         $this->authorize('update', $relation);
 
         $data = $request->validated();
-        $nextFollowUp = $data['next_followup_date'] ?? now()->addDays(30)->toDateString();
+        // Tanpa isian jadwal: sapa lagi sebulan lagi. Dikosongkan sengaja: tidak perlu diingatkan.
+        $nextDate = array_key_exists('next_followup_date', $data) ? $data['next_followup_date'] : today()->addDays(30);
 
-        DB::transaction(function () use ($request, $relation, $data, $nextFollowUp): void {
-            InteractionLog::create([
-                'relation_id' => $relation->id,
-                'user_id' => $request->user()->id,
-                'interaction_date' => $data['interaction_date'],
-                'interaction_type' => $data['interaction_type'],
-                'summary' => $data['summary'],
-                'next_followup_date' => $nextFollowUp,
-            ]);
-
-            $relation->update([
-                'last_interaction_date' => $data['interaction_date'],
-                'last_interaction_type' => $data['interaction_type'],
-                'next_followup_date' => $nextFollowUp,
-                'followup_status' => $data['followup_status'],
-            ]);
-        });
+        DB::transaction(fn () => $relation->recordInteraction(
+            $request->user(), $data['summary'], $nextDate, $data['interaction_type'], $data['interaction_date'], $data['followup_status'],
+        ));
 
         return redirect()
             ->route('relations.show', $relation)
             ->with('success', "Aktivitas interaksi dengan {$relation->full_name} berhasil dicatat.");
+    }
+
+    /** Relasi yang mulai butuh jasa kita menjadi calon klien tanpa mengetik ulang. */
+    public function makeClient(Request $request, Relation $relation): RedirectResponse
+    {
+        $this->authorize('view', $relation);
+        $this->authorize('create', Client::class);
+
+        $client = $relation->toClient($request->user());
+
+        return redirect()->route('clients.show', $client)->with('success', $client->wasRecentlyCreated
+            ? "{$relation->full_name} kini menjadi calon klien."
+            : "{$relation->full_name} sudah ada di daftar klien.");
     }
 
     public function export(Request $request): StreamedResponse
@@ -355,19 +347,18 @@ class RelationController extends Controller
     }
 
     /**
-     * @return array{q: string, relation_category: ?string, closeness_level: ?string, followup_status: ?string}
+     * @return array{q: string, jenis: ?string, closeness_level: ?string, sapa: ?int}
      */
     private function filters(Request $request): array
     {
-        $category = (string) $request->query('relation_category');
+        $kind = (string) $request->query('jenis');
         $closeness = (string) $request->query('closeness_level');
-        $followup = (string) $request->query('followup_status');
 
         return [
             'q' => trim((string) $request->query('q')),
-            'relation_category' => in_array($category, Relation::CATEGORIES, true) ? $category : null,
+            'jenis' => array_key_exists($kind, Relation::KINDS) ? $kind : null,
             'closeness_level' => in_array($closeness, Relation::CLOSENESS_LEVELS, true) ? $closeness : null,
-            'followup_status' => in_array($followup, Relation::FOLLOWUP_STATUSES, true) ? $followup : null,
+            'sapa' => $request->boolean('sapa') ? 1 : null,
         ];
     }
 
@@ -375,9 +366,9 @@ class RelationController extends Controller
     {
         return Relation::query()
             ->when($filters['q'] !== '', fn (Builder $query) => $query->search($filters['q']))
-            ->when($filters['relation_category'], fn (Builder $query, string $value) => $query->where('relation_category', $value))
+            ->when($filters['jenis'], fn (Builder $query, string $value) => $query->whereIn('relation_category', Relation::KINDS[$value][1]))
             ->when($filters['closeness_level'], fn (Builder $query, string $value) => $query->where('closeness_level', $value))
-            ->when($filters['followup_status'], fn (Builder $query, string $value) => $query->where('followup_status', $value));
+            ->when($filters['sapa'], fn (Builder $query) => $query->needsGreeting());
     }
 
     /**

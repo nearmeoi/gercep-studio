@@ -49,17 +49,31 @@ class Client extends Model
         self::COMMISSION_SUDAH => 'Sudah Dibayar',
     ];
 
-    /** Statuses that are no longer considered an open sales lead. */
-    public const CLOSED_STATUSES = [self::STATUS_DEAL, self::STATUS_GAGAL];
+    public const INTEREST_NONE = 'tidak';
+
+    /** Seberapa tertarik klien, diperbarui setiap kali dihubungi. */
+    public const INTERESTS = [
+        'panas' => 'Sangat tertarik',
+        'hangat' => 'Tertarik',
+        'dingin' => 'Masih ragu',
+        self::INTEREST_NONE => 'Tidak tertarik',
+    ];
+
+    public const GROUPS = [
+        'calon' => 'Calon klien',
+        'aktif' => 'Klien aktif',
+        'lama' => 'Klien lama',
+    ];
 
     protected $fillable = [
         'name',
         'company',
         'whatsapp',
         'email',
+        'address',
         'needs_notes',
-        'prospective_project_name',
-        'prospective_project_description',
+        'interest',
+        'helped_before',
         'source',
         'status',
         'relation_id',
@@ -69,6 +83,7 @@ class Client extends Model
         'commission_rate',
         'commission_status',
         'commission_paid_date',
+        'commission_paid_amount',
         'commission_proof_path',
         'project_value',
         'next_follow_up_date',
@@ -78,10 +93,12 @@ class Client extends Model
     protected function casts(): array
     {
         return [
+            'helped_before' => 'boolean',
             'commission_rate' => 'decimal:2',
             'project_value' => 'decimal:2',
             'next_follow_up_date' => 'date',
             'commission_paid_date' => 'date',
+            'commission_paid_amount' => 'integer',
         ];
     }
 
@@ -90,6 +107,10 @@ class Client extends Model
         static::saving(function (Client $client): void {
             if ($client->source === self::SOURCE_REFERRAL && empty($client->referral_code)) {
                 $client->referral_code = static::generateReferralCode();
+            }
+
+            if ($client->isDirty(['commission_status', 'source'])) {
+                $client->syncCommissionPaidAmount();
             }
         });
     }
@@ -121,9 +142,13 @@ class Client extends Model
         return $this->hasMany(FollowUp::class)->orderByDesc('follow_up_date')->orderByDesc('id');
     }
 
+    /** Kontak terakhir oleh orang; catatan otomatis tidak dihitung. */
     public function latestFollowUp(): HasOne
     {
-        return $this->hasOne(FollowUp::class)->latestOfMany();
+        return $this->hasOne(FollowUp::class)->ofMany(
+            ['follow_up_date' => 'max', 'id' => 'max'],
+            fn (Builder $query) => $query->where('is_automatic', false),
+        );
     }
 
     public function projects(): HasMany
@@ -131,9 +156,20 @@ class Client extends Model
         return $this->hasMany(Project::class)->latest('start_date')->latest('id');
     }
 
-    public function convertedProject(): HasOne
+    /** Transaksi pembayaran komisi referral klien ini. */
+    public function commissionEntries(): HasMany
     {
-        return $this->hasOne(Project::class)->where('is_conversion', true);
+        return $this->hasMany(FinanceEntry::class, 'commission_client_id');
+    }
+
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class)->latest('issue_date')->latest('id');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('issue_date')->latest('id');
     }
 
     public function creator(): BelongsTo
@@ -165,7 +201,7 @@ class Client extends Model
                 ->orWhereLike('whatsapp', "%{$term}%")
                 ->orWhereLike('email', "%{$term}%")
                 ->orWhereLike('needs_notes', "%{$term}%")
-                ->orWhereLike('prospective_project_name', "%{$term}%");
+                ->orWhereHas('quotes', fn (Builder $quote) => $quote->whereLike('title', "%{$term}%"));
         });
     }
 
@@ -173,17 +209,140 @@ class Client extends Model
     {
         return $query->whereNotNull('next_follow_up_date')
             ->whereDate('next_follow_up_date', '<', today())
-            ->whereNotIn('status', self::CLOSED_STATUSES);
+            ->open();
     }
 
     public function scopeOpen(Builder $query): Builder
     {
-        return $query->whereNotIn('status', self::CLOSED_STATUSES);
+        return $query->where('status', '!=', self::STATUS_GAGAL);
+    }
+
+    /** Hitungan yang dibutuhkan group() dan ringkasan di daftar klien. */
+    public function scopeWithSalesCounts(Builder $query): Builder
+    {
+        return $query->withCount([
+            'projects',
+            'projects as active_projects_count' => fn (Builder $project) => $project->ongoing(),
+            'quotes as open_quotes_count' => fn (Builder $quote) => $quote->open(),
+            'quotes as ready_quotes_count' => fn (Builder $quote) => $quote->readyToStart(),
+        ]);
+    }
+
+    /** Kelompok klien selalu dihitung dari proyeknya, sama dengan group(). */
+    public function scopeInGroup(Builder $query, string $group): Builder
+    {
+        $active = fn (Builder $client) => $client
+            ->whereHas('projects', fn (Builder $project) => $project->ongoing())
+            ->orWhereHas('quotes', fn (Builder $quote) => $quote->readyToStart())
+            ->orWhere(fn (Builder $deal) => $deal->where('status', self::STATUS_DEAL)->where('helped_before', false)->whereDoesntHave('projects'));
+
+        return match ($group) {
+            'aktif' => $query->where($active),
+            'lama' => $query->whereNot($active)->where(fn (Builder $client) => $client->where('helped_before', true)->orWhereHas('projects')),
+            default => $query->whereNot($active)->where('helped_before', false)->whereDoesntHave('projects'),
+        };
+    }
+
+    public function group(): string
+    {
+        if (! array_key_exists('ready_quotes_count', $this->attributes)) {
+            $this->loadCount([
+                'projects',
+                'projects as active_projects_count' => fn (Builder $project) => $project->ongoing(),
+                'quotes as ready_quotes_count' => fn (Builder $quote) => $quote->readyToStart(),
+            ]);
+        }
+
+        $helped = $this->helped_before || $this->projects_count > 0;
+
+        return match (true) {
+            $this->active_projects_count > 0 || $this->ready_quotes_count > 0 => 'aktif',
+            $helped => 'lama',
+            $this->status === self::STATUS_DEAL => 'aktif',
+            default => 'calon',
+        };
+    }
+
+    /**
+     * Status klien mengikuti kejadian (dihubungi, ditawari, sepakat), jadi tim
+     * tidak perlu memilihnya. Klien yang pernah sepakat tidak turun lagi.
+     */
+    public function syncStatus(): void
+    {
+        $this->status = match (true) {
+            $this->status === self::STATUS_DEAL,
+            $this->helped_before,
+            $this->projects()->exists(),
+            $this->quotes()->where('status', Quote::STATUS_DITERIMA)->exists() => self::STATUS_DEAL,
+            $this->interest === self::INTEREST_NONE => self::STATUS_GAGAL,
+            $this->status === self::STATUS_NEGOSIASI,
+            $this->quotes()->where('status', Quote::STATUS_TERKIRIM)->exists() => self::STATUS_NEGOSIASI,
+            $this->followUps()->exists() => self::STATUS_DIHUBUNGI,
+            default => self::STATUS_BARU,
+        };
+
+        // Yang tidak tertarik tidak perlu diingatkan lagi.
+        if ($this->interest === self::INTEREST_NONE) {
+            $this->next_follow_up_date = null;
+        }
+
+        $this->save();
+    }
+
+    /** Catat kejadian ke riwayat klien, lengkap dengan siapa yang melakukannya. */
+    /**
+     * Satu catatan obrolan: riwayat bertambah, ketertarikan dan jadwal klien ikut terbaru.
+     */
+    public function recordFollowUp(User $user, string $note, ?string $interest, mixed $nextDate, mixed $date = null): void
+    {
+        $followUp = $this->followUps()->create([
+            'user_id' => $user->id,
+            'follow_up_date' => $date ?? today(),
+            'note' => $note,
+            'status' => $this->status,
+        ]);
+
+        $this->interest = $interest ?? $this->interest;
+        $this->next_follow_up_date = $nextDate;
+        $this->syncStatus();
+
+        $followUp->update($this->only(['interest', 'status', 'next_follow_up_date']));
+    }
+
+    /** Alasan klien tidak boleh dihapus, atau null bila aman. */
+    public function deletionBlocker(): ?string
+    {
+        return match (true) {
+            $this->projects()->exists() => 'Klien masih memiliki proyek terhubung. Hapus atau pindahkan proyek terlebih dahulu.',
+            $this->commissionEntries()->exists() => 'Komisi klien ini sudah tercatat di keuangan, jadi datanya perlu disimpan.',
+            $this->quotes()->exists() || $this->invoices()->exists() => 'Klien masih memiliki penawaran atau tagihan, jadi riwayatnya perlu disimpan. Pilih "Tidak tertarik" bila sudah tidak aktif.',
+            default => null,
+        };
+    }
+
+    public function logActivity(string $note, User $user): void
+    {
+        $this->syncStatus();
+
+        $this->followUps()->create([
+            'user_id' => $user->id,
+            'follow_up_date' => today(),
+            'note' => $note,
+            'next_follow_up_date' => $this->next_follow_up_date,
+            'interest' => $this->interest,
+            'status' => $this->status,
+            'is_automatic' => true,
+        ]);
     }
 
     public function getStatusLabelAttribute(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    public function getInterestLabelAttribute(): ?string
+    {
+        return self::INTERESTS[$this->interest] ?? null;
     }
 
     public function getSourceLabelAttribute(): string
@@ -207,7 +366,7 @@ class Client extends Model
     {
         return $this->next_follow_up_date !== null
             && $this->next_follow_up_date->lt(today())
-            && ! in_array($this->status, self::CLOSED_STATUSES, true);
+            && $this->status !== self::STATUS_GAGAL;
     }
 
     public function normalizedWhatsApp(): ?string
@@ -236,13 +395,59 @@ class Client extends Model
         return $number ? 'https://wa.me/'.$number : null;
     }
 
+    /** Total nilai kontrak seluruh proyek klien, termasuk yang diarsipkan. */
+    public function contractTotal(): int
+    {
+        if (! $this->exists) {
+            return 0;
+        }
+
+        // Diisi oleh withSum('projects', 'nilai_kontrak') pada halaman daftar.
+        if (array_key_exists('projects_sum_nilai_kontrak', $this->attributes)) {
+            return (int) $this->attributes['projects_sum_nilai_kontrak'];
+        }
+
+        return (int) $this->projects()->sum('nilai_kontrak');
+    }
+
+    /**
+     * Dasar komisi: jumlah nilai kontrak proyek. Selama belum ada proyek
+     * bernilai kontrak, perkiraan nilai proyek pada data klien yang dipakai.
+     */
+    public function commissionBase(): ?float
+    {
+        $contracts = $this->contractTotal();
+
+        if ($contracts > 0) {
+            return (float) $contracts;
+        }
+
+        return $this->project_value === null ? null : (float) $this->project_value;
+    }
+
     public function commissionAmount(): ?float
     {
-        if (! $this->isReferral() || $this->project_value === null || $this->commission_rate === null) {
+        if (! $this->isReferral() || $this->commission_rate === null) {
             return null;
         }
 
-        return round((float) $this->project_value * ((float) $this->commission_rate / 100), 2);
+        $base = $this->commissionBase();
+
+        return $base === null ? null : round($base * ((float) $this->commission_rate / 100), 2);
+    }
+
+    /** Sisa komisi, misalnya karena ada proyek baru setelah pembayaran terakhir. */
+    public function commissionOutstanding(): int
+    {
+        return max(0, (int) round((float) $this->commissionAmount()) - (int) $this->commission_paid_amount);
+    }
+
+    /** Catat nominal yang dilunasi saat ini; kosongkan bila belum dibayar. */
+    public function syncCommissionPaidAmount(): void
+    {
+        $this->commission_paid_amount = $this->isReferral() && $this->commission_status === self::COMMISSION_SUDAH
+            ? (int) round((float) $this->commissionAmount())
+            : null;
     }
 
     public function initials(): string

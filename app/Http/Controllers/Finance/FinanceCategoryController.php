@@ -73,6 +73,7 @@ class FinanceCategoryController extends Controller
         ]);
 
         $data['name'] = trim($data['name']);
+        $data['exclude_from_profit'] = $request->boolean('exclude_from_profit');
 
         return $data;
     }

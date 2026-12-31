@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ConvertClientToProjectRequest;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Client;
@@ -26,6 +25,7 @@ class ProjectController extends Controller
         $status = in_array($request->query('status'), array_keys(Project::STATUSES), true)
             ? $request->query('status')
             : null;
+        $archived = $request->boolean('arsip');
 
         $projects = Project::query()
             ->visibleTo($request->user())
@@ -35,13 +35,14 @@ class ProjectController extends Controller
                 'tasks as done_tasks_count' => fn ($query) => $query->where('status', Task::STATUS_DONE),
             ])
             ->search($q)
+            ->when($archived, fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->notArchived())
             ->when($status, fn ($query) => $query->where('status', $status))
             ->orderByRaw("CASE status WHEN 'berjalan' THEN 1 WHEN 'tertunda' THEN 2 ELSE 3 END")
             ->latest('updated_at')
             ->paginate(9)
             ->withQueryString();
 
-        return view('projects.index', compact('projects', 'q', 'status'));
+        return view('projects.index', compact('projects', 'q', 'status', 'archived'));
     }
 
     public function create(Request $request): View
@@ -82,77 +83,6 @@ class ProjectController extends Controller
             ->with('success', 'Proyek berhasil dibuat. Tambahkan tugas, lalu aktifkan tautan publik jika perlu dibagikan.');
     }
 
-    public function createFromClient(Request $request, Client $client): View|RedirectResponse
-    {
-        $this->authorize('view', $client);
-        $this->authorize('create', Project::class);
-
-        if ($client->status !== Client::STATUS_DEAL) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Jadikan Proyek hanya tersedia untuk klien berstatus Deal.');
-        }
-
-        if ($existing = $client->convertedProject()->visibleTo($request->user())->first()) {
-            return redirect()->route('projects.show', $existing)
-                ->with('error', 'Klien ini sudah dikonversi menjadi proyek.');
-        }
-
-        if ($client->convertedProject()->exists()) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Klien ini sudah dikonversi menjadi proyek oleh anggota tim lain.');
-        }
-
-        return view('projects.convert', [
-            'project' => new Project([
-                'client_id' => $client->id,
-                'manager_id' => auth()->id(),
-                'name' => $client->prospective_project_name ?: $client->name,
-                'description' => $client->prospective_project_description,
-                'status' => Project::STATUS_BERJALAN,
-                'start_date' => today(),
-            ]),
-            'clients' => Client::query()->orderBy('name')->get(['id', 'name', 'company', 'status']),
-            'managers' => User::query()->active()->orderBy('name')->get(['id', 'name']),
-            'conversionClient' => $client,
-        ]);
-    }
-
-    public function storeFromClient(ConvertClientToProjectRequest $request, Client $client): RedirectResponse
-    {
-        $this->authorize('view', $client);
-        $this->authorize('create', Project::class);
-
-        if ($client->status !== Client::STATUS_DEAL) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Jadikan Proyek hanya tersedia untuk klien berstatus Deal.');
-        }
-
-        if ($existing = $client->convertedProject()->visibleTo($request->user())->first()) {
-            return redirect()->route('projects.show', $existing)
-                ->with('error', 'Klien ini sudah memiliki proyek hasil konversi.');
-        }
-
-        if ($client->convertedProject()->exists()) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Klien ini sudah dikonversi menjadi proyek oleh anggota tim lain.');
-        }
-
-        $data = $request->validated();
-        $data['client_id'] = $client->id;
-        $data['is_conversion'] = true;
-        $data['manager_id'] ??= $request->user()->id;
-
-        $project = Project::create($data + [
-            'created_by' => $request->user()->id,
-            'progress_percent' => 0,
-        ]);
-
-        $this->attachCreatorAsMember($project, $request->user());
-
-        return redirect()->route('projects.show', $project)
-            ->with('success', 'Proyek berhasil dibuat dari klien Deal. Data calon proyek tetap dapat diperbarui lewat halaman klien.');
-    }
-
     public function show(Project $project): View
     {
         $this->authorize('view', $project);
@@ -164,7 +94,7 @@ class ProjectController extends Controller
             'members',
             'finance',
             'tasks.assignee',
-            'milestones',
+            'milestones.invoice',
             'revisions.task',
             'revisions.responder',
         ]);
@@ -193,17 +123,15 @@ class ProjectController extends Controller
         ));
     }
 
-    public function weekly(Request $request, Project $project, WeeklyReportService $weeklyReport): View
+    public function weekly(Request $request, Project $project): RedirectResponse
     {
         $this->authorize('view', $project);
 
-        $weekStart = $this->resolveWeek($request);
-        $report = $weeklyReport->forWeek($project, $weekStart);
-
-        return view('projects.weekly', [
-            'project' => $project->load('client'),
-            'report' => $report,
-        ]);
+        // "Minggu ini" sudah digabung ke Laporan; tautan lama tetap berfungsi.
+        return redirect()->route('projects.report', array_filter([
+            'project' => $project,
+            'week' => $request->query('week'),
+        ]));
     }
 
     public function report(Request $request, Project $project, WeeklyReportService $weeklyReport): View
@@ -235,13 +163,20 @@ class ProjectController extends Controller
 
         $project->update($request->validated());
 
+        $finished = $project->wasChanged('status') && $project->status === Project::STATUS_SELESAI;
+
         return redirect()->route('projects.show', $project)
-            ->with('success', 'Proyek berhasil diperbarui.');
+            ->with('success', $finished ? 'Proyek selesai. Kerja bagus, tim!' : 'Proyek berhasil diperbarui.')
+            ->with('celebrate', $finished);
     }
 
     public function destroy(Project $project): RedirectResponse
     {
         $this->authorize('delete', $project);
+
+        if ($project->financeEntries()->exists() || $project->invoices()->exists() || $project->bills()->exists()) {
+            return back()->with('error', 'Proyek ini memiliki transaksi atau tagihan sehingga tidak dapat dihapus. Arsipkan proyek agar riwayat keuangannya tetap utuh.');
+        }
 
         $project->delete();
 
@@ -249,32 +184,20 @@ class ProjectController extends Controller
             ->with('success', 'Proyek berhasil dihapus.');
     }
 
-    public function toggleFinal(Project $project): RedirectResponse
+    public function toggleArchive(Project $project): RedirectResponse
     {
-        $this->authorize('update', $project);
+        $this->authorize('delete', $project);
 
-        if ($project->isFinalized()) {
-            $project->forceFill(['tasks_finalized_at' => null])->save();
+        $project->forceFill(['archived_at' => $project->isArchived() ? null : now()])->save();
 
-            return back()->with('success', 'Rencana task final dibuka kembali. Perbarui susunan tugas bila perlu.');
-        }
-
-        if (! $project->tasks()->exists()) {
-            return back()->with('error', 'Tambahkan minimal satu tugas sebelum menandai rencana task final.');
-        }
-
-        $project->forceFill(['tasks_finalized_at' => now()])->save();
-
-        return back()->with('success', 'Rencana task final dikunci. Tautan publik sekarang dapat dibagikan.');
+        return back()->with('success', $project->isArchived()
+            ? 'Proyek diarsipkan. Data dan keuangannya tetap tersimpan.'
+            : 'Proyek dikembalikan ke daftar aktif.');
     }
 
     public function togglePublic(Project $project): RedirectResponse
     {
         $this->authorize('managePublicLink', $project);
-
-        if (! $project->isFinalized()) {
-            return back()->with('error', 'Tandai rencana task final sebelum mengaktifkan tautan publik.');
-        }
 
         if (! $project->public_token) {
             $project->public_token = Project::newPublicToken();
@@ -302,7 +225,8 @@ class ProjectController extends Controller
 
     private function attachCreatorAsMember(Project $project, User $user): void
     {
-        if (! $user->isStaff()) {
+        // Admin sudah melihat semua proyek; role lain perlu menjadi anggota.
+        if ($user->isAdmin()) {
             return;
         }
 

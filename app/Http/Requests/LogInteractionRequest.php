@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\InteractionLog;
 use App\Models\Relation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -11,6 +12,15 @@ class LogInteractionRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() !== null;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'interaction_date' => $this->input('interaction_date') ?: today()->toDateString(),
+            'interaction_type' => $this->input('interaction_type') ?: InteractionLog::TYPES[0],
+            'followup_status' => $this->input('followup_status') ?: Relation::FOLLOWUP_STATUSES[1],
+        ]);
     }
 
     public function rules(): array

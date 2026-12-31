@@ -9,7 +9,7 @@
                 <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Identitas akun</h2>
-                    <p class="text-[11px] text-muted">Data dasar untuk login dan profil tim.</p>
+                    <p class="text-xs text-muted">Data dasar untuk login dan profil tim.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -28,7 +28,7 @@
                     <label for="email" class="label">Email <span class="text-danger">*</span></label>
                     <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required maxlength="160" class="input @error('email') border-danger @enderror" placeholder="nama@gercep.id">
                     <x-field-error name="email" />
-                    <p class="help-text">Digunakan untuk mencocokkan akun saat login Google. Bukan untuk login utama.</p>
+                    <p class="help-text">Untuk kontak saja. Masuk tetap memakai kode karyawan.</p>
                 </div>
             </div>
         </section>
@@ -39,7 +39,7 @@
                     <x-icon name="key" class="h-4 w-4 shrink-0 text-faint" />
                     <div>
                         <h2 class="card-title">Password awal</h2>
-                        <p class="text-[11px] text-muted">Sampaikan password ini secara aman kepada pengguna.</p>
+                        <p class="text-xs text-muted">Sampaikan password ini secara aman kepada pengguna.</p>
                     </div>
                 </div>
                 <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -63,7 +63,7 @@
                 <x-icon name="shield" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Akses</h2>
-                    <p class="text-[11px] text-muted">Role dan status akun.</p>
+                    <p class="text-xs text-muted">Role dan status akun.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -76,6 +76,7 @@
                         @endforeach
                     </select>
                     <x-field-error name="role" />
+                    <p class="help-text">Peran menentukan akses awal. Modul per orang diatur di <a href="{{ route('access.index') }}" class="font-semibold text-brand-600">Hak akses</a>{{ $isEdit ? '; mengganti peran mengembalikannya ke bawaan' : '' }}.</p>
                     <p class="help-text">
                         @if (auth()->user()->isSuperadmin())
                             Superadmin dapat mengelola seluruh akun, termasuk akun Superadmin lain.
@@ -87,12 +88,12 @@
                 <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line p-3 transition hover:bg-[#FAFBFC]">
                     <input type="checkbox" name="is_active" value="1" class="mt-0.5 h-4 w-4 rounded border-[#C1C7D0] text-brand-500 focus:ring-brand-300" @checked(old('is_active', $user->is_active))>
                     <span>
-                        <span class="block text-[12px] font-semibold text-ink">Akun aktif</span>
-                        <span class="mt-0.5 block text-[10.5px] leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login dengan kode karyawan maupun Google.</span>
+                        <span class="block text-[13px] font-semibold text-ink">Akun aktif</span>
+                        <span class="mt-0.5 block text-xs leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login sama sekali.</span>
                     </span>
                 </label>
                 @if ($isEdit && $user->id === auth()->id())
-                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-[10px] leading-4 text-muted">
+                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-xs leading-4 text-muted">
                         <x-icon name="alert-circle" class="mt-px h-3 w-3 shrink-0 text-warning" />
                         Anda tidak dapat menonaktifkan akun sendiri atau menurunkan role sendiri.
                     </p>

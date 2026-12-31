@@ -44,6 +44,13 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function finance(): static
+    {
+        return $this->state(fn () => [
+            'role' => User::ROLE_FINANCE,
+        ]);
+    }
+
     public function inactive(): static
     {
         return $this->state(fn () => [

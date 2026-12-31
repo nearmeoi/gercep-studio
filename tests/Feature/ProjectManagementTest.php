@@ -207,7 +207,7 @@ class ProjectManagementTest extends TestCase
         $this->assertTrue($report['plan']->contains($upcoming));
     }
 
-    public function test_weekly_page_shows_done_and_pending_tasks(): void
+    public function test_weekly_page_redirects_to_the_report_that_shows_done_and_pending_tasks(): void
     {
         $staff = User::factory()->create();
         $project = Project::factory()->create();
@@ -220,9 +220,13 @@ class ProjectManagementTest extends TestCase
 
         $this->actingAs($staff)
             ->get(route('projects.weekly', $project))
+            ->assertRedirect(route('projects.report', $project));
+
+        $this->actingAs($staff)
+            ->get(route('projects.report', $project))
             ->assertOk()
             ->assertSee('Selesai minggu ini')
-            ->assertSee('Belum selesai')
+            ->assertSee('Sedang dikerjakan')
             ->assertSee($done->title)
             ->assertSee($pending->title);
     }
@@ -235,17 +239,6 @@ class ProjectManagementTest extends TestCase
         $originalToken = $project->public_token;
 
         Task::factory()->create(['project_id' => $project->id]);
-
-        $this->actingAs($staff)
-            ->patch(route('projects.public.toggle', $project))
-            ->assertRedirect()
-            ->assertSessionHas('error');
-
-        $this->assertFalse($project->fresh()->public_enabled);
-
-        $this->actingAs($staff)
-            ->patch(route('projects.final.toggle', $project))
-            ->assertRedirect();
 
         $this->actingAs($staff)
             ->patch(route('projects.public.toggle', $project))

@@ -83,15 +83,15 @@
             <path d="M120 -20 C 180 60, 80 120, 210 220 L 420 220 L 420 -20 Z" fill="url(#public-hero-wave-grad)" />
             <defs>
                 <linearGradient id="public-hero-wave-grad" x1="120" y1="0" x2="400" y2="200" gradientUnits="userSpaceOnUse">
-                    <stop class="hero-wave-stop-a" stop-color="#79B8FF" />
-                    <stop class="hero-wave-stop-b" offset="1" stop-color="#0748A6" stop-opacity="0" />
+                    <stop class="hero-wave-stop-a" stop-color="#A855F7" />
+                    <stop class="hero-wave-stop-b" offset="1" stop-color="#3F1199" stop-opacity="0" />
                 </linearGradient>
             </defs>
         </svg>
 
         <div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0">
-                <p class="hero-sub text-[12px] font-medium">Diperbarui {{ $updatedLabel }}</p>
+                <p class="hero-sub text-[13px] font-medium">Diperbarui {{ $updatedLabel }}</p>
 
                 <h1 class="mt-1.5 text-balance text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-white sm:text-[30px]">{{ $project['name'] }}</h1>
 
@@ -105,7 +105,7 @@
                     <span>Target <span class="font-semibold text-white">{{ $project['deadline']?->translatedFormat('d M Y') ?? '—' }}</span></span>
 
                     @if ($deadlineLabel)
-                        <span class="ml-1 rounded-full border border-white/25 px-2.5 py-0.5 text-[12px] font-semibold text-white">
+                        <span class="ml-1 rounded-full border border-white/25 px-2.5 py-0.5 text-[13px] font-semibold text-white">
                             {{ $deadlineLabel }}
                         </span>
                     @endif
@@ -130,7 +130,7 @@
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
                         <span class="text-[17px] font-bold leading-none tracking-[-0.02em] tabular-nums text-white sm:text-[19px]">{{ $doneTasks }} dari {{ $totalTasks }}</span>
-                        <span class="hero-sub mt-1 text-[12px] font-medium">tugas</span>
+                        <span class="hero-sub mt-1 text-[13px] font-medium">tugas</span>
                     </div>
                 </div>
             </div>
@@ -141,7 +141,7 @@
     <section class="public-card p-5 sm:p-6">
         <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Laporan Mingguan</h2>
-            <p class="text-[12px] font-medium text-muted">{{ $report['week_start']->translatedFormat('d M') }} – {{ $report['week_end']->translatedFormat('d M Y') }}</p>
+            <p class="text-[13px] font-medium text-muted">{{ $report['week_start']->translatedFormat('d M') }} – {{ $report['week_end']->translatedFormat('d M Y') }}</p>
         </div>
 
         <div class="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
@@ -152,7 +152,7 @@
                     class="border-t pt-3 {{ $block['danger'] ? 'border-[#FFD5D2]' : 'border-line-soft' }}"
                     @if ($block['items']->count() > 3) x-data="{ open: false }" @endif
                 >
-                    <h3 class="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-[0.08em] {{ $block['danger'] ? 'text-[#AE2E24]' : 'text-muted' }}">
+                    <h3 class="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.08em] {{ $block['danger'] ? 'text-[#AE2E24]' : 'text-muted' }}">
                         @if ($block['danger'])
                             <x-icon name="alert-triangle" class="h-3.5 w-3.5" />
                         @endif
@@ -175,7 +175,7 @@
                             <button
                                 type="button"
                                 @click="open = !open"
-                                class="mt-1 text-[12px] font-semibold text-subtle underline decoration-line-strong underline-offset-2 hover:text-ink"
+                                class="mt-1 text-[13px] font-semibold text-subtle underline decoration-line-strong underline-offset-2 hover:text-ink"
                                 x-text="open ? 'Tutup' : 'Lihat semua'"
                             >Lihat semua</button>
                         @endif
@@ -193,7 +193,7 @@
                     <x-icon name="clipboard" class="h-[18px] w-[18px] shrink-0 text-faint" />
                     <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Daftar Pekerjaan</h2>
                 </div>
-                <span class="text-[12px] font-semibold text-muted">{{ $totalTasks }} tugas</span>
+                <span class="text-[13px] font-semibold text-muted">{{ $totalTasks }} tugas</span>
             </div>
 
             @if ($phases->isEmpty())
@@ -210,7 +210,7 @@
                             <summary class="flex cursor-pointer list-none items-center gap-2.5 px-5 py-3.5 transition hover:bg-surface-muted sm:px-6 [&::-webkit-details-marker]:hidden">
                                 <x-icon name="chevron-right" class="h-4 w-4 shrink-0 text-faint transition group-open:rotate-90" />
                                 <span class="min-w-0 flex-1 text-[14px] font-semibold leading-6 text-ink">{{ $phase['label'] }}</span>
-                                <span class="shrink-0 text-[12px] font-semibold tabular-nums text-muted">{{ $phaseDone }}/{{ $phaseTotal }} selesai</span>
+                                <span class="shrink-0 text-[13px] font-semibold tabular-nums text-muted">{{ $phaseDone }}/{{ $phaseTotal }} selesai</span>
                             </summary>
 
                             <ul class="border-t border-line-soft">
@@ -223,7 +223,7 @@
 
                                             <div class="flex items-center justify-between gap-3 sm:contents">
                                                 <p class="min-w-0 truncate text-[14px] leading-6 text-subtle">{{ $task['pic'] ?: 'Belum ada PIC' }}</p>
-                                                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-semibold leading-5 sm:justify-self-end {{ $meta['class'] }}">{{ $meta['label'] }}</span>
+                                                <span class="inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[13px] font-semibold leading-5 sm:justify-self-end {{ $meta['class'] }}">{{ $meta['label'] }}</span>
                                             </div>
                                         </div>
                                     </li>
@@ -236,17 +236,21 @@
         </section>
 
         <aside class="lg:sticky lg:top-24 lg:col-span-1 lg:self-start">
-            <section class="public-card overflow-hidden">
+            <section class="public-card scroll-mt-24 overflow-hidden" id="tahap">
                 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                     <div class="flex items-center gap-2.5">
                         <x-icon name="flag" class="h-[18px] w-[18px] shrink-0 text-faint" />
-                        <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Milestone</h2>
+                        <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Tahap</h2>
                     </div>
-                    <span class="text-[12px] font-semibold text-muted">{{ $doneMilestones }}/{{ $milestones->count() }} selesai</span>
+                    <span class="text-[13px] font-semibold text-muted">{{ $doneMilestones }}/{{ $milestones->count() }} selesai</span>
                 </div>
 
+                @if (session('approval_success'))
+                    <p class="mx-5 mt-4 rounded-lg bg-success-soft px-4 py-3 text-[14px] font-medium leading-6 text-[var(--success-text)]" role="status">{{ session('approval_success') }}</p>
+                @endif
+
                 @if ($milestones->isEmpty())
-                    <p class="px-5 py-5 text-[14px] leading-6 text-muted">Belum ada milestone.</p>
+                    <p class="px-5 py-5 text-[14px] leading-6 text-muted">Belum ada tahap yang dijadwalkan.</p>
                 @else
                     <ul class="divide-y divide-line-soft">
                         @foreach ($sortedMilestones as $milestone)
@@ -258,7 +262,7 @@
 
                             <li class="px-5 py-3.5 {{ $isNext ? 'bg-surface-muted' : '' }}">
                                 @if ($isNext)
-                                    <p class="mb-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Berikutnya</p>
+                                    <p class="mb-1.5 text-[13px] font-bold uppercase tracking-[0.08em] text-muted">Berikutnya</p>
                                 @endif
 
                                 <div class="flex items-start gap-2.5">
@@ -273,7 +277,7 @@
                                             <span>{{ $due?->translatedFormat('d M Y') ?? 'Tanpa tanggal' }}</span>
 
                                             @if ($isNext && $daysLeft !== null)
-                                                <span class="text-[12px] font-semibold">
+                                                <span class="text-[13px] font-semibold">
                                                     @if ($daysLeft > 0)
                                                         {{ $daysLeft }} hari lagi
                                                     @elseif ($daysLeft === 0)
@@ -284,6 +288,23 @@
                                                 </span>
                                             @endif
                                         </p>
+
+                                        @if ($milestone['approved_at'])
+                                            <p class="mt-1.5 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--success-text)]"><x-icon name="check-circle" class="h-4 w-4" />Anda setujui {{ $milestone['approved_at']->translatedFormat('d M Y') }}</p>
+                                        @elseif ($milestone['is_completed'])
+                                            <details class="mt-2" @if ($errors->getBag('approval')->isNotEmpty()) open @endif>
+                                                <summary class="cursor-pointer text-[13.5px] font-semibold text-brand-600">Setujui tahap ini</summary>
+                                                <form method="POST" action="{{ route('public.projects.milestones.approve', [$project['token'], $milestone['id']]) }}" class="mt-2.5 space-y-2">
+                                                    @csrf
+                                                    <p class="text-[13.5px] leading-5 text-muted">Dengan menyetujui, Anda menyatakan hasil tahap ini sudah sesuai. Bila belum, ajukan revisi di bawah.</p>
+                                                    <input name="approver" type="text" maxlength="120" required class="input" placeholder="Nama Anda" aria-label="Nama Anda">
+                                                    @foreach ($errors->getBag('approval')->all() as $message)
+                                                        <p class="error-text">{{ $message }}</p>
+                                                    @endforeach
+                                                    <button type="submit" class="btn-primary w-full">Setujui</button>
+                                                </form>
+                                            </details>
+                                        @endif
                                     </div>
                                 </div>
                             </li>
@@ -300,7 +321,7 @@
             <div class="flex items-center gap-2.5">
                 <x-icon name="message" class="h-[18px] w-[18px] shrink-0 text-faint" />
                 <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Revisi</h2>
-                <span class="text-[12px] font-semibold text-muted">{{ $revisions->count() }} revisi</span>
+                <span class="text-[13px] font-semibold text-muted">{{ $revisions->count() }} revisi</span>
             </div>
         </div>
 
@@ -316,10 +337,10 @@
                 <article class="px-5 py-4 sm:px-6">
                     <div class="flex items-start justify-between gap-3">
                         <h3 class="min-w-0 text-[15px] font-semibold leading-6 text-ink">{{ $revision['title'] }}</h3>
-                        <span class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-0.5 text-[12px] font-semibold leading-5 text-subtle">{{ $revisionStatuses[$revision['status']] ?? $revision['status'] }}</span>
+                        <span class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-surface px-2.5 py-0.5 text-[13px] font-semibold leading-5 text-subtle">{{ $revisionStatuses[$revision['status']] ?? $revision['status'] }}</span>
                     </div>
 
-                    <p class="mt-0.5 text-[12px] font-medium text-muted">Diajukan {{ $revision['submitted_at']?->translatedFormat('d M Y') ?? '—' }}</p>
+                    <p class="mt-0.5 text-[13px] font-medium text-muted">Diajukan {{ $revision['submitted_at']?->translatedFormat('d M Y') ?? '—' }}</p>
 
                     @if (mb_strlen($revision['description']) > 120)
                         <details
@@ -329,7 +350,7 @@
                         >
                             <summary class="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                                 <p data-revision-text class="line-clamp-2 text-[14px] leading-6 text-subtle group-open/revision:line-clamp-none">{{ $revision['description'] }}</p>
-                                <span x-show="overflows" x-cloak class="mt-1 inline-block text-[12px] font-semibold text-subtle underline decoration-line-strong underline-offset-2 hover:text-ink">
+                                <span x-show="overflows" x-cloak class="mt-1 inline-block text-[13px] font-semibold text-subtle underline decoration-line-strong underline-offset-2 hover:text-ink">
                                     <span class="group-open/revision:hidden">Selengkapnya</span>
                                     <span class="hidden group-open/revision:inline">Tutup</span>
                                 </span>
@@ -351,7 +372,7 @@
                 </span>
                 <span class="min-w-0 flex-1">
                     <span class="block text-[14px] font-semibold leading-5 text-ink">Ajukan revisi</span>
-                    <span class="mt-0.5 block text-[12px] font-medium leading-5 text-muted">Sampaikan perubahan yang dibutuhkan.</span>
+                    <span class="mt-0.5 block text-[13px] font-medium leading-5 text-muted">Sampaikan perubahan yang dibutuhkan.</span>
                 </span>
                 <x-icon name="chevron-down" class="h-4 w-4 shrink-0 text-faint transition group-open:rotate-180" />
             </summary>
@@ -418,7 +439,7 @@
                     </div>
 
                     <div class="flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-                        <p class="flex items-start gap-1.5 text-[12px] font-medium leading-5 text-muted">
+                        <p class="flex items-start gap-1.5 text-[13px] font-medium leading-5 text-muted">
                             <x-icon name="shield" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             Revisi hanya dapat dikirim selama tautan publik aktif.
                         </p>

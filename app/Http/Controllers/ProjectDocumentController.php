@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreProjectDocumentRequest;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Services\ProjectPaperService;
 use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,13 +14,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProjectDocumentController extends Controller
 {
-    public function index(Project $project): View
+    public function index(Request $request, Project $project, ProjectPaperService $papers): View
     {
-        $this->authorize('view', $project);
+        $this->authorize('viewDocuments', $project);
 
-        $documents = $project->documents()->with('uploader:id,name')->get();
-
-        return view('projects.archive', compact('project', 'documents'));
+        return view('projects.archive', ['project' => $project, 'papers' => $papers->for($project, $request->user())]);
     }
 
     public function store(StoreProjectDocumentRequest $request, Project $project): RedirectResponse

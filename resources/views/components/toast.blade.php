@@ -26,7 +26,7 @@
             <span class="mt-0.5 shrink-0 {{ $type === 'success' ? 'text-[#216E4E]' : ($type === 'error' ? 'text-[#AE2E24]' : 'text-brand-600') }}">
                 <x-icon :name="$type === 'success' ? 'check-circle' : ($type === 'error' ? 'alert-circle' : 'sparkles')" class="h-4 w-4" />
             </span>
-            <p class="flex-1 pt-1 text-[12.5px] font-medium leading-5 text-subtle">{{ $message }}</p>
+            <p class="flex-1 pt-1 text-[13.5px] font-medium leading-5 text-subtle">{{ $message }}</p>
             <button type="button" class="mt-0.5 rounded p-1 text-faint hover:bg-[#F1F2F4] hover:text-ink" @click="show = false" aria-label="Tutup notifikasi">
                 <x-icon name="x" class="h-3.5 w-3.5" />
             </button>

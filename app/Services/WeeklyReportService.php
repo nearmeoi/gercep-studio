@@ -44,7 +44,7 @@ class WeeklyReportService
             ->sortBy(fn (Task $task) => $task->due_date?->timestamp ?? PHP_INT_MAX)
             ->values();
 
-        $inProgress = $pending->where('status', Task::STATUS_BERJALAN)->values();
+        $inProgress = $pending->whereIn('status', [Task::STATUS_BERJALAN, Task::STATUS_DITINJAU])->values();
         $blocked = $pending->where('status', Task::STATUS_TERHAMBAT)->values();
 
         $plan = $pending->filter(fn (Task $task) => $task->due_date !== null

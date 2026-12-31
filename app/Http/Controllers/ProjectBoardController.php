@@ -35,6 +35,7 @@ class ProjectBoardController extends Controller
 
         $projects = Project::query()
             ->visibleTo($user)
+            ->notArchived()
             ->orderBy('name')
             ->get(['id', 'name'])
             ->filter(fn (Project $project): bool => Gate::forUser($user)->allows('view', $project))

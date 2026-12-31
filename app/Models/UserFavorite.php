@@ -15,6 +15,7 @@ class UserFavorite extends Model
     public const ICONS = [
         'star',
         'dashboard',
+        'home',
         'users',
         'folder',
         'calendar',

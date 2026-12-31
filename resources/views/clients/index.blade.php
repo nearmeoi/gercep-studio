@@ -4,177 +4,97 @@
 @section('section', 'Klien')
 
 @section('content')
-<div class="space-y-5">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Dashboard</a>
-                <span>/</span>
-                <span>Client Tracker</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Klien</h1>
-            <p class="mt-1 text-[13px] text-muted">Kelola pipeline, follow-up, dan hubungan klien dalam satu tempat.</p>
-        </div>
-        <a href="{{ route('clients.create') }}" class="btn-primary self-start sm:self-auto" data-tour="client-add">
-            <x-icon name="plus" class="h-4 w-4" />
-            Tambah klien
-        </a>
-    </div>
+<x-bulk.scope :ids="$clients->pluck('id')">
+    <x-page-header title="Klien">
+        <a href="{{ route('clients.create') }}" class="btn-primary" data-tour="client-add"><x-icon name="plus" class="h-4 w-4" />Tambah klien</a>
+    </x-page-header>
 
-    <div class="card p-3">
-        <form method="GET" action="{{ route('clients.index') }}" class="flex flex-col gap-2 lg:flex-row lg:items-center">
-            <div class="relative min-w-0 flex-1">
-                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-faint">
-                    <x-icon name="search" class="h-4 w-4" />
-                </span>
-                <input type="search" name="q" value="{{ $q }}" placeholder="Cari nama, perusahaan, WhatsApp, atau catatan..." class="input pl-9">
-            </div>
-            <div class="grid grid-cols-2 gap-2 sm:flex">
-                <select name="status" class="select sm:w-40">
-                    <option value="">Semua status</option>
-                    @foreach (\App\Models\Client::STATUSES as $key => $label)
-                        <option value="{{ $key }}" @selected($status === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <select name="source" class="select sm:w-36">
-                    <option value="">Semua sumber</option>
-                    @foreach (\App\Models\Client::SOURCES as $key => $label)
-                        <option value="{{ $key }}" @selected($source === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            @if ($overdue)
-                <input type="hidden" name="overdue" value="1">
-            @endif
-            <div class="flex items-center gap-2">
-                <button type="submit" class="btn-secondary">
-                    <x-icon name="filter" class="h-3.5 w-3.5" />
-                    Terapkan
-                </button>
-                @if ($q || $status || $source || $overdue)
-                    <a href="{{ route('clients.index') }}" class="btn-ghost btn-sm">Reset</a>
+    @unless ($overdue)
+        <x-filter-tabs
+            :options="['' => 'Semua '.$counts->sum()] + collect(\App\Models\Client::GROUPS)->map(fn ($label, $key) => $label.' '.$counts[$key])->all()"
+            :current="$group" route="clients.index" param="kelompok" :query="['q' => $q, 'interest' => $interest, 'source' => $source]" />
+    @endunless
+
+    <x-bulk.toolbar>
+    <x-filter-bar :action="route('clients.index')" :value="$q" placeholder="Cari klien atau calon proyek" :fields="['interest', 'source']" :hidden="['overdue' => $overdue ? 1 : null, 'kelompok' => $group]">
+        <select name="interest" class="select" aria-label="Ketertarikan">
+            <option value="">Semua ketertarikan</option>
+            @foreach (\App\Models\Client::INTERESTS as $key => $label)
+                <option value="{{ $key }}" @selected($interest === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <select name="source" class="select" aria-label="Asal">
+            <option value="">Semua asal</option>
+            <option value="direct" @selected($source === 'direct')>Datang sendiri</option>
+            <option value="referral" @selected($source === 'referral')>Dikenalkan seseorang</option>
+        </select>
+    </x-filter-bar>
+    </x-bulk.toolbar>
+
+    <div class="card p-2">
+        @forelse ($clients as $client)
+            @php
+                $work = collect([
+                    $client->active_projects_count ? $client->active_projects_count.' proyek berjalan' : null,
+                    $client->projects_count - $client->active_projects_count > 0 ? ($client->projects_count - $client->active_projects_count).' selesai' : null,
+                    $client->open_quotes_count + $client->ready_quotes_count > 0 ? ($client->open_quotes_count + $client->ready_quotes_count).' calon proyek' : null,
+                ])->filter()->implode(' · ');
+                $last = $client->latestFollowUp;
+            @endphp
+            <div class="flex items-center gap-1 rounded-xl" :class="has({{ $client->id }}) && 'bg-brand-50'">
+                <x-bulk.check :id="$client->id" :label="$client->name" />
+                <a href="{{ route('clients.show', $client) }}" class="row-link min-w-0 flex-1 items-start md:items-center" @click="pick($event, {{ $client->id }})">
+                    <x-avatar :user="null" :name="$client->name" size="h-10 w-10" text="text-xs" />
+                    <span class="grid min-w-0 flex-1 gap-x-4 gap-y-1 md:grid-cols-[minmax(0,1.3fr)_132px_minmax(0,1fr)_minmax(0,.8fr)] md:items-center">
+                        <span class="min-w-0">
+                            <span class="block truncate text-[14px] font-semibold text-ink">{{ $client->name }}@if ($client->company)<span class="font-normal text-muted"> · {{ $client->company }}</span>@endif</span>
+                            <span class="block truncate text-[13px] text-muted">{{ \App\Models\Client::GROUPS[$client->group()] }}{{ $work ? ' · '.$work : '' }}</span>
+                        </span>
+                        <span>@if ($client->interest)<x-status-badge type="interest" :status="$client->interest" />@else<span class="hidden text-[13px] text-faint md:inline">Belum dinilai</span>@endif</span>
+                        <span class="min-w-0 truncate text-[13px] text-muted">{{ $last ? 'Dihubungi '.($last->user ? explode(' ', $last->user->name)[0].' ' : '').($last->follow_up_date->isToday() ? 'hari ini' : $last->follow_up_date->diffForHumans(today(), ['syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]).' lalu') : 'Belum pernah dihubungi' }}</span>
+                        <span class="text-[13px] {{ $client->isOverdue() ? 'font-semibold text-[var(--danger-text)]' : 'text-muted' }}">
+                            @if ($client->isOverdue())
+                                Terlambat {{ (int) $client->next_follow_up_date->diffInDays(today()) }} hari
+                            @elseif ($client->next_follow_up_date)
+                                Hubungi {{ $client->next_follow_up_date->isToday() ? 'hari ini' : $client->next_follow_up_date->translatedFormat('d M') }}
+                            @endif
+                        </span>
+                    </span>
+                </a>
+                @if ($client->whatsappUrl())
+                    <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" x-show="!on" class="icon-btn h-10 w-10 shrink-0 text-[var(--success-text)]" title="Hubungi WA" aria-label="Hubungi WA {{ $client->name }}"><x-icon name="message" class="h-5 w-5" /></a>
+                @else
+                    <span class="w-10 shrink-0" x-show="!on"></span>
                 @endif
             </div>
-        </form>
-        @if ($overdue)
-            <div class="mt-2 flex flex-wrap items-center gap-2 border-t border-line-soft pt-2">
-                <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Filter aktif</span>
-                <span class="badge badge-red">Follow-up terlambat</span>
-                <a href="{{ route('clients.index') }}" class="text-[10.5px] font-semibold text-brand-600 hover:text-brand-700">Hapus filter</a>
-            </div>
-        @endif
-    </div>
-
-    <div class="card overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
-            <div class="flex items-center gap-2">
-                <h2 class="text-[13px] font-semibold text-ink">Daftar klien</h2>
-                <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[10px] font-semibold text-muted">{{ $clients->total() }}</span>
-            </div>
-            <p class="text-[10.5px] text-faint">Diurutkan dari aktivitas terbaru</p>
-        </div>
-
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[760px] text-left">
-                <thead class="table-head">
-                    <tr>
-                        <th class="px-5 py-2.5">Klien</th>
-                        <th class="hidden px-5 py-2.5 md:table-cell">Kontak</th>
-                        <th class="px-5 py-2.5">Sumber</th>
-                        <th class="px-5 py-2.5">Status</th>
-                        <th class="px-5 py-2.5">Follow-up</th>
-                        <th class="hidden px-5 py-2.5 sm:table-cell">Proyek</th>
-                        <th class="px-5 py-2.5"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($clients as $client)
-                        <tr class="table-row">
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('clients.show', $client) }}" class="group flex items-center gap-2.5">
-                                    <x-avatar :user="null" :name="$client->name" size="h-8 w-8" text="text-[10px]" />
-                                    <div class="min-w-0">
-                                        <p class="max-w-[220px] truncate text-[12.5px] font-semibold text-ink group-hover:text-brand-600">{{ $client->name }}</p>
-                                        <p class="max-w-[220px] truncate text-[10.5px] text-muted">{{ $client->company ?: 'Tanpa perusahaan' }}</p>
-                                    </div>
-                                </a>
-                            </td>
-                            <td class="hidden px-5 py-3.5 md:table-cell">
-                                @if ($client->whatsapp)
-                                    <p class="text-[11.5px] font-medium text-subtle">{{ $client->whatsapp }}</p>
-                                @else
-                                    <p class="text-[10.5px] text-faint">Belum ada nomor</p>
-                                @endif
-                                @if ($client->whatsappUrl())
-                                    <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#216E4E] hover:underline">
-                                        <x-icon name="message" class="h-2.5 w-2.5" />
-                                        Hubungi WA
-                                    </a>
-                                @endif
-                                <p class="max-w-[180px] truncate text-[10.5px] text-muted">{{ $client->email ?: 'Tanpa email' }}</p>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                <x-status-badge type="source" :status="$client->source" />
-                            </td>
-                            <td class="px-5 py-3.5" data-tour="client-status">
-                                <x-status-badge type="client" :status="$client->status" />
-                            </td>
-                            <td class="px-5 py-3.5">
-                                @if ($client->next_follow_up_date)
-                                    <div class="flex flex-col gap-0.5">
-                                        <span class="text-[11.5px] {{ $client->isOverdue() ? 'font-semibold text-[#AE2E24]' : 'font-medium text-subtle' }}">
-                                            {{ $client->next_follow_up_date->translatedFormat('d M Y') }}
-                                        </span>
-                                        @if ($client->isOverdue())
-                                            <span class="flex items-center gap-1 text-[9.5px] font-semibold text-[#AE2E24]">
-                                                <x-icon name="alert-circle" class="h-2.5 w-2.5" />
-                                                Terlambat {{ (int) $client->next_follow_up_date->diffInDays(today()) }} hari
-                                            </span>
-                                        @else
-                                            <span class="text-[9.5px] text-faint">{{ $client->next_follow_up_date->translatedFormat('l') }}</span>
-                                        @endif
-                                    </div>
-                                @else
-                                    <span class="text-[10.5px] text-faint">Belum dijadwalkan</span>
-                                @endif
-                            </td>
-                            <td class="hidden px-5 py-3.5 sm:table-cell">
-                                <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-subtle">
-                                    <x-icon name="folder" class="h-3.5 w-3.5 text-faint" />
-                                    {{ $client->projects_count }}
-                                </span>
-                            </td>
-                            <td class="px-5 py-3.5 text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    @if ($client->whatsappUrl())
-                                        <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="icon-btn text-[#216E4E]" title="Hubungi WA" aria-label="Hubungi WA">
-                                            <x-icon name="message" class="h-4 w-4" />
-                                        </a>
-                                    @endif
-                                    <a href="{{ route('clients.show', $client) }}" class="icon-btn" title="Buka klien" aria-label="Buka klien">
-                                        <x-icon name="chevron-right" class="h-4 w-4" />
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7">
-                                <x-empty-state icon="users" title="Belum ada klien yang cocok" description="Ubah filter pencarian atau tambahkan klien baru untuk mulai membangun pipeline.">
-                                    <a href="{{ route('clients.create') }}" class="btn-secondary btn-sm">Tambah klien</a>
-                                </x-empty-state>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
+        @empty
+            <x-empty-state icon="users" title="Tidak ada klien di sini" description="Ubah pencarian atau saringan, atau tambahkan klien baru.">
+                <a href="{{ route('clients.create') }}" class="btn-secondary btn-sm">Tambah klien</a>
+            </x-empty-state>
+        @endforelse
         @if ($clients->hasPages())
-            <div class="border-t border-line-soft px-5 py-3">
-                {{ $clients->links() }}
-            </div>
+            <div class="border-t border-line-soft px-3 py-3">{{ $clients->links() }}</div>
         @endif
     </div>
-</div>
+
+    <x-bulk.bar :action="route('clients.bulk')" noun="klien">
+        <button type="button" class="btn-primary" @click="ask = 'perbarui'">Perbarui</button>
+        @if (auth()->user()->isAdmin())
+            <button type="button" class="btn-secondary" @click="ask = 'hapus'" aria-label="Hapus"><x-icon name="trash" class="h-4 w-4 text-[var(--danger-text)]" /><span class="hidden sm:inline">Hapus</span></button>
+        @endif
+        <x-slot:dialogs>
+            <x-bulk.dialog name="perbarui" title="Perbarui" noun="klien" submit="Simpan">
+                <div>
+                    <label for="bulk-note" class="label">Catat obrolan (opsional)</label>
+                    <textarea id="bulk-note" name="note" rows="2" maxlength="5000" class="textarea min-h-[72px]" placeholder="Contoh: Dikirimi ucapan tahun baru"></textarea>
+                </div>
+                <x-bulk.choices name="interest" label="Seberapa tertarik?" :options="['' => 'Tetap'] + \App\Models\Client::INTERESTS" />
+                <x-bulk.choices name="schedule" label="Ingatkan lagi" :options="['' => 'Tetap'] + \App\Http\Controllers\BulkActionController::CLIENT_SCHEDULES" />
+            </x-bulk.dialog>
+            @if (auth()->user()->isAdmin())
+                <x-bulk.dialog name="hapus" title="Hapus" noun="klien" submit="Hapus" danger description="Terhapus permanen. Klien yang punya proyek, penawaran, atau tagihan akan dilewati." />
+            @endif
+        </x-slot:dialogs>
+    </x-bulk.bar>
+</x-bulk.scope>
 @endsection

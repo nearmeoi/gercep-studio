@@ -11,7 +11,7 @@
                 <x-icon name="list-checks" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Detail tugas</h2>
-                    <p class="text-[11px] text-muted">Tugas akan muncul pada fase yang dipilih.</p>
+                    <p class="text-xs text-muted">Tugas akan muncul pada fase yang dipilih.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -37,8 +37,8 @@
                     </div>
                 </div>
                 <div class="rounded-lg border border-line-soft bg-[#FAFBFC] p-3.5">
-                    <p class="text-[10.5px] font-semibold text-subtle">Progres otomatis</p>
-                    <p class="mt-1 text-[10.5px] leading-5 text-muted">Persentase proyek dihitung dari jumlah tugas berstatus Done dibagi total tugas. Menandai tugas ini sebagai Done langsung memperbarui progres proyek dan laporan mingguan.</p>
+                    <p class="text-xs font-semibold text-subtle">Progres otomatis</p>
+                    <p class="mt-1 text-xs leading-5 text-muted">Persentase proyek dihitung dari jumlah tugas berstatus Done dibagi total tugas. Menandai tugas ini sebagai Done langsung memperbarui progres proyek dan laporan mingguan.</p>
                 </div>
             </div>
         </section>
@@ -48,7 +48,7 @@
                 <div class="border-b border-line-soft px-5 py-4">
                     <h2 class="card-title">Riwayat</h2>
                 </div>
-                <dl class="grid gap-3 px-5 py-4 text-[11.5px] sm:grid-cols-3">
+                <dl class="grid gap-3 px-5 py-4 text-xs sm:grid-cols-3">
                     <div>
                         <dt class="text-faint">Dibuat</dt>
                         <dd class="mt-0.5 font-medium text-ink">{{ $task->created_at->translatedFormat('d M Y, H:i') }}</dd>
@@ -72,7 +72,7 @@
                 <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Penugasan</h2>
-                    <p class="text-[11px] text-muted">PIC dan status pekerjaan.</p>
+                    <p class="text-xs text-muted">PIC dan status pekerjaan.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -106,8 +106,8 @@
 
         @if ($isEdit && auth()->user()->isAdmin())
             <section class="card p-4">
-                <p class="text-[11px] font-semibold text-ink">Zona berbahaya</p>
-                <p class="mt-1 text-[10.5px] leading-4 text-muted">Tugas akan dihapus permanen dan progres proyek dihitung ulang.</p>
+                <p class="text-xs font-semibold text-ink">Zona berbahaya</p>
+                <p class="mt-1 text-xs leading-4 text-muted">Tugas akan dihapus permanen dan progres proyek dihitung ulang.</p>
                 <div class="mt-3">
                     <x-confirm-form
                         :action="route('tasks.destroy', $task)"

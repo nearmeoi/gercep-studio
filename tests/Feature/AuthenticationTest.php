@@ -17,33 +17,15 @@ class AuthenticationTest extends TestCase
         $this->get(route('projects.index'))->assertRedirect(route('login'));
     }
 
-    public function test_login_page_shows_google_and_employee_code_form(): void
+    public function test_login_page_only_offers_employee_code(): void
     {
-        $response = $this->get(route('login'));
-
-        $response->assertOk();
-        $response->assertSeeInOrder([
-            'Masuk ke akun Anda',
-            'Login dengan Google',
-            'id="employee_code"',
-        ], false);
-        $response->assertSee('Masuk');
-        $response->assertSee('GercepTech 2026');
-    }
-
-    public function test_google_button_stays_visible_and_explains_when_not_configured(): void
-    {
-        config()->set('services.google.client_id', null);
-        config()->set('services.google.client_secret', null);
-
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Login dengan Google')
-            ->assertSee('Login Google belum tersedia');
+            ->assertSeeInOrder(['Masuk ke akun Anda', 'id="employee_code"', 'id="password"'], false)
+            ->assertSee('GercepTech '.date('Y'))
+            ->assertDontSee('Google');
 
-        $this->get(route('auth.google'))
-            ->assertRedirect(route('login'))
-            ->assertSessionHas('info');
+        $this->get('/auth/google')->assertNotFound();
     }
 
     public function test_user_can_login_with_employee_code_and_password(): void

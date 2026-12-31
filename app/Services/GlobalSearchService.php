@@ -2,16 +2,21 @@
 
 namespace App\Services;
 
+use App\Models\Asset;
 use App\Models\Client;
+use App\Models\Contract;
+use App\Models\Invoice;
 use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Models\Quote;
 use App\Models\Relation;
 use App\Models\Revision;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\ModuleRegistry;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class GlobalSearchService
@@ -47,8 +52,12 @@ class GlobalSearchService
         $groups = [
             $this->menuGroup($user, $term),
             $this->projectGroup($term, $user),
-            $this->clientGroup($term),
-            $this->relationGroup($term),
+            $user->hasModule('sales') ? $this->clientGroup($term) : null,
+            $user->hasModule('relations') ? $this->relationGroup($term) : null,
+            $user->hasModule('sales') ? $this->quoteGroup($term) : null,
+            $user->hasModule('assets') ? $this->assetGroup($term) : null,
+            $user->isFinanceTeam() ? $this->invoiceGroup($term) : null,
+            $user->hasModule('contracts') ? $this->contractGroup($term) : null,
         ];
 
         if ($user->isAdmin()) {
@@ -104,7 +113,7 @@ class GlobalSearchService
                 $haystack = mb_strtolower($item['label'].' '.$item['meta'].' '.$item['badge']);
 
                 return str_contains($haystack, $needle);
-            });
+            })->sortBy(fn (array $item): int => str_contains(mb_strtolower($item['label']), $needle) ? 0 : 1);
         }
 
         return $this->makeGroup('menu', 'Menu & fungsi', $items->values()->all());
@@ -124,11 +133,11 @@ class GlobalSearchService
                 $module['label'],
                 $module['description'],
                 'Modul',
-                route($module['route']),
+                $module['url'],
                 $module['icon'],
             );
 
-            foreach ($registry->sidebarItems($module, $user, request()) as $sidebar) {
+            foreach ($registry->pages($module, $user, request()) as $sidebar) {
                 if ($sidebar['route'] === $module['route'] && $sidebar['params'] === []) {
                     continue;
                 }
@@ -144,14 +153,14 @@ class GlobalSearchService
             }
         }
 
-        foreach ($registry->accountItems($user) as $account) {
+        foreach ($registry->actions($user) as $action) {
             $items[] = $this->item(
-                'account-'.Str::slug($account['label']),
-                $account['label'],
-                $account['description'],
-                'Akun',
-                $account['url'],
-                $account['icon'],
+                'action-'.Str::slug($action['label']),
+                $action['label'],
+                'Fungsi cepat',
+                'Fungsi',
+                $action['url'],
+                $action['icon'],
             );
         }
 
@@ -187,6 +196,7 @@ class GlobalSearchService
     private function clientGroup(string $term): ?array
     {
         $clients = Client::query()
+            ->withSalesCounts()
             ->search($term)
             ->latest('updated_at')
             ->limit(self::GROUP_LIMIT)
@@ -198,8 +208,8 @@ class GlobalSearchService
                 $client->name,
                 $this->meta([
                     $client->company,
-                    $client->status_label,
-                    $client->prospective_project_name,
+                    Client::GROUPS[$client->group()],
+                    $client->interest_label,
                 ]),
                 'Klien',
                 route('clients.show', $client),
@@ -232,6 +242,68 @@ class GlobalSearchService
                 'link',
             );
         })->all());
+    }
+
+    private function quoteGroup(string $term): ?array
+    {
+        return $this->makeGroup('quotes', 'Penawaran', $this->documentMatches(Quote::query(), $term)
+            ->map(fn (Quote $quote) => $this->item(
+                'quote-'.$quote->id,
+                $quote->title,
+                $this->meta([$quote->number, $quote->client->company ?: $quote->client->name, Quote::STATUSES[$quote->status]]),
+                'Penawaran',
+                route('quotes.show', $quote),
+                'file-text',
+            ))->all());
+    }
+
+    private function assetGroup(string $term): ?array
+    {
+        return $this->makeGroup('assets', 'Inventaris', Asset::query()->with('holder:id,name')
+            ->whereAny(['code', 'name', 'serial_number'], 'like', '%'.addcslashes($term, '%_\\').'%')
+            ->limit(self::GROUP_LIMIT)
+            ->get()
+            ->map(fn (Asset $asset) => $this->item('asset-'.$asset->id, $asset->name, $this->meta([$asset->code, $asset->holder?->name]), 'Inventaris', route('assets.show', $asset), 'package'))
+            ->all());
+    }
+
+    private function contractGroup(string $term): ?array
+    {
+        return $this->makeGroup('contracts', 'Kontrak', Contract::query()
+            ->whereAny(['number', 'title', 'party_name'], 'like', '%'.addcslashes($term, '%_\\').'%')
+            ->limit(self::GROUP_LIMIT)
+            ->get()
+            ->map(fn (Contract $contract) => $this->item('contract-'.$contract->id, $contract->title, $this->meta([$contract->number, $contract->party_name]), 'Kontrak', route('contracts.show', $contract), 'file-text'))
+            ->all());
+    }
+
+    private function invoiceGroup(string $term): ?array
+    {
+        return $this->makeGroup('invoices', 'Tagihan', $this->documentMatches(Invoice::query(), $term)
+            ->map(fn (Invoice $invoice) => $this->item(
+                'invoice-'.$invoice->id,
+                $invoice->title,
+                $this->meta([$invoice->number, $invoice->client->company ?: $invoice->client->name, Invoice::DISPLAY_STATUSES[$invoice->display_status]]),
+                'Tagihan',
+                route('finance.invoices.show', $invoice),
+                'receipt',
+            ))->all());
+    }
+
+    /** Pencarian yang sama untuk tagihan dan penawaran: nomor, judul, atau klien. */
+    private function documentMatches(Builder $query, string $term): Collection
+    {
+        $like = $this->like($term);
+
+        return $query
+            ->with('client:id,name,company')
+            ->where(fn (Builder $query) => $query
+                ->whereLike('number', $like)
+                ->orWhereLike('title', $like)
+                ->orWhereHas('client', fn (Builder $client) => $client->whereLike('name', $like)->orWhereLike('company', $like)))
+            ->latest('issue_date')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
     }
 
     private function taskGroup(string $term, User $user): ?array
@@ -282,7 +354,7 @@ class GlobalSearchService
             ->limit(self::GROUP_LIMIT)
             ->get();
 
-        return $this->makeGroup('milestones', 'Milestone', $milestones->map(function (Milestone $milestone) {
+        return $this->makeGroup('milestones', 'Tahap', $milestones->map(function (Milestone $milestone) {
             return $this->item(
                 'milestone-'.$milestone->id,
                 $milestone->title,
@@ -291,7 +363,7 @@ class GlobalSearchService
                     $milestone->due_date?->translatedFormat('d M Y'),
                     $milestone->is_completed ? 'Selesai' : 'Belum selesai',
                 ]),
-                'Milestone',
+                'Tahap',
                 route('projects.show', $milestone->project_id).'#milestone',
                 'flag',
             );

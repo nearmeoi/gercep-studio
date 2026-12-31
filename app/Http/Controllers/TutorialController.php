@@ -20,19 +20,19 @@ class TutorialController extends Controller
         ]);
 
         $user = $request->user();
-        $visibleIds = array_column($this->tutorial->stepsFor($user), 'id');
+        $visibleIds = array_column($this->tutorial->steps(), 'id');
 
         if (! in_array($data['step'], $visibleIds, true)) {
             throw ValidationException::withMessages([
-                'step' => 'Langkah tutorial tidak valid untuk akun ini.',
+                'step' => 'Langkah tutorial tidak valid.',
             ]);
         }
 
         $replay = (bool) $request->session()->get('tutorial_replay', false);
         $direction = $data['direction'] ?? 'next';
         $next = $direction === 'back'
-            ? $this->tutorial->previousStep($user, $data['step'])
-            : $this->tutorial->nextStep($user, $data['step']);
+            ? $this->tutorial->neighbour($data['step'], -1)
+            : $this->tutorial->neighbour($data['step'], 1);
 
         if ($replay) {
             $request->session()->put('tutorial_replay_step', $next['id'] ?? $data['step']);
@@ -56,11 +56,11 @@ class TutorialController extends Controller
         ]);
 
         $user = $request->user();
-        $visibleIds = array_column($this->tutorial->stepsFor($user), 'id');
+        $visibleIds = array_column($this->tutorial->steps(), 'id');
 
         if (! in_array($data['step'], $visibleIds, true)) {
             throw ValidationException::withMessages([
-                'step' => 'Langkah tutorial tidak valid untuk akun ini.',
+                'step' => 'Langkah tutorial tidak valid.',
             ]);
         }
 
@@ -84,25 +84,16 @@ class TutorialController extends Controller
 
     public function replay(Request $request): RedirectResponse
     {
-        $user = $request->user();
-        $steps = $this->tutorial->stepsFor($user);
-
-        if ($steps === []) {
-            return redirect()->route('portal');
-        }
-
         $request->session()->put('tutorial_replay', true);
         $request->session()->forget('tutorial_replay_step');
 
-        $url = $steps[0]['url'] ?? route('portal');
-
-        return redirect()->to($url ?? route('portal'));
+        return redirect()->route('dashboard');
     }
 
     public function stopReplay(Request $request): RedirectResponse
     {
         $request->session()->forget(['tutorial_replay', 'tutorial_replay_step']);
 
-        return redirect()->back(fallback: route('portal'));
+        return redirect()->back(fallback: route('dashboard'));
     }
 }
