@@ -51,7 +51,7 @@
         .agree .party { display: grid; grid-template-columns: 110px 1fr; gap: 3px 12px; margin-top: 10px; break-inside: avoid; }
         .agree .party span:nth-child(odd) { color: #6c608a; }
         .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; text-align: center; break-inside: avoid; }
-        .stamp-box { display: flex; align-items: center; justify-content: center; width: 104px; height: 76px; margin: 12px auto; border: 1px dashed #a897c6; border-radius: 6px; font-size: 10.5px; line-height: 1.4; color: #6c608a; }
+        .sign .space { height: 100px; }
         .sign .name { border-top: 1px solid #241642; padding-top: 5px; font-weight: 600; }
         .sign .name small { display: block; font-weight: 400; color: #4f426d; }
     </style>
@@ -82,7 +82,7 @@
             @foreach ($parties as $label => $party)
                 <div>
                     <b>{{ $label }}</b>
-                    <div class="stamp-box">Meterai<br>Rp10.000</div>
+                    <div class="space"></div>
                     <div class="name">{{ $party['name'] }}@if ($party['company'])<small>{{ $party['company'] }}</small>@endif</div>
                 </div>
             @endforeach

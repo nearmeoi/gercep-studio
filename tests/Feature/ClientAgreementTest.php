@@ -46,7 +46,8 @@ class ClientAgreementTest extends TestCase
             ->assertSee('Halaman katalog')->assertSee('sepuluh juta rupiah')->assertSee('Uang muka 50%. Garansi 3 bulan.')
             ->assertSee('Hak dan Kewajiban Pihak Pertama')->assertSee('Hak dan Kewajiban Pihak Kedua')
             ->assertDontSee('987.654');
-        $this->assertSame(2, substr_count($page->getContent(), 'Meterai<br>'));
+        $this->assertSame(2, substr_count($page->getContent(), 'class="space"'));
+        $page->assertDontSee('Rp10.000');
 
         $this->get(route('projects.archive', $contract->project))->assertSee($contract->number)->assertSee('perlu ditandatangani');
 
