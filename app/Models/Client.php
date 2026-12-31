@@ -137,6 +137,12 @@ class Client extends Model
         return $this->hasMany(Project::class)->latest('start_date')->latest('id');
     }
 
+    /** Transaksi pembayaran komisi referral klien ini. */
+    public function commissionEntries(): HasMany
+    {
+        return $this->hasMany(FinanceEntry::class, 'commission_client_id');
+    }
+
     public function quotes(): HasMany
     {
         return $this->hasMany(Quote::class)->latest('issue_date')->latest('id');

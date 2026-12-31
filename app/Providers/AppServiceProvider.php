@@ -50,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('module.projects', fn (User $user): bool => true);
         Gate::define('module.archive', fn (User $user): bool => true);
         Gate::define('module.finance', fn (User $user): bool => $user->isFinanceTeam());
+        Gate::define('reopen-payroll', fn (User $user): bool => $user->isAdmin());
         Gate::define('manage-company', fn (User $user): bool => $user->isAdmin());
         Gate::define('module.users', fn (User $user): bool => $user->isAdmin());
     }

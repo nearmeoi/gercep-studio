@@ -10,6 +10,7 @@ use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ClientController extends Controller
@@ -123,7 +124,11 @@ class ClientController extends Controller
     {
         $this->authorize('update', $client);
 
-        $data = $this->normalizeCommissionData($request->validated());
+        $data = $this->normalizeCommissionData($request->validated(), $client);
+
+        if ($data['source'] === Client::SOURCE_DIRECT && $client->commissionEntries()->exists()) {
+            throw ValidationException::withMessages(['source' => 'Komisi klien ini sudah pernah dibayar, jadi sumbernya tidak bisa diubah menjadi Direct.']);
+        }
 
         if ($client->commission_proof_path && $data['source'] === Client::SOURCE_DIRECT) {
             PrivateStorage::disk()->delete($client->commission_proof_path);
@@ -144,6 +149,10 @@ class ClientController extends Controller
             return back()->with('error', 'Klien masih memiliki proyek terhubung. Hapus atau pindahkan proyek terlebih dahulu.');
         }
 
+        if ($client->commissionEntries()->exists()) {
+            return back()->with('error', 'Komisi klien ini sudah tercatat di keuangan, jadi datanya perlu disimpan.');
+        }
+
         if ($client->quotes()->exists() || $client->invoices()->exists()) {
             return back()->with('error', 'Klien masih memiliki penawaran atau tagihan, jadi riwayatnya perlu disimpan. Tandai klien sebagai Gagal bila sudah tidak aktif.');
         }
@@ -154,11 +163,12 @@ class ClientController extends Controller
             ->with('success', 'Klien berhasil dihapus.');
     }
 
-    private function normalizeCommissionData(array $data): array
+    private function normalizeCommissionData(array $data, ?Client $client = null): array
     {
         if ($data['source'] === Client::SOURCE_REFERRAL) {
             $data['commission_rate'] = $data['commission_rate'] ?? 10;
-            $data['commission_status'] = $data['commission_status'] ?? Client::COMMISSION_BELUM;
+            // Status bayar hanya diubah dari halaman Komisi referral.
+            $data['commission_status'] = $client?->commission_status ?? Client::COMMISSION_BELUM;
         } else {
             $data['relation_id'] = null;
             $data['referral_code'] = null;

@@ -141,6 +141,11 @@ class Project extends Model
         return $this->hasMany(Invoice::class)->latest('issue_date')->latest('id');
     }
 
+    public function bills(): HasMany
+    {
+        return $this->hasMany(Bill::class)->latest('due_date');
+    }
+
     /** Penawaran yang menjadi dasar proyek ini. */
     public function quote(): HasOne
     {

@@ -6,7 +6,10 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseClaimController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\Finance\BillController;
+use App\Http\Controllers\Finance\ClaimApprovalController;
 use App\Http\Controllers\Finance\FinanceAccountController;
 use App\Http\Controllers\Finance\FinanceCategoryController;
 use App\Http\Controllers\Finance\FinanceDashboardController;
@@ -14,9 +17,13 @@ use App\Http\Controllers\Finance\FinanceProjectController;
 use App\Http\Controllers\Finance\FinanceReserveController;
 use App\Http\Controllers\Finance\FinanceTransactionController;
 use App\Http\Controllers\Finance\InvoiceController;
+use App\Http\Controllers\Finance\PayrollController;
+use App\Http\Controllers\Finance\RecurringExpenseController;
+use App\Http\Controllers\Finance\ReportController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\MilestoneController;
+use App\Http\Controllers\PayslipController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectBoardController;
 use App\Http\Controllers\ProjectCalendarController;
@@ -35,6 +42,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamCalendarController;
 use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\GenerateRecurringBills;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -228,8 +236,15 @@ Route::middleware('auth')->group(function () {
     Route::post('arsip', [ArchiveController::class, 'store'])
         ->name('archive.store');
 
+    // Pengajuan biaya dan slip gaji milik sendiri
+    Route::get('pengajuan-biaya', [ExpenseClaimController::class, 'index'])->name('claims.index');
+    Route::post('pengajuan-biaya', [ExpenseClaimController::class, 'store'])->middleware('throttle:20,1')->name('claims.store');
+    Route::delete('pengajuan-biaya/{claim}', [ExpenseClaimController::class, 'destroy'])->name('claims.destroy');
+    Route::get('pengajuan-biaya/{claim}/bukti', [ExpenseClaimController::class, 'proof'])->name('claims.proof');
+    Route::get('slip-gaji/{item}', PayslipController::class)->name('payslips.show');
+
     // Module — Keuangan (finance team only)
-    Route::middleware('can:view-finance')
+    Route::middleware(['can:view-finance', GenerateRecurringBills::class])
         ->prefix('keuangan')
         ->name('finance.')
         ->group(function () {
@@ -283,6 +298,36 @@ Route::middleware('auth')->group(function () {
                 Route::post('tagihan/{invoice}/kirim', [InvoiceController::class, 'send'])->name('invoices.send');
                 Route::post('tagihan/{invoice}/batal', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
                 Route::post('tagihan/{invoice}/bayar', [InvoiceController::class, 'pay'])->name('invoices.pay');
+
+                Route::get('biaya-rutin', [RecurringExpenseController::class, 'index'])->name('recurring.index');
+                Route::post('biaya-rutin', [RecurringExpenseController::class, 'store'])->name('recurring.store');
+                Route::put('biaya-rutin/{expense}', [RecurringExpenseController::class, 'update'])->name('recurring.update');
+                Route::delete('biaya-rutin/{expense}', [RecurringExpenseController::class, 'destroy'])->name('recurring.destroy');
+
+                Route::resource('tagihan-vendor', BillController::class)
+                    ->parameters(['tagihan-vendor' => 'bill'])
+                    ->names('bills');
+                Route::post('tagihan-vendor/{bill}/bayar', [BillController::class, 'pay'])->name('bills.pay');
+
+                Route::get('pengajuan', [ClaimApprovalController::class, 'index'])->name('claims.index');
+                Route::patch('pengajuan/{claim}', [ClaimApprovalController::class, 'decide'])->name('claims.decide');
+                Route::post('pengajuan/{claim}/bayar', [ClaimApprovalController::class, 'pay'])->name('claims.pay');
+
+                Route::get('penggajian', [PayrollController::class, 'index'])->name('payroll.index');
+                Route::post('penggajian', [PayrollController::class, 'store'])->name('payroll.store');
+                Route::put('penggajian/gaji-tetap', [PayrollController::class, 'updateSalaries'])->name('payroll.salaries');
+                Route::get('penggajian/{run}', [PayrollController::class, 'show'])->name('payroll.show');
+                Route::put('penggajian/{run}', [PayrollController::class, 'update'])->name('payroll.update');
+                Route::delete('penggajian/{run}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
+                Route::post('penggajian/{run}/bayar', [PayrollController::class, 'pay'])->name('payroll.pay');
+                Route::post('penggajian/{run}/batalkan', [PayrollController::class, 'reopen'])->middleware('can:reopen-payroll')->name('payroll.reopen');
+                Route::delete('penggajian/{run}/anggota/{item}', [PayrollController::class, 'destroyItem'])->name('payroll.items.destroy');
+
+                Route::get('laporan', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
+                Route::get('laporan/arus-kas', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
+                Route::get('anggaran', [ReportController::class, 'budget'])->name('budget');
+                Route::put('anggaran', [ReportController::class, 'updateBudget'])->name('budget.update');
+                Route::post('anggaran/salin', [ReportController::class, 'copyBudget'])->name('budget.copy');
 
                 Route::post('cadangan', [FinanceReserveController::class, 'store'])
                     ->name('reserves.store');

@@ -198,6 +198,16 @@
                                         <x-field-error name="commission_paid_date" />
                                     </div>
                                     <div class="xl:col-span-2">
+                                        <label for="account_id_{{ $client->id }}" class="label">Dibayar dari</label>
+                                        <select id="account_id_{{ $client->id }}" name="account_id" class="select">
+                                            <option value="">Jangan catat transaksi</option>
+                                            @foreach ($accounts as $account)
+                                                <option value="{{ $account->id }}">{{ $account->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <x-field-error name="account_id" />
+                                    </div>
+                                    <div class="xl:col-span-2">
                                         <label for="project_value_{{ $client->id }}" class="label">Perkiraan nilai</label>
                                         <input id="project_value_{{ $client->id }}" name="project_value" type="number" min="0" step="1000" value="{{ $client->project_value }}" class="input @error('project_value') border-danger @enderror">
                                         <x-field-error name="project_value" />

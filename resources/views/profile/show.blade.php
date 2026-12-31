@@ -33,6 +33,23 @@
         </dl>
     </section>
 
+    @if ($payslips->isNotEmpty())
+        <section class="card overflow-hidden">
+            <div class="border-b border-line-soft px-5 py-4">
+                <h2 class="card-title">Slip gaji</h2>
+                <p class="mt-0.5 text-xs text-muted">Hanya Anda dan tim keuangan yang bisa membukanya.</p>
+            </div>
+            <div class="divide-y divide-line-soft">
+                @foreach ($payslips as $slip)
+                    <a href="{{ route('payslips.show', $slip) }}" class="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-surface-muted">
+                        <span class="text-[13px] font-semibold text-ink">{{ $slip->run->period_label }}</span>
+                        <span class="inline-flex items-center gap-2 text-xs text-muted">Dibayar {{ $slip->run->paid_date->translatedFormat('d M Y') }}<x-icon name="chevron-right" class="h-3.5 w-3.5 text-faint" /></span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <section class="card">
         <div class="border-b border-line-soft px-5 py-4">
             <h2 class="card-title">Ganti password</h2>

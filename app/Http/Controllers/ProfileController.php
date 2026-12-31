@@ -11,7 +11,10 @@ class ProfileController extends Controller
 {
     public function show(Request $request): View
     {
-        return view('profile.show', ['user' => $request->user()]);
+        return view('profile.show', [
+            'user' => $request->user(),
+            'payslips' => $request->user()->payrollItems()->published()->with('run')->limit(12)->get(),
+        ]);
     }
 
     public function updatePassword(Request $request): RedirectResponse

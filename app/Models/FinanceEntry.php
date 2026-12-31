@@ -39,6 +39,10 @@ class FinanceEntry extends Model
         'percentage',
         'account_id',
         'invoice_id',
+        'bill_id',
+        'expense_claim_id',
+        'payroll_item_id',
+        'commission_client_id',
         'proof_path',
         'proof_name',
         'created_by',
@@ -59,6 +63,8 @@ class FinanceEntry extends Model
         $sync = function (FinanceEntry $entry): void {
             $ids = array_unique(array_filter([$entry->invoice_id, $entry->getOriginal('invoice_id')]));
             Invoice::query()->whereKey($ids)->get()->each->syncPaidAmount();
+            $entry->bill?->syncPayments();
+            $entry->claim?->syncPayments();
         };
 
         static::saved($sync);
@@ -80,6 +86,27 @@ class FinanceEntry extends Model
         return $this->belongsTo(Invoice::class);
     }
 
+    public function bill(): BelongsTo
+    {
+        return $this->belongsTo(Bill::class);
+    }
+
+    public function claim(): BelongsTo
+    {
+        return $this->belongsTo(ExpenseClaim::class, 'expense_claim_id');
+    }
+
+    public function payrollItem(): BelongsTo
+    {
+        return $this->belongsTo(PayrollItem::class);
+    }
+
+    /** Gaji dan komisi dibatalkan dari halamannya, bukan dihapus satu per satu. */
+    public function isLockedToSource(): bool
+    {
+        return $this->payroll_item_id !== null || $this->commission_client_id !== null;
+    }
+
     /** Uang yang benar-benar bergerak, tetapi belum dipasangkan ke rekening. */
     public function scopeWithoutAccount(Builder $query): Builder
     {
@@ -96,6 +123,10 @@ class FinanceEntry extends Model
     {
         return match (true) {
             $this->invoice_id !== null => ['label' => 'Tagihan', 'url' => route('finance.invoices.show', $this->invoice_id)],
+            $this->bill_id !== null => ['label' => 'Tagihan vendor', 'url' => route('finance.bills.show', $this->bill_id)],
+            $this->expense_claim_id !== null => ['label' => 'Pengajuan biaya', 'url' => route('finance.claims.index', ['status' => ExpenseClaim::STATUS_DIBAYAR])],
+            $this->payroll_item_id !== null => ['label' => 'Penggajian', 'url' => route('finance.payroll.show', $this->payrollItem->payroll_run_id)],
+            $this->commission_client_id !== null => ['label' => 'Komisi referral', 'url' => route('referrals.index')],
             default => null,
         };
     }

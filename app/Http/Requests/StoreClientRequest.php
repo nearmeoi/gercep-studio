@@ -51,7 +51,7 @@ class StoreClientRequest extends FormRequest
             'referred_by' => ['nullable', 'required_if:source,referral', 'string', 'max:120'],
             'commission_eligible_to' => ['nullable', 'required_if:source,referral', 'string', 'max:120'],
             'commission_rate' => ['nullable', 'required_if:source,referral', 'numeric', 'min:0', 'max:100'],
-            'commission_status' => ['nullable', 'required_if:source,referral', Rule::in(array_keys(Client::COMMISSION_STATUSES))],
+            'commission_status' => ['nullable', Rule::in(array_keys(Client::COMMISSION_STATUSES))],
             'project_value' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'next_follow_up_date' => ['nullable', 'date'],
         ];
@@ -66,7 +66,6 @@ class StoreClientRequest extends FormRequest
             'referred_by.required_if' => 'Nama perujuk wajib diisi untuk klien referral.',
             'commission_eligible_to.required_if' => 'Penerima komisi wajib diisi untuk klien referral.',
             'commission_rate.required_if' => 'Persentase komisi wajib diisi untuk klien referral.',
-            'commission_status.required_if' => 'Status komisi wajib dipilih untuk klien referral.',
         ];
     }
 }

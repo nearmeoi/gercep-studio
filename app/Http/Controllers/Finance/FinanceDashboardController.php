@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Models\Bill;
 use App\Models\FinanceAccount;
 use App\Models\FinanceEntry;
 use App\Models\Invoice;
@@ -62,6 +63,7 @@ class FinanceDashboardController extends Controller
             'categoryBreakdown',
         ) + [
             'accounts' => FinanceAccount::active()->withBalance()->orderBy('name')->get(),
+            'dueBills' => Bill::unpaid()->orderBy('due_date')->limit(5)->get(),
             'unpaidInvoices' => Invoice::unpaid()->with('client:id,name,company')->orderBy('due_date')->limit(5)->get(),
         ]);
     }

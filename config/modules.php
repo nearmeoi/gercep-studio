@@ -24,7 +24,7 @@ return [
             'route' => 'dashboard',
             'gate' => 'module.dashboard',
             'enabled' => true,
-            'routes' => ['dashboard', 'profile.*'],
+            'routes' => ['dashboard', 'profile.*', 'claims.*', 'payslips.*'],
             'sidebar' => [
                 [
                     'label' => 'Ringkasan',
@@ -38,6 +38,12 @@ return [
                     'params' => ['mine' => 1],
                     'icon' => 'check-square',
                     'active' => [],
+                ],
+                [
+                    'label' => 'Pengajuan biaya',
+                    'route' => 'claims.index',
+                    'icon' => 'receipt',
+                    'active' => ['claims.*'],
                 ],
                 [
                     'label' => 'Profil saya',
@@ -174,15 +180,45 @@ return [
                     'section' => 'Uang masuk & keluar',
                 ],
                 [
+                    'label' => 'Tagihan vendor',
+                    'route' => 'finance.bills.index',
+                    'icon' => 'repeat',
+                    'active' => ['finance.bills.*', 'finance.recurring.*'],
+                ],
+                [
+                    'label' => 'Pengajuan biaya',
+                    'route' => 'finance.claims.index',
+                    'icon' => 'clipboard',
+                    'active' => ['finance.claims.*'],
+                ],
+                [
+                    'label' => 'Penggajian',
+                    'route' => 'finance.payroll.index',
+                    'icon' => 'banknote',
+                    'active' => ['finance.payroll.*'],
+                ],
+                [
                     'label' => 'Transaksi',
                     'route' => 'finance.transactions.index',
                     'icon' => 'list-checks',
                     'active' => ['finance.transactions.*'],
                 ],
                 [
+                    'label' => 'Laporan',
+                    'route' => 'finance.reports.profit-loss',
+                    'section' => 'Analisis',
+                    'icon' => 'chart',
+                    'active' => ['finance.reports.*'],
+                ],
+                [
+                    'label' => 'Anggaran',
+                    'route' => 'finance.budget',
+                    'icon' => 'target',
+                    'active' => ['finance.budget'],
+                ],
+                [
                     'label' => 'Per proyek',
                     'route' => 'finance.projects',
-                    'section' => 'Analisis & pengaturan',
                     'icon' => 'folder',
                     'active' => ['finance.projects'],
                 ],
@@ -237,6 +273,7 @@ return [
         ['label' => 'Proyek baru', 'route' => 'projects.create', 'icon' => 'folder', 'gate' => 'module.projects'],
         ['label' => 'Unggah dokumen', 'route' => 'archive.index', 'params' => ['upload' => 1], 'icon' => 'upload', 'gate' => 'module.archive'],
         ['label' => 'Tagihan baru', 'route' => 'finance.invoices.create', 'icon' => 'receipt', 'gate' => 'manage-finance'],
+        ['label' => 'Ajukan biaya', 'route' => 'claims.index', 'icon' => 'clipboard', 'gate' => 'module.dashboard'],
         ['label' => 'Transaksi baru', 'route' => 'finance.transactions.create', 'icon' => 'wallet', 'gate' => 'manage-finance'],
         ['label' => 'Pengguna baru', 'route' => 'users.create', 'icon' => 'user-plus', 'gate' => 'module.users'],
     ],

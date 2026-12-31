@@ -44,6 +44,9 @@
                                     <div class="flex flex-wrap items-center gap-2">
                                         <p class="text-[13px] font-semibold text-ink">{{ $category->name }}</p>
                                         <span class="badge">{{ $category->kind_label }}</span>
+                                        @if ($category->exclude_from_profit)
+                                            <span class="badge badge-amber">Di luar laba rugi</span>
+                                        @endif
                                     </div>
                                     <p class="mt-1 text-xs text-muted">
                                         {{ number_format($category->entries_count, 0, ',', '.') }} transaksi
@@ -84,6 +87,10 @@
                                     @endforeach
                                 </select>
                                 <button type="submit" class="btn-primary btn-sm">Simpan</button>
+                                <label class="flex items-center gap-2 text-xs text-subtle sm:col-span-3">
+                                    <input type="checkbox" name="exclude_from_profit" value="1" @checked($category->exclude_from_profit) class="h-4 w-4 rounded border-line-strong text-brand-500 focus:ring-brand-300">
+                                    Jangan hitung sebagai laba rugi (modal, pinjaman, cicilan pokok)
+                                </label>
                             </form>
                         </div>
                     @endforeach
@@ -113,6 +120,11 @@
                     </select>
                     <x-field-error name="kind" />
                 </div>
+
+                <label class="flex items-start gap-2 text-xs leading-5 text-subtle">
+                    <input type="checkbox" name="exclude_from_profit" value="1" @checked(old('exclude_from_profit')) class="mt-0.5 h-4 w-4 rounded border-line-strong text-brand-500 focus:ring-brand-300">
+                    Jangan hitung sebagai laba rugi (modal, pinjaman, cicilan pokok)
+                </label>
 
                 <button type="submit" class="btn-primary w-full">
                     <x-icon name="plus" class="h-4 w-4" />

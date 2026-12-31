@@ -43,6 +43,22 @@
             'lunas' => 'badge-green',
             'batal' => 'badge-gray',
         ],
+        'bill' => [
+            'belum' => 'badge-gray',
+            'segera' => 'badge-yellow',
+            'terlambat' => 'badge-red',
+            'lunas' => 'badge-green',
+        ],
+        'claim' => [
+            'diajukan' => 'badge-yellow',
+            'disetujui' => 'badge-blue',
+            'dibayar' => 'badge-green',
+            'ditolak' => 'badge-red',
+        ],
+        'payroll' => [
+            'draft' => 'badge-gray',
+            'dibayar' => 'badge-green',
+        ],
         'quote' => [
             'draft' => 'badge-gray',
             'terkirim' => 'badge-blue',
@@ -60,6 +76,9 @@
         'role' => ['superadmin' => 'Superadmin', 'director' => 'Direktur / Admin', 'finance' => 'Staf Keuangan', 'staff' => 'Staff'],
         'invoice' => \App\Models\Invoice::DISPLAY_STATUSES,
         'quote' => \App\Models\Quote::STATUSES,
+        'bill' => \App\Models\Bill::DISPLAY_STATUSES,
+        'claim' => \App\Models\ExpenseClaim::STATUSES,
+        'payroll' => \App\Models\PayrollRun::STATUSES,
     ];
 
     $class = $classes[$type][$status] ?? 'badge-gray';

@@ -237,9 +237,6 @@
         cursor: pointer;
     }
 
-    html[data-mode="dark"] input[type='date']::-webkit-calendar-picker-indicator {
-        filter: invert(1);
-    }
 }
 
 @layer components {
@@ -433,6 +430,15 @@
     .module-tile {
         @apply flex flex-col items-center gap-1.5 rounded-xl border border-line px-1 py-2.5 text-[11px] font-semibold text-subtle transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300;
     }
+
+    .report-table { @apply w-full border-collapse text-right text-xs tabular-nums; }
+    .report-table th, .report-table td { @apply whitespace-nowrap border-b border-line-soft px-3 py-2.5 font-medium text-subtle; }
+    .report-table tr > :first-child { @apply sticky left-0 bg-surface pl-5 text-left; }
+    .report-table tr > :last-child { @apply pr-5 font-semibold text-ink; }
+    .report-table thead th { @apply font-semibold text-muted; }
+    .report-table .report-heading th { @apply bg-surface-muted pt-3 text-[13px] font-semibold text-ink; }
+    .report-table .report-total > * { @apply font-semibold text-ink; }
+    .report-table .report-grand > * { @apply border-b-0 border-t border-t-line py-3.5 text-[13px] font-bold; }
 
     .icon-tile {
         @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl;

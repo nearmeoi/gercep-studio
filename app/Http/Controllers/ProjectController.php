@@ -246,7 +246,7 @@ class ProjectController extends Controller
     {
         $this->authorize('delete', $project);
 
-        if ($project->financeEntries()->exists() || $project->invoices()->exists()) {
+        if ($project->financeEntries()->exists() || $project->invoices()->exists() || $project->bills()->exists()) {
             return back()->with('error', 'Proyek ini memiliki transaksi atau tagihan sehingga tidak dapat dihapus. Arsipkan proyek agar riwayat keuangannya tetap utuh.');
         }
 

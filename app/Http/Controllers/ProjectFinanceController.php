@@ -88,7 +88,7 @@ class ProjectFinanceController extends Controller
     public function destroyEntry(Project $project, FinanceEntry $entry): RedirectResponse
     {
         $this->authorize('updateFinance', $project);
-        abort_unless($entry->project_id === $project->id, 404);
+        abort_unless($entry->project_id === $project->id && ! $entry->isLockedToSource(), 404);
 
         $entry->delete();
 

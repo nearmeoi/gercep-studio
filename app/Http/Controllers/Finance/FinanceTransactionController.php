@@ -109,6 +109,11 @@ class FinanceTransactionController extends Controller
     {
         $projectId = $entry->project_id;
         $source = $entry->source();
+
+        if ($entry->isLockedToSource()) {
+            return redirect($source['url'])->with('error', self::LINKED_MESSAGE);
+        }
+
         $entry->delete();
 
         // Dihapus dari halaman dokumennya: kembali ke sana.

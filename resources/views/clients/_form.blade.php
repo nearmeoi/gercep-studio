@@ -224,15 +224,6 @@
                     </div>
                     <p class="mt-1 text-[11px] leading-4 text-faint">Rate default 10%. Setelah proyek punya nilai kontrak, komisi dihitung dari kontrak tersebut.</p>
                 </div>
-                <div>
-                    <label for="commission_status" class="label">Status komisi</label>
-                    <select id="commission_status" name="commission_status" class="select @error('commission_status') border-danger @enderror">
-                        @foreach (\App\Models\Client::COMMISSION_STATUSES as $key => $label)
-                            <option value="{{ $key }}" @selected(old('commission_status', $client->commission_status ?? 'belum_dibayar') === $key)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                    <x-field-error name="commission_status" />
-                </div>
             </div>
         </section>
 

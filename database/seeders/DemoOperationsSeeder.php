@@ -2,15 +2,22 @@
 
 namespace Database\Seeders;
 
+use App\Models\Bill;
+use App\Models\Budget;
 use App\Models\Client;
+use App\Models\EmployeeSalary;
+use App\Models\ExpenseClaim;
 use App\Models\FinanceAccount;
+use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
 use App\Models\FinanceTransfer;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\Quote;
+use App\Models\RecurringExpense;
 use App\Models\User;
 use App\Services\FinanceService;
+use App\Services\PayrollService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -24,6 +31,50 @@ class DemoOperationsSeeder extends Seeder
         $director = User::query()->where('employee_code', 'DIR-001')->firstOrFail();
 
         $this->finance($finance, $director);
+        $this->costs($director);
+    }
+
+    private function costs(User $director): void
+    {
+        if (Bill::query()->exists() || EmployeeSalary::query()->exists()) {
+            return;
+        }
+
+        $bank = FinanceAccount::query()->orderBy('id')->firstOrFail();
+        $category = fn (string $name): ?int => FinanceCategory::query()->where('name', $name)->value('id');
+
+        foreach ([
+            ['Internet kantor', 'IndiHome', 450000, 'bulanan', 5],
+            ['Hosting dan domain klien', 'Niagahoster', 2400000, 'tahunan', 40],
+        ] as [$title, $vendor, $nominal, $frequency, $days]) {
+            $due = today()->addDays($days);
+            RecurringExpense::create(['title' => $title, 'vendor_name' => $vendor, 'nominal' => $nominal, 'frequency' => $frequency, 'anchor_day' => $due->day, 'next_due_date' => $due, 'finance_category_id' => $category('Operasional'), 'created_by' => $director->id]);
+        }
+
+        RecurringExpense::generateDueBills();
+        Bill::create(['vendor_name' => 'Studio Foto Cahaya', 'title' => 'Foto produk Kopi Nusa', 'nominal' => 1250000, 'due_date' => today()->subDays(2), 'project_id' => Project::query()->where('name', 'Website Kopi Nusa')->value('id'), 'finance_category_id' => $category('Operasional'), 'created_by' => $director->id]);
+
+        $team = User::query()->active()->orderBy('id')->get();
+
+        foreach ($team as $index => $user) {
+            EmployeeSalary::create(['user_id' => $user->id, 'base_salary' => $user->isAdmin() ? 7000000 : 4500000 + $index * 100000, 'allowance' => 300000, 'bank_detail' => 'BCA 98765'.$user->id]);
+        }
+
+        app(PayrollService::class)->open(today()->format('Y-m'), $director);
+
+        $staff = $team->firstWhere('role', User::ROLE_STAFF);
+
+        if ($staff) {
+            ExpenseClaim::create(['user_id' => $staff->id, 'title' => 'Kabel HDMI untuk presentasi', 'nominal' => 185000, 'expense_date' => today()->subDay()]);
+            $approved = ExpenseClaim::create(['user_id' => $staff->id, 'title' => 'Transport ke lokasi klien', 'nominal' => 90000, 'expense_date' => today()->subDays(4)]);
+            $approved->update(['status' => ExpenseClaim::STATUS_DISETUJUI, 'decided_by' => $director->id, 'decided_at' => now()]);
+        }
+
+        foreach (['Operasional' => 3000000, 'Gaji Tim' => 40000000] as $name => $nominal) {
+            if ($id = $category($name)) {
+                Budget::create(['finance_category_id' => $id, 'period' => today()->format('Y-m'), 'nominal' => $nominal]);
+            }
+        }
     }
 
     private function finance(FinanceService $finance, User $director): void

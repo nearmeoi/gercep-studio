@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateReferralCommissionRequest;
 use App\Models\Client;
+use App\Models\FinanceAccount;
 use App\Models\Relation;
+use App\Services\FinanceService;
 use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -42,10 +44,12 @@ class ReferralController extends Controller
             ->orderBy('full_name')
             ->get(['id', 'relation_code', 'full_name', 'company']);
 
-        return view('referrals.index', compact('clients', 'relations', 'filters', 'summary'));
+        $accounts = FinanceAccount::active()->orderBy('id')->get(['id', 'name']);
+
+        return view('referrals.index', compact('clients', 'relations', 'filters', 'summary', 'accounts'));
     }
 
-    public function update(UpdateReferralCommissionRequest $request, Client $client): RedirectResponse
+    public function update(UpdateReferralCommissionRequest $request, Client $client, FinanceService $finance): RedirectResponse
     {
         $this->authorize('update', $client);
 
@@ -61,7 +65,8 @@ class ReferralController extends Controller
             $data['commission_proof_path'] = $request->file('commission_proof')->store('commission-proofs', PrivateStorage::diskName());
         }
 
-        unset($data['commission_proof']);
+        $accountId = $data['account_id'] ?? null;
+        unset($data['commission_proof'], $data['account_id']);
 
         $data['commission_rate'] = $data['commission_rate'] ?? $client->commission_rate ?? 10;
 
@@ -74,6 +79,12 @@ class ReferralController extends Controller
         $client->fill($data);
         $client->syncCommissionPaidAmount();
         $client->save();
+
+        if ($client->commission_status === Client::COMMISSION_BELUM) {
+            $client->commissionEntries()->get()->each->delete();
+        } elseif ($accountId) {
+            $finance->recordCommission($client, (int) $accountId, $request->user());
+        }
 
         return back()->with('success', "Data komisi referral {$client->referral_code} berhasil diperbarui.");
     }

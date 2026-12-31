@@ -29,7 +29,7 @@
 
     <x-finance.summary-cards :summary="$summary" tour="finance-summary" />
 
-    <div class="grid items-start gap-4 lg:grid-cols-2">
+    <div class="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <section class="card overflow-hidden">
             <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                 <h2 class="card-title">Saldo rekening &amp; kas</h2>
@@ -62,6 +62,18 @@
                 <p class="px-5 py-5 text-[13px] leading-5 text-muted">Tidak ada tagihan yang menunggu pembayaran klien.</p>
             @else
                 <x-finance.invoice-rows :invoices="$unpaidInvoices" compact />
+            @endif
+        </section>
+
+        <section class="card overflow-hidden lg:col-span-2 xl:col-span-1">
+            <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                <h2 class="card-title">Harus kita bayar</h2>
+                <a href="{{ route('finance.bills.index') }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Semua tagihan</a>
+            </div>
+            @if ($dueBills->isEmpty())
+                <p class="px-5 py-5 text-[13px] leading-5 text-muted">Tidak ada tagihan vendor yang belum dibayar.</p>
+            @else
+                <x-finance.bill-rows :bills="$dueBills" compact />
             @endif
         </section>
     </div>
@@ -187,9 +199,9 @@
                     </span>
                     <div>
                         <p class="text-[12.5px] font-semibold text-ink">Komisi referral dihitung otomatis</p>
-                        <p class="mt-1 text-xs leading-5 text-muted">Komisi diambil dari data referral klien dan tidak disimpan sebagai transaksi baru, sehingga angkanya selalu konsisten.</p>
-                        <a href="{{ route('clients.index') }}" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
-                            Lihat data klien
+                        <p class="mt-1 text-xs leading-5 text-muted">Laba proyek sudah dipotong komisi. Uangnya baru keluar dari rekening saat komisi ditandai dibayar.</p>
+                        <a href="{{ route('referrals.index') }}" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
+                            Buka komisi referral
                             <x-icon name="arrow-right" class="h-3 w-3" />
                         </a>
                     </div>

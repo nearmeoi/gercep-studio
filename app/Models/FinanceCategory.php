@@ -26,11 +26,22 @@ class FinanceCategory extends Model
     protected $fillable = [
         'name',
         'kind',
+        'exclude_from_profit',
     ];
+
+    protected function casts(): array
+    {
+        return ['exclude_from_profit' => 'boolean'];
+    }
 
     public function entries(): HasMany
     {
         return $this->hasMany(FinanceEntry::class);
+    }
+
+    public function scopeForExpense(Builder $query): Builder
+    {
+        return $query->whereIn('kind', [self::KIND_KELUAR, self::KIND_SEMUA]);
     }
 
     public function scopeOrdered(Builder $query): Builder
