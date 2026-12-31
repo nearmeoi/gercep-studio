@@ -20,11 +20,21 @@ class PortalTest extends TestCase
         $this->get(route('portal'))->assertRedirect(route('login'));
     }
 
-    public function test_old_portal_address_leads_to_the_home_page(): void
+    public function test_portal_shows_a_door_to_each_open_module(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['name' => 'Dewi Lestari']))
             ->get(route('portal'))
-            ->assertRedirect(route('dashboard'));
+            ->assertOk()
+            ->assertSee('Halo, Dewi.')
+            ->assertSeeInOrder(['data-tile="home"', 'data-tile="sales"', 'data-tile="projects"', 'data-tile="company"'], false)
+            ->assertDontSee('data-tile="finance"', false)
+            ->assertDontSee('data-tile="executive"', false);
+
+        $this->actingAs(User::factory()->director()->create())
+            ->get(route('portal'))
+            ->assertOk()
+            ->assertSee('data-tile="finance"', false)
+            ->assertSee('data-tile="executive"', false);
     }
 
     public function test_home_lists_only_my_open_tasks_from_active_projects(): void

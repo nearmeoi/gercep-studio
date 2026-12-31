@@ -17,7 +17,7 @@ class AuthenticatedSessionController extends Controller
     public function create(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('dashboard');
+            return redirect()->route('portal');
         }
 
         return view('auth.login');
@@ -54,8 +54,10 @@ class AuthenticatedSessionController extends Controller
 
         Auth::user()->forceFill(['last_login_at' => now()])->saveQuietly();
 
-        return redirect()->intended(route('dashboard'))
-            ->with('success', 'Selamat datang, '.Auth::user()->name.'.');
+        // Alamat depan tidak dihitung sebagai tujuan khusus, jadi tetap mendarat di portal.
+        $intended = $request->session()->pull('url.intended');
+
+        return redirect()->to($intended && $intended !== route('dashboard') ? $intended : route('portal'));
     }
 
     public function destroy(Request $request): RedirectResponse

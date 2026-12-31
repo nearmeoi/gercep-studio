@@ -39,6 +39,7 @@ return [
                     'icon' => 'check-square',
                     'active' => [],
                     'params' => ['mine' => 1],
+                    'gate' => 'module.projects',
                 ],
                 [
                     'label' => 'Pengajuan biaya',
@@ -49,18 +50,30 @@ return [
             ],
         ],
 
+        'executive' => [
+            'key' => 'executive',
+            'label' => 'Dashboard',
+            'description' => 'Uang, proyek, penjualan, dan tim dalam satu layar.',
+            'icon' => 'chart',
+            'route' => 'executive',
+            'gate' => 'module.executive',
+            'enabled' => true,
+            'routes' => ['executive'],
+            'sidebar' => [],
+        ],
+
         'sales' => [
             'key' => 'sales',
             'label' => 'Penjualan',
             'description' => 'Klien, penawaran, follow-up, dan relasi.',
             'icon' => 'target',
             'route' => 'clients.index',
-            'gate' => 'module.clients',
             'enabled' => true,
             'routes' => ['clients.*', 'quotes.*', 'relations.*', 'referrals.*'],
             'sidebar' => [
                 [
                     'label' => 'Klien',
+                    'gate' => 'module.clients',
                     'icon' => 'users',
                     'badge' => 'overdue',
                     'tabs' => [
@@ -86,6 +99,7 @@ return [
                     'route' => 'quotes.index',
                     'icon' => 'file-text',
                     'active' => ['quotes.*'],
+                    'gate' => 'module.clients',
                 ],
                 [
                     'label' => 'Relasi',
@@ -116,12 +130,12 @@ return [
             'description' => 'Proyek, papan tugas, kalender, dan dokumen.',
             'icon' => 'folder',
             'route' => 'projects.index',
-            'gate' => 'module.projects',
             'enabled' => true,
             'routes' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*', 'team.calendar', 'archive.*'],
             'sidebar' => [
                 [
                     'label' => 'Daftar proyek',
+                    'gate' => 'module.projects',
                     'route' => 'projects.index',
                     'icon' => 'folder',
                     'active' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*'],
@@ -129,6 +143,7 @@ return [
                 ],
                 [
                     'label' => 'Papan tugas',
+                    'gate' => 'module.projects',
                     'icon' => 'columns',
                     'tabs' => [
                         [
@@ -278,12 +293,12 @@ return [
             'description' => 'Absensi, cuti, inventaris, kontrak, dan tim.',
             'icon' => 'building',
             'route' => 'attendances.index',
-            'gate' => 'module.company',
             'enabled' => true,
-            'routes' => ['attendances.*', 'leaves.*', 'assets.*', 'contracts.*', 'users.*', 'company.*'],
+            'routes' => ['attendances.*', 'leaves.*', 'assets.*', 'contracts.*', 'users.*', 'access.*', 'company.*'],
             'sidebar' => [
                 [
                     'label' => 'Kehadiran',
+                    'gate' => 'module.attendance',
                     'icon' => 'clock',
                     'tabs' => [
                         [
@@ -302,6 +317,7 @@ return [
                 ],
                 [
                     'label' => 'Inventaris',
+                    'gate' => 'module.assets',
                     'route' => 'assets.index',
                     'icon' => 'package',
                     'active' => ['assets.*'],
@@ -322,6 +338,13 @@ return [
                             'route' => 'users.index',
                             'icon' => 'users',
                             'active' => ['users.*'],
+                            'gate' => 'module.users',
+                        ],
+                        [
+                            'label' => 'Hak akses',
+                            'route' => 'access.index',
+                            'icon' => 'shield',
+                            'active' => ['access.*'],
                             'gate' => 'module.users',
                         ],
                         [
@@ -346,7 +369,7 @@ return [
         ['label' => 'Unggah dokumen', 'route' => 'archive.index', 'params' => ['upload' => 1], 'icon' => 'upload', 'gate' => 'module.archive'],
         ['label' => 'Tagihan baru', 'route' => 'finance.invoices.create', 'icon' => 'receipt', 'gate' => 'manage-finance'],
         ['label' => 'Ajukan biaya', 'route' => 'claims.index', 'icon' => 'clipboard', 'gate' => 'module.dashboard'],
-        ['label' => 'Ajukan cuti atau izin', 'route' => 'leaves.index', 'icon' => 'sun', 'gate' => 'module.company'],
+        ['label' => 'Ajukan cuti atau izin', 'route' => 'leaves.index', 'icon' => 'sun', 'gate' => 'module.attendance'],
         ['label' => 'Transaksi baru', 'route' => 'finance.transactions.create', 'icon' => 'wallet', 'gate' => 'manage-finance'],
         ['label' => 'Pengguna baru', 'route' => 'users.create', 'icon' => 'user-plus', 'gate' => 'module.users'],
     ],

@@ -7,6 +7,12 @@ use App\Models\User;
 
 class ProjectPolicy
 {
+    public function before(User $user, string $ability): ?bool
+    {
+        // Tim keuangan tetap bisa membuka tab keuangan proyek tanpa modul Proyek.
+        return $user->hasModule('projects') || in_array($ability, ['viewFinance', 'updateFinance'], true) ? null : false;
+    }
+
     public function viewAny(User $user): bool
     {
         return true;

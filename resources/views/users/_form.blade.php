@@ -76,7 +76,7 @@
                         @endforeach
                     </select>
                     <x-field-error name="role" />
-                    <p class="help-text">Staf Keuangan dapat membuka seluruh modul Keuangan, tetapi tidak dapat mengelola akun dan hanya melihat proyek yang diikutinya.</p>
+                    <p class="help-text">Peran menentukan akses awal. Modul per orang diatur di <a href="{{ route('access.index') }}" class="font-semibold text-brand-600">Hak akses</a>{{ $isEdit ? '; mengganti peran mengembalikannya ke bawaan' : '' }}.</p>
                     <p class="help-text">
                         @if (auth()->user()->isSuperadmin())
                             Superadmin dapat mengelola seluruh akun, termasuk akun Superadmin lain.

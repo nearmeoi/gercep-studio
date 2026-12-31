@@ -41,7 +41,7 @@ class AttentionService
 
     private function load(User $user): array
     {
-        $overdueCount = Client::overdueFollowUp()->count();
+        $overdueCount = $user->hasModule('sales') ? Client::overdueFollowUp()->count() : 0;
         $revisionCount = $this->newRevisions($user)->count();
 
         $tasks = $this->tasks($user);
@@ -76,6 +76,9 @@ class AttentionService
             $tasks[] = ['label' => 'Tagihan vendor segera jatuh tempo', 'count' => Bill::dueSoon()->count(), 'url' => route('finance.bills.index'), 'icon' => 'repeat', 'tone' => 'badge-amber'];
             $tasks[] = ['label' => 'Pengajuan biaya menunggu keputusan', 'count' => ExpenseClaim::query()->decidableBy($user)->count(), 'url' => route('finance.claims.index'), 'icon' => 'clipboard', 'tone' => 'badge-amber'];
             $tasks[] = ['label' => 'Pengajuan disetujui, belum diganti', 'count' => ExpenseClaim::query()->where('status', ExpenseClaim::STATUS_DISETUJUI)->count(), 'url' => route('finance.claims.index', ['status' => ExpenseClaim::STATUS_DISETUJUI]), 'icon' => 'banknote', 'tone' => 'badge-blue'];
+        }
+
+        if ($user->hasModule('contracts')) {
             $tasks[] = ['label' => 'Kontrak segera berakhir', 'count' => Contract::query()->displayStatus('segera')->count(), 'url' => route('contracts.index', ['status' => 'segera']), 'icon' => 'file-text', 'tone' => 'badge-amber'];
         }
 

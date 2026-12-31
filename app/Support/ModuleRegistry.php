@@ -36,6 +36,17 @@ class ModuleRegistry
     {
         return collect($this->enabled())
             ->filter(fn (array $module): bool => $this->allows($user, $module))
+            ->map(function (array $module) use ($user): ?array {
+                if ($module['sidebar'] === []) {
+                    return $module + ['url' => route($module['route'])];
+                }
+
+                // Modul membuka halaman pertama yang boleh diakses, dan hilang bila tidak ada.
+                $first = $this->sidebarItems($module, $user, request())[0] ?? null;
+
+                return $first === null ? null : $module + ['url' => $first['url']];
+            })
+            ->filter()
             ->all();
     }
 
@@ -160,7 +171,7 @@ class ModuleRegistry
                 'label' => $module['label'],
                 'description' => $module['description'],
                 'icon' => $module['icon'],
-                'url' => route($module['route']),
+                'url' => $module['url'],
                 'active' => $current !== null && $current['key'] === $module['key'],
             ])
             ->values()

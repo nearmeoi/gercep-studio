@@ -11,10 +11,13 @@
             <p class="hero-sub text-[14px] font-medium">{{ today()->translatedFormat('l, d F') }}</p>
             <h1 class="mt-0.5 text-[28px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[34px]">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}</h1>
         </div>
-        <x-attendance-actions :current="$attendance" class="relative" />
+        @can('module.attendance')
+            <x-attendance-actions :current="$attendance" class="relative" />
+        @endcan
     </header>
 
     <div class="grid items-start gap-5 lg:grid-cols-12">
+        @can('module.projects')
         <section class="card p-2 pb-3 lg:col-span-7" data-tour="my-work" data-task-group>
             <div class="flex items-baseline justify-between gap-3 px-3 pb-2 pt-3">
                 <h2 class="card-title">Pekerjaan saya</h2>
@@ -34,8 +37,9 @@
                 @endif
             @endif
         </section>
+        @endcan
 
-        <section class="card scroll-mt-20 p-2 lg:col-span-5" id="perhatian">
+        <section class="card scroll-mt-20 p-2 {{ auth()->user()->hasModule('projects') ? 'lg:col-span-5' : 'lg:col-span-12' }}" id="perhatian">
             <h2 class="card-title px-3 pb-2 pt-3">Perlu perhatian</h2>
             <x-attention-list :attention="$attention" :limit="4" />
             @if ($todayFollowUps->isNotEmpty())

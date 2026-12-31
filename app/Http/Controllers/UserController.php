@@ -124,7 +124,14 @@ class UserController extends Controller
             }
         }
 
-        $user->update($data);
+        $user->fill($data);
+
+        // Pengecualian dibuat untuk peran lama; peran baru mulai dari bawaannya.
+        if ($user->isDirty('role')) {
+            $user->module_access = null;
+        }
+
+        $user->save();
 
         return redirect()->route('users.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');

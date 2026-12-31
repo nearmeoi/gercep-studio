@@ -23,6 +23,10 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 
 ## Fitur
 
+### Portal & Dashboard
+- **Portal** (`/portal`) adalah halaman pertama setelah login: satu kartu per modul yang boleh dibuka, dengan keadaan terkininya.
+- **Dashboard** (`/ringkasan`) untuk direktur: laba, saldo, uang masuk dan keluar 6 bulan, kondisi proyek, penjualan, serta beban kerja tim.
+
 ### Modul 1 — Client Tracker
 - CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan/catatan, sumber (`Direct` / `Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
 - Pencarian dan filter berdasarkan status, sumber, serta follow-up terlambat.
@@ -348,6 +352,17 @@ Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`.
 
 Role **Staf Keuangan** punya hak Staff, ditambah modul Keuangan, Komisi referral, Kontrak, dan kelola Inventaris. Role ini tidak bisa mengelola pengguna, menyetujui cuti, atau membatalkan gaji yang sudah dibayar.
 
+### Hak akses per orang
+
+Peran hanya menentukan akses awal. Superadmin dan Direktur bisa membuka atau menutup setiap modul per orang di **Perusahaan → Tim & pengaturan → Hak akses** (`/hak-akses`); perubahan langsung berlaku.
+
+- Superadmin dan Direktur selalu punya akses penuh dan tidak bisa dikunci.
+- Modul yang ditutup hilang dari portal, menu, dan pencarian, dan alamatnya ditolak server (403).
+- **Keuangan** membuka semua nominal, termasuk gaji. **Proyek** tetap terbatas pada proyek yang diikuti.
+- **Dashboard** (`/ringkasan`) awalnya hanya untuk Superadmin dan Direktur; angka uangnya butuh akses Keuangan.
+- Mengganti peran seseorang mengembalikan aksesnya ke bawaan peran baru.
+- Modul, akses bawaan, dan aturan rute ada di `config/access.php`. Rute internal baru wajib didaftarkan di sana; yang belum terdaftar ditolak.
+
 Aturan tambahan:
 - Pengajuan biaya sendiri harus diputuskan orang lain, kecuali oleh admin.
 - Slip gaji hanya bisa dibuka pemiliknya dan tim keuangan.
@@ -414,13 +429,13 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 194 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 204 tes: hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 
 1. Buka `/login` — logo Gercep, lalu form kode karyawan dan password.
 2. Masukkan password yang salah — pesan kesalahan tampil dan kode karyawan tetap terisi.
-3. Login `DIR-001` / `password` — Beranda tampil.
+3. Login `DIR-001` / `password` — portal tampil; buka **Dashboard** dan **Hak akses**.
 4. Tambah klien baru, cari, filter status/sumber, dan tambahkan follow-up. Cek follow-up terlambat di Beranda.
 5. Buat proyek untuk klien, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
 6. Buka tab **Laporan** — bagian terisi otomatis; tombol cetak menyembunyikan navigasi aplikasi.

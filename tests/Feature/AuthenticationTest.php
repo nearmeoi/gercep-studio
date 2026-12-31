@@ -38,19 +38,19 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [
             'employee_code' => 'kry-101',
             'password' => 'secret-password',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('portal'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->last_login_at);
     }
 
-    public function test_authenticated_user_is_sent_to_the_dashboard_instead_of_the_login_page(): void
+    public function test_authenticated_user_is_sent_to_the_portal_instead_of_the_login_page(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get(route('login'))
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('portal'));
     }
 
     public function test_email_cannot_be_used_as_login_identifier(): void

@@ -1,4 +1,4 @@
-@php $modules = array_slice(app(\App\Support\ModuleRegistry::class)->navigation(auth()->user(), request()), 0, 4); @endphp
+@php $modules = collect(app(\App\Support\ModuleRegistry::class)->navigation(auth()->user(), request()))->where('key', '!=', 'executive')->take(4); @endphp
 
 <nav class="bottom-nav lg:hidden" aria-label="Modul utama" data-tour="mobile-modules">
     @foreach ($modules as $module)

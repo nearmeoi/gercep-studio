@@ -26,7 +26,7 @@ class DashboardController extends Controller
             'greeting' => $this->greeting(),
             'attendance' => Attendance::currentFor($user),
             'attention' => $attention->for($user),
-            'todayFollowUps' => Client::query()
+            'todayFollowUps' => ! $user->hasModule('sales') ? collect() : Client::query()
                 ->open()
                 ->whereDate('next_follow_up_date', today())
                 ->orderBy('name')

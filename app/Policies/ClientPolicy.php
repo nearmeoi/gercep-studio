@@ -7,6 +7,11 @@ use App\Models\User;
 
 class ClientPolicy
 {
+    public function before(User $user): ?bool
+    {
+        return $user->hasModule('sales') ? null : false;
+    }
+
     public function viewAny(User $user): bool
     {
         return true;

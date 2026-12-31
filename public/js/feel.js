@@ -66,6 +66,41 @@
         }
     };
 
+    // Hak akses: sakelar berubah dulu, lalu dikembalikan bila server menolak.
+    const changeAccess = async (form) => {
+        const row = form.closest('[data-access-row]');
+        const toggles = Array.from(row.querySelectorAll('[data-access-toggle]'));
+        const set = (toggle, allowed) => {
+            toggle.querySelector('button').setAttribute('aria-checked', String(allowed));
+            toggle.querySelector('[name="allowed"]').value = allowed ? '0' : '1';
+        };
+        const isOn = (toggle) => toggle.querySelector('button').getAttribute('aria-checked') === 'true';
+        const before = toggles.map(isOn);
+
+        if (row.dataset.busy) return;
+        row.dataset.busy = '1';
+        const body = new FormData(form);
+
+        if (form.matches('[data-access-reset]')) {
+            toggles.forEach((toggle) => set(toggle, toggle.dataset.default === '1'));
+        } else {
+            set(form, !isOn(form));
+        }
+
+        try {
+            const response = await fetch(form.getAttribute('action'), { method: 'POST', headers: { Accept: 'application/json' }, body });
+            if (!response.ok) throw new Error();
+            const payload = await response.json();
+            row.querySelector('[data-access-reset]').classList.toggle('invisible', !payload.customized);
+            toast(payload.message);
+        } catch (error) {
+            toggles.forEach((toggle, index) => set(toggle, before[index]));
+            toast('Akses belum tersimpan. Periksa koneksi, lalu coba lagi.');
+        } finally {
+            delete row.dataset.busy;
+        }
+    };
+
     document.addEventListener('submit', (event) => {
         const form = event.target;
         if (event.defaultPrevented) return;
@@ -73,6 +108,12 @@
         if (form.matches('[data-task-check]')) {
             event.preventDefault();
             toggleTask(form);
+            return;
+        }
+
+        if (form.matches('[data-access-toggle], [data-access-reset]')) {
+            event.preventDefault();
+            changeAccess(form);
             return;
         }
 
@@ -113,6 +154,30 @@
         const empty = Array.from(event.target.elements).filter((field) => field.name && field.value === '' && !field.disabled);
         empty.forEach((field) => { field.disabled = true; });
         setTimeout(() => empty.forEach((field) => { field.disabled = false; }), 0);
+    });
+
+    // Tautan ke modul yang tertutup jadi teks biasa, tombolnya hilang. Server tetap menolak bila dibuka langsung.
+    document.addEventListener('DOMContentLoaded', () => {
+        const closed = (document.body.dataset.closedPaths ?? '').split(',').filter(Boolean);
+        if (closed.length === 0) return;
+
+        const isClosed = (address) => {
+            const url = new URL(address, location.href);
+            if (url.origin !== location.origin) return false;
+            // Tab keuangan proyek boleh dibuka lewat Proyek atau Keuangan.
+            if (/^\/projects\/\d+\/keuangan/.test(url.pathname) && !closed.includes('/keuangan')) return false;
+
+            return closed.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`));
+        };
+
+        document.querySelectorAll('a[href]').forEach((link) => {
+            if (!isClosed(link.href)) return;
+            if (/\b(btn|menu-item|back-link)/.test(link.className)) link.remove();
+            else link.removeAttribute('href');
+        });
+        document.querySelectorAll('form[action]').forEach((form) => {
+            if (isClosed(form.getAttribute('action'))) form.remove();
+        });
     });
 
     document.addEventListener('DOMContentLoaded', () => {

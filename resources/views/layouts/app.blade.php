@@ -2,6 +2,12 @@
     $initialMode = request()->cookie('gs_mode') === 'dark' ? 'dark' : 'light';
     $currentModule = app(\App\Support\ModuleRegistry::class)->current(request());
 
+    $isPortal = request()->routeIs('portal');
+    // Alamat modul yang tertutup untuk akun ini; tautannya dimatikan oleh feel.js.
+    $closedPaths = auth()->check()
+        ? collect(config('access.modules'))->reject(fn ($module, $key) => auth()->user()->hasModule($key))->pluck('paths')->flatten()->implode(',')
+        : '';
+
     $searchMenuGroups = auth()->check()
         ? app(\App\Services\GlobalSearchService::class)->menuGroups(auth()->user())
         : [];
@@ -66,7 +72,8 @@
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
 </head>
 <body
-    class="min-h-screen bg-canvas"
+    class="min-h-screen {{ $isPortal ? 'shell-portal' : 'bg-canvas' }}"
+    data-closed-paths="{{ $closedPaths }}"
     data-module="{{ $currentModule['key'] ?? 'home' }}"
     :class="mobileNav ? 'overflow-hidden' : ''"
     x-data="appShell()"
@@ -90,21 +97,30 @@
         quickCreate = false;
     "
 >
-    <x-app-sidebar />
+    @unless ($isPortal)
+        <x-app-sidebar />
+    @endunless
     <x-global-search />
     <x-notifications />
     <x-settings-sheet />
 
-    <div class="app-main-wrap min-h-screen lg:pl-[248px]">
-        <x-topbar />
+    @if ($isPortal)
+        <div class="on-brand portal-shell">
+            <x-portal-bar />
+            <main class="mx-auto w-full max-w-[1180px] flex-1 px-4 pb-10 sm:px-6 lg:px-10">@yield('content')</main>
+        </div>
+    @else
+        <div class="app-main-wrap min-h-screen lg:pl-[248px]">
+            <x-topbar />
 
-        <main class="app-main mx-auto w-full max-w-[1180px] px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
-            <x-section-tabs />
-            @yield('content')
-        </main>
-    </div>
+            <main class="app-main mx-auto w-full max-w-[1180px] px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
+                <x-section-tabs />
+                @yield('content')
+            </main>
+        </div>
 
-    <x-bottom-nav />
+        <x-bottom-nav />
+    @endif
 
     <x-toast />
     <x-celebrate />

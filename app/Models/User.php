@@ -52,6 +52,7 @@ class User extends Authenticatable
     {
         return [
             'is_active' => 'boolean',
+            'module_access' => 'array',
             'last_login_at' => 'datetime',
             'tutorial_completed_at' => 'datetime',
             'email_verified_at' => 'datetime',
@@ -90,13 +91,47 @@ class User extends Authenticatable
     }
 
     /**
-     * Single source of truth for full finance access. This is intentionally a
-     * method instead of a database marker so the role hierarchy stays the only
-     * access model in the application.
+     * Boleh membuka modul di config/access.php? Superadmin dan Direktur selalu
+     * boleh; lainnya mengikuti bawaan peran kecuali diatur khusus.
      */
+    public function hasModule(string $module): bool
+    {
+        if (config("access.modules.{$module}") === null) {
+            return false;
+        }
+
+        return $this->isAdmin() || (bool) ($this->module_access[$module] ?? $this->roleAllowsModule($module));
+    }
+
+    public function roleAllowsModule(string $module): bool
+    {
+        $roles = config("access.modules.{$module}.roles");
+
+        return $roles === null || in_array($this->role, $roles, true);
+    }
+
+    /** Hanya pengecualian yang disimpan, supaya bawaan peran tetap berlaku untuk sisanya. */
+    public function setModuleAccess(string $module, bool $allowed): void
+    {
+        $access = $this->module_access ?? [];
+        unset($access[$module]);
+
+        if ($allowed !== $this->roleAllowsModule($module)) {
+            $access[$module] = $allowed;
+        }
+
+        $this->module_access = $access === [] ? null : $access;
+    }
+
+    public function hasCustomAccess(): bool
+    {
+        return ! $this->isAdmin() && ! empty($this->module_access);
+    }
+
+    /** Satu-satunya penentu akses penuh ke nominal, tagihan, dan gaji. */
     public function isFinanceTeam(): bool
     {
-        return $this->isAdmin() || $this->role === self::ROLE_FINANCE;
+        return $this->hasModule('finance');
     }
 
     public function getRoleLabelAttribute(): string

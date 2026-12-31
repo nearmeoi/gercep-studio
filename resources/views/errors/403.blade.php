@@ -9,8 +9,8 @@
             <x-icon name="lock" class="h-7 w-7" />
         </div>
         <h1 class="mt-4 text-xl font-semibold tracking-[-0.02em] text-ink">Akses terbatas</h1>
-        <p class="mt-2 text-[13.5px] leading-6 text-muted">Halaman ini hanya dapat diakses oleh Superadmin atau Direktur/Admin. Hubungi admin jika Anda membutuhkan akses.</p>
-        <a href="{{ route('dashboard') }}" class="btn-primary mt-6 w-full justify-center">Kembali ke dashboard</a>
+        <p class="mt-2 text-[13.5px] leading-6 text-muted">Akun Anda belum dibuka untuk halaman ini. Minta Direktur atau admin membukanya lewat Hak akses.</p>
+        <a href="{{ route('portal') }}" class="btn-primary mt-6 w-full justify-center">Kembali ke portal</a>
     </div>
 </div>
 @endsection

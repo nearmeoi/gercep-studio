@@ -75,9 +75,7 @@ class ModuleNavigationTest extends TestCase
             $this->actingAs($director)
                 ->get(route($route))
                 ->assertOk()
-                ->assertSee('<body
-    class="min-h-screen bg-canvas"
-    data-module="'.$module.'"', false);
+                ->assertSeeInOrder(['<body', 'data-module="'.$module.'"', '<main'], false);
         }
     }
 
@@ -221,7 +219,7 @@ class ModuleNavigationTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('clients.index'))
             ->assertOk()
-            ->assertSee('title="Kembali ke Beranda"', false)
+            ->assertSee('title="Buka portal"', false)
             ->assertSee('data-tour="mobile-modules"', false);
     }
 }

@@ -253,6 +253,10 @@ class Project extends Model
             return $query;
         }
 
+        if (! $user->hasModule('projects')) {
+            return $query->whereRaw('1 = 0');
+        }
+
         return $query->where(function (Builder $query) use ($user) {
             $query->where('manager_id', $user->id)
                 ->orWhereHas('members', fn (Builder $members) => $members->where('users.id', $user->id));
@@ -274,7 +278,7 @@ class Project extends Model
 
     public function isVisibleTo(User $user): bool
     {
-        return $user->isAdmin() || $this->isMember($user);
+        return $user->isAdmin() || ($user->hasModule('projects') && $this->isMember($user));
     }
 
     /**
@@ -287,6 +291,10 @@ class Project extends Model
             return $query;
         }
 
+        if (! $user->hasModule('projects')) {
+            return $query->whereRaw('1 = 0');
+        }
+
         return $query->where(function (Builder $query) use ($user) {
             $query->where('manager_id', $user->id)
                 ->orWhereHas('members', fn (Builder $members) => $members->where('users.id', $user->id));
@@ -295,7 +303,7 @@ class Project extends Model
 
     public function isFinanceMember(User $user): bool
     {
-        return $user->isFinanceTeam() || $this->isMember($user);
+        return $user->isFinanceTeam() || ($user->hasModule('projects') && $this->isMember($user));
     }
 
     public function isReferralProject(): bool

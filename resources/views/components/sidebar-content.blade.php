@@ -12,7 +12,7 @@
 {{-- Satu-satunya navigasi: modul, lalu halaman milik modul yang sedang dibuka. --}}
 <div class="flex h-full flex-col">
     <div class="flex h-16 shrink-0 items-center gap-2.5 pl-5 pr-3">
-        <a href="{{ route('dashboard') }}" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300" title="Kembali ke Beranda">
+        <a href="{{ route('portal') }}" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300" title="Buka portal">
             <x-brand-mark tone="white" class="h-8 w-8 shrink-0" />
             <span class="truncate text-[15px] font-bold tracking-[-0.01em] text-ink">Gercep Studio</span>
         </a>

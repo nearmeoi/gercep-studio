@@ -52,16 +52,13 @@ class GlobalSearchService
         $groups = [
             $this->menuGroup($user, $term),
             $this->projectGroup($term, $user),
-            $this->clientGroup($term),
-            $this->relationGroup($term),
-            $this->quoteGroup($term),
-            $this->assetGroup($term),
+            $user->hasModule('sales') ? $this->clientGroup($term) : null,
+            $user->hasModule('relations') ? $this->relationGroup($term) : null,
+            $user->hasModule('sales') ? $this->quoteGroup($term) : null,
+            $user->hasModule('assets') ? $this->assetGroup($term) : null,
+            $user->isFinanceTeam() ? $this->invoiceGroup($term) : null,
+            $user->hasModule('contracts') ? $this->contractGroup($term) : null,
         ];
-
-        if ($user->isFinanceTeam()) {
-            $groups[] = $this->invoiceGroup($term);
-            $groups[] = $this->contractGroup($term);
-        }
 
         if ($user->isAdmin()) {
             $groups[] = $this->userGroup($term, $user);
@@ -136,7 +133,7 @@ class GlobalSearchService
                 $module['label'],
                 $module['description'],
                 'Modul',
-                route($module['route']),
+                $module['url'],
                 $module['icon'],
             );
 

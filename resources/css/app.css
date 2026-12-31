@@ -83,6 +83,9 @@
     --card-shadow: 0 1px 2px rgba(63, 17, 153, .05), 0 6px 20px rgba(63, 17, 153, .05);
     --scrollbar: #CDBFE4;
 
+    --chart-in: #7C35E0;
+    --chart-out: #E0762B;
+
     --ease-out: cubic-bezier(.2, .8, .2, 1);
     --spring: cubic-bezier(.3, 1.4, .5, 1);
 }
@@ -145,6 +148,9 @@
     --card-shadow: 0 0 0 1px rgba(255, 255, 255, .035);
     --scrollbar: #4A3D6B;
 
+    --chart-in: #8E50EC;
+    --chart-out: #D9772F;
+
     color-scheme: dark;
 }
 
@@ -160,7 +166,7 @@
 [data-module="finance"], .hue-3 { --module: 14 128 82; }
 [data-module="company"], .hue-4 { --module: 190 84 8; }
 .hue-0 { --module: 124 53 224; }
-.hue-5 { --module: 8 125 150; }
+[data-module="executive"], .hue-5 { --module: 8 125 150; }
 
 [data-mode="dark"], [data-mode="dark"] [data-module="home"], [data-mode="dark"] .hue-0,
 .on-brand [data-module="home"] { --module: 214 189 250; }
@@ -168,7 +174,7 @@
 [data-mode="dark"] [data-module="projects"], [data-mode="dark"] .hue-2, .on-brand [data-module="projects"] { --module: 150 190 255; }
 [data-mode="dark"] [data-module="finance"], [data-mode="dark"] .hue-3, .on-brand [data-module="finance"] { --module: 126 226 184; }
 [data-mode="dark"] [data-module="company"], [data-mode="dark"] .hue-4, .on-brand [data-module="company"] { --module: 255 190 122; }
-[data-mode="dark"] .hue-5 { --module: 125 220 238; }
+[data-mode="dark"] [data-module="executive"], [data-mode="dark"] .hue-5, .on-brand [data-module="executive"] { --module: 125 220 238; }
 [data-mode="dark"] .hue-alert { --module: 255 156 143; }
 
 /* Bidang ungu tua: menu kiri memakai token teks terang di atas warna logo. */
@@ -679,6 +685,87 @@
     html[data-mode="dark"] .brand-on-dark { display: revert; }
 
     /* ---------------------------------------------------------
+       PORTAL
+       --------------------------------------------------------- */
+    .shell-portal { background: #2F0B78; }
+    .portal-shell { @apply flex min-h-screen flex-col; background: linear-gradient(150deg, #2F0B78 0%, #3F1199 45%, #5A22B8 100%); }
+    .portal-page { @apply pt-6 sm:pt-10 lg:pt-12; }
+    .portal-page > header { animation: rise .45s var(--ease-out) backwards; }
+    .portal-grid { @apply mt-7 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-3; }
+    .portal-grid[data-count="1"], .portal-grid[data-count="2"], .portal-grid[data-count="4"] { @apply lg:grid-cols-2; }
+    .portal-tile {
+        @apply relative flex min-h-[196px] flex-col overflow-hidden rounded-[22px] p-4 text-white focus:outline-none focus-visible:ring-4 focus-visible:ring-white sm:min-h-[248px] sm:rounded-[28px] sm:p-6;
+        background-color: rgb(var(--tile));
+        animation: tile-in .55s var(--spring) backwards;
+        transition: transform .4s var(--spring), box-shadow .25s;
+    }
+    .portal-tile:nth-child(2) { animation-delay: .05s; }
+    .portal-tile:nth-child(3) { animation-delay: .1s; }
+    .portal-tile:nth-child(4) { animation-delay: .15s; }
+    .portal-tile:nth-child(5) { animation-delay: .2s; }
+    .portal-tile:nth-child(n + 6) { animation-delay: .25s; }
+    @media (max-width: 1023px) { .portal-tile:last-child:nth-child(odd) { grid-column: span 2; } }
+    .portal-tile:hover { transform: translateY(-6px); box-shadow: 0 24px 48px rgba(20, 3, 60, .4); }
+    .portal-tile:active { transform: scale(.97); transition-duration: .08s; }
+    .portal-tile[data-tile="home"] { --tile: 132 62 235; }
+    .portal-tile[data-tile="executive"] { --tile: 8 125 150; }
+    .portal-tile[data-tile="sales"] { --tile: 192 38 148; }
+    .portal-tile[data-tile="projects"] { --tile: 37 99 235; }
+    .portal-tile[data-tile="finance"] { --tile: 14 128 82; }
+    .portal-tile[data-tile="company"] { --tile: 190 84 8; }
+    .portal-art { @apply mx-auto h-[96px] w-auto sm:absolute sm:right-4 sm:top-4 sm:h-[150px]; overflow: visible; }
+    .portal-art g, .portal-art circle, .portal-art rect { transform-box: fill-box; transform-origin: center; transition: transform .5s var(--spring); }
+    .portal-tile:hover .art-rise { transform: translate(8px, -14px) scale(1.12); }
+    .portal-tile:hover .art-draw, .portal-tile:hover .art-pop { transform: scale(1.25); }
+    .portal-art .art-grow { transform-origin: bottom; }
+    .portal-tile:hover .art-grow { transform: scaleY(1.22); }
+    .portal-tile:hover .art-left { transform: translate(-6px, -4px); }
+    .portal-tile:hover .art-right { transform: translate(6px, 4px); }
+    .portal-tile:hover .art-lift { transform: translate(10px, -10px) rotate(5deg); }
+    .portal-tile:hover .art-coin { transform: translateY(16px); }
+    .portal-tile:hover .art-windows { transform: scale(1.08); }
+
+    @media (min-width: 1024px) {
+        .shell-portal .notif-panel, .shell-portal .settings-sheet-panel { left: auto; right: max(24px, calc(50vw - 550px)); top: 70px; bottom: auto; }
+    }
+
+    /* ---------------------------------------------------------
+       DASHBOARD DIREKTUR
+       --------------------------------------------------------- */
+    .chart { @apply mt-6 flex items-end; }
+    .chart-column { @apply relative flex flex-1 flex-col items-center gap-2 rounded-xl pb-1.5 pt-2 transition-colors; }
+    .chart-column:hover { background-color: rgb(var(--surface-hover)); }
+    .chart-bars { @apply flex h-40 w-full items-end justify-center gap-0.5 border-b border-line; }
+    .chart-bars span { width: min(24px, 34%); border-radius: 4px 4px 0 0; }
+    .chart-tip { @apply pointer-events-none absolute bottom-[calc(100%-6px)] left-1/2 z-10 w-[210px] -translate-x-1/2 rounded-xl bg-surface p-3 text-xs text-muted opacity-0; box-shadow: var(--pop-shadow); transition: opacity .12s; }
+    .chart-tip p { @apply flex items-center gap-2 leading-5; }
+    .chart-tip i { @apply h-2 w-2 shrink-0 rounded-full; }
+    .chart-tip b { @apply ml-auto font-semibold tabular-nums text-ink; }
+    .chart-column:hover .chart-tip { opacity: 1; }
+    .chart-column:first-child .chart-tip { left: 0; transform: none; }
+    .chart-column:last-child .chart-tip { left: auto; right: 0; transform: none; }
+    .stage-bar { @apply block h-2 w-full overflow-hidden rounded-full; background-color: rgb(var(--module) / .13); }
+    .stage-bar span { @apply block h-full rounded-full; background-color: rgb(var(--module)); transform-origin: left; animation: grow-x .7s var(--ease-out) backwards; }
+
+    /* ---------------------------------------------------------
+       HAK AKSES
+       --------------------------------------------------------- */
+    .access-row { @apply relative grid grid-cols-2 items-center gap-1.5 border-t border-line-soft p-4 first:border-t-0 md:grid-cols-[minmax(150px,1fr)_repeat(8,minmax(66px,84px))_36px] md:gap-0 md:px-5 md:py-2.5; }
+    .access-row.access-head { @apply hidden text-xs font-medium text-muted md:grid; }
+    .access-person { @apply col-span-2 mb-1.5 flex min-w-0 items-center gap-3 md:col-span-1 md:mb-0 md:pr-3; }
+    .access-full { @apply col-span-2 flex items-center gap-2 text-[13.5px] text-muted md:col-span-9 md:justify-center; }
+    .access-switch { @apply flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-[13.5px] font-medium text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 md:justify-center md:px-0 md:py-1.5; }
+    .access-box { @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-white; box-shadow: inset 0 0 0 2px rgb(var(--line-strong)); transition: background-color .15s, box-shadow .15s, transform .35s var(--spring); }
+    .access-box svg { opacity: 0; transform: scale(.4); transition: opacity .12s, transform .35s var(--spring); }
+    .access-switch:hover .access-box { box-shadow: inset 0 0 0 2px rgb(var(--module)); transform: scale(1.08); }
+    .access-switch:active .access-box { transform: scale(.84); }
+    .access-switch[aria-checked="true"] { @apply text-ink; }
+    .access-switch[aria-checked="true"] .access-box { background-color: rgb(var(--module)); box-shadow: none; }
+    .access-switch[aria-checked="true"] svg { opacity: 1; transform: none; }
+    html[data-mode="dark"] .access-box { color: rgb(var(--canvas)); }
+    .access-reset { @apply absolute right-3 top-3.5 md:static md:justify-self-end; }
+
+    /* ---------------------------------------------------------
        HALAMAN MASUK
        --------------------------------------------------------- */
     .login { @apply grid min-h-screen lg:grid-cols-[1.15fr_1fr]; grid-template-rows: auto 1fr; }
@@ -970,6 +1057,7 @@ html[data-mode="dark"] .card-interactive:hover {
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tile-in { from { opacity: 0; transform: translateY(26px) scale(.95); } }
 @keyframes nudge { 20% { transform: translateX(-9px); } 45% { transform: translateX(7px); } 70% { transform: translateX(-4px); } }
 @keyframes ring-turn { from { opacity: 0; transform: rotate(-70deg) scale(.86); } }
 @keyframes bolt-strike { from { opacity: 0; transform: translate(26%, -34%) scale(.7); } }

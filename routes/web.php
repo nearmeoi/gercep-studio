@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccessController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ClientController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Company\ContractController;
 use App\Http\Controllers\Company\LeaveController;
 use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExecutiveDashboardController;
 use App\Http\Controllers\ExpenseClaimController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\Finance\BillController;
@@ -27,6 +29,7 @@ use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\MilestoneController;
 use App\Http\Controllers\PayslipController;
+use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectBoardController;
 use App\Http\Controllers\ProjectCalendarController;
@@ -45,6 +48,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamCalendarController;
 use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\GenerateRecurringBills;
 use Illuminate\Support\Facades\Route;
 
@@ -99,10 +103,10 @@ Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])
 | Internal application
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
+    Route::get('/portal', PortalController::class)->name('portal');
+    Route::get('/ringkasan', ExecutiveDashboardController::class)->name('executive');
     Route::get('/', DashboardController::class)->name('dashboard');
-    // Portal sudah menyatu dengan Beranda; tautan dan favorit lama tetap berfungsi.
-    Route::redirect('/portal', '/')->name('portal');
 
     Route::get('profil', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('profil/password', [ProfileController::class, 'updatePassword'])
@@ -375,6 +379,10 @@ Route::middleware('auth')->group(function () {
         Route::get('perusahaan/pengaturan', [CompanySettingController::class, 'edit'])->name('company.settings');
         Route::put('perusahaan/pengaturan', [CompanySettingController::class, 'update'])->name('company.settings.update');
     });
+
+    Route::get('hak-akses', [AccessController::class, 'index'])->name('access.index');
+    Route::patch('hak-akses/{user}', [AccessController::class, 'update'])->name('access.update');
+    Route::delete('hak-akses/{user}', [AccessController::class, 'reset'])->name('access.reset');
 
     // Director-only user management (policy enforced)
     Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
