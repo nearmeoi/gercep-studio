@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Finance\FinanceTransactionController;
 use App\Http\Requests\SaveFinanceEntryRequest;
 use App\Http\Requests\UpdateProjectFinanceRequest;
 use App\Models\FinanceCategory;
@@ -24,6 +25,10 @@ class ProjectFinanceController extends Controller
             'members',
             'financeEntries.category',
             'financeEntries.user',
+            'financeEntries.account',
+            'milestones.invoice',
+            'invoices',
+            'quote',
         ]);
 
         $canManage = $request->user()->can('updateFinance', $project);
@@ -70,6 +75,10 @@ class ProjectFinanceController extends Controller
     {
         $this->authorize('updateFinance', $project);
         abort_unless($entry->project_id === $project->id, 404);
+
+        if ($source = $entry->source()) {
+            return redirect($source['url'])->with('error', FinanceTransactionController::LINKED_MESSAGE);
+        }
 
         $finance->updateEntry($entry, $request->validated(), $request->user());
 

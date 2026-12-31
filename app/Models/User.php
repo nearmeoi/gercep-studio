@@ -18,11 +18,14 @@ class User extends Authenticatable
 
     public const ROLE_DIRECTOR = 'director';
 
+    public const ROLE_FINANCE = 'finance';
+
     public const ROLE_STAFF = 'staff';
 
     public const ROLES = [
         self::ROLE_SUPERADMIN => 'Superadmin',
         self::ROLE_DIRECTOR => 'Direktur / Admin',
+        self::ROLE_FINANCE => 'Staf Keuangan',
         self::ROLE_STAFF => 'Staff',
     ];
 
@@ -93,7 +96,7 @@ class User extends Authenticatable
      */
     public function isFinanceTeam(): bool
     {
-        return $this->isAdmin();
+        return $this->isAdmin() || $this->role === self::ROLE_FINANCE;
     }
 
     public function getRoleLabelAttribute(): string

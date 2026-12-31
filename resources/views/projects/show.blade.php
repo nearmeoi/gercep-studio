@@ -7,7 +7,6 @@
     $circumference = 2 * M_PI * 52;
     $progressOffset = $circumference * (1 - min(100, max(0, $project->progress_percent)) / 100);
     $daysLeft = $project->deadline ? (int) round(today()->diffInDays($project->deadline, false)) : null;
-    $doneMilestones = $project->milestones->where('is_completed', true)->count();
 @endphp
 
 @section('content')
@@ -78,7 +77,7 @@
                                 <x-confirm-form
                                     :action="route('projects.destroy', $project)"
                                     title="Hapus proyek ini?"
-                                    :description="'Proyek '.$project->name.' beserta seluruh tugas dan milestone akan dihapus permanen. Tautan publik otomatis tidak berlaku.'"
+                                    :description="'Proyek '.$project->name.' beserta seluruh tugas dan tahapnya akan dihapus permanen. Tautan publik otomatis tidak berlaku.'"
                                     label="Hapus permanen"
                                     class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-[#AE2E24] hover:bg-danger-soft"
                                     icon="trash"
@@ -383,64 +382,7 @@
                 </div>
             </section>
 
-            <section class="card scroll-mt-24" id="milestone">
-                <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">
-                    <div>
-                        <h2 class="card-title">Milestone</h2>
-                        <p class="mt-0.5 text-xs text-muted">Tonggak penting proyek.</p>
-                    </div>
-                    <span class="badge badge-gray">{{ $doneMilestones }}/{{ $project->milestones->count() }}</span>
-                </div>
-                <div class="px-5 py-4">
-                    @if ($project->milestones->isEmpty())
-                        <p class="py-2 text-xs text-faint">Belum ada milestone.</p>
-                    @else
-                        <ul class="space-y-2.5">
-                            @foreach ($project->milestones as $milestone)
-                                <li class="group flex items-start gap-2.5">
-                                    <form method="POST" action="{{ route('milestones.toggle', $milestone) }}" class="mt-0.5 shrink-0">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="flex h-4 w-4 items-center justify-center rounded-full border transition {{ $milestone->is_completed ? 'border-ink bg-ink text-surface' : 'border-[#C1C7D0] bg-white text-transparent hover:border-line-strong' }}" aria-label="Tandai milestone">
-                                            <x-icon name="check" class="h-2.5 w-2.5" />
-                                        </button>
-                                    </form>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="text-xs font-medium leading-5 {{ $milestone->is_completed ? 'text-faint line-through' : 'text-ink' }}">{{ $milestone->title }}</p>
-                                        <p class="flex items-center gap-1 text-[11px] {{ $milestone->isOverdue() ? 'font-semibold text-[#AE2E24]' : 'text-faint' }}">
-                                            <x-icon name="calendar" class="h-2.5 w-2.5" />
-                                            {{ $milestone->due_date?->translatedFormat('d M Y') ?? 'Tanpa tanggal' }}
-                                            @if ($milestone->isOverdue())
-                                                · terlambat
-                                            @endif
-                                        </p>
-                                    </div>
-                                    <form method="POST" action="{{ route('milestones.destroy', $milestone) }}" class="shrink-0 opacity-0 transition group-hover:opacity-100">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="icon-btn h-6 w-6 text-faint hover:text-[#AE2E24]" title="Hapus milestone" aria-label="Hapus milestone">
-                                            <x-icon name="x" class="h-3 w-3" />
-                                        </button>
-                                    </form>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-
-                    <form method="POST" action="{{ route('projects.milestones.store', $project) }}" class="mt-4 space-y-2 border-t border-line-soft pt-3.5">
-                        @csrf
-                        <input type="text" name="title" required maxlength="160" value="{{ old('title') }}" placeholder="Tambah milestone..." class="input h-8 text-xs">
-                        @error('title')<p class="text-[11px] font-medium text-[#AE2E24]">{{ $message }}</p>@enderror
-                        <div class="flex items-center gap-2">
-                            <input type="date" name="due_date" value="{{ old('due_date') }}" class="input h-8 flex-1 text-xs">
-                            <button type="submit" class="btn-secondary btn-sm shrink-0">
-                                <x-icon name="plus" class="h-3 w-3" />
-                                Tambah
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </section>
+            <x-project-stages :project="$project" />
 
             <section class="card scroll-mt-24" id="revisi">
                 <div class="flex items-center justify-between border-b border-line-soft px-5 py-4">

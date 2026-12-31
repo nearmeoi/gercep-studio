@@ -46,7 +46,7 @@ class TidyUpTest extends TestCase
     {
         $client = Client::factory()->referral()->deal()->create(['commission_rate' => 10]);
         Project::factory()->create(['client_id' => $client->id, 'nilai_kontrak' => 20000000]);
-        $user = User::factory()->create();
+        $user = User::factory()->finance()->create();
 
         $this->actingAs($user)
             ->put(route('referrals.update', $client), ['commission_status' => Client::COMMISSION_SUDAH])

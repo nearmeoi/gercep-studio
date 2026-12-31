@@ -30,6 +30,8 @@ class SaveFinanceEntryRequest extends FormRequest
             'entry_date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'user_id' => ['nullable', 'integer', 'exists:users,id', 'prohibited_unless:type,'.FinanceEntry::TYPE_KELUAR],
+            'account_id' => ['nullable', 'integer', 'exists:finance_accounts,id'],
+            'proof' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
             'percentage' => ['nullable', 'numeric', 'between:0,100', 'prohibited_unless:type,'.FinanceEntry::TYPE_ALOKASI],
         ];
     }
@@ -61,6 +63,8 @@ class SaveFinanceEntryRequest extends FormRequest
         return [
             'nominal.required_without' => 'Isi nominal atau persentase cadangan.',
             'nominal.integer' => 'Nominal harus berupa angka rupiah bulat.',
+            'proof.mimes' => 'Bukti harus berupa PDF atau gambar.',
+            'proof.max' => 'Ukuran bukti maksimal 5 MB.',
             'project_id.required_if' => 'Cadangan harus terhubung ke proyek agar nominalnya bisa dihitung.',
             'percentage.prohibited_unless' => 'Persentase hanya dipakai untuk entri alokasi/cadangan.',
             'user_id.prohibited_unless' => 'Anggota tim hanya dapat dipilih untuk pengeluaran gaji.',

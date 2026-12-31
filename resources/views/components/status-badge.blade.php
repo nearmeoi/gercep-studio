@@ -32,7 +32,22 @@
         'role' => [
             'superadmin' => 'badge-teal',
             'director' => 'badge-purple',
+            'finance' => 'badge-green',
             'staff' => 'badge-blue',
+        ],
+        'invoice' => [
+            'draft' => 'badge-gray',
+            'terkirim' => 'badge-blue',
+            'sebagian' => 'badge-yellow',
+            'terlambat' => 'badge-red',
+            'lunas' => 'badge-green',
+            'batal' => 'badge-gray',
+        ],
+        'quote' => [
+            'draft' => 'badge-gray',
+            'terkirim' => 'badge-blue',
+            'diterima' => 'badge-green',
+            'ditolak' => 'badge-red',
         ],
     ];
 
@@ -42,7 +57,9 @@
         'task' => ['belum' => 'Belum', 'berjalan' => 'Berjalan', 'ditinjau' => 'Ditinjau', 'done' => 'Done', 'terhambat' => 'Terhambat'],
         'commission' => ['belum_dibayar' => 'Belum Dibayar', 'sudah_dibayar' => 'Sudah Dibayar'],
         'source' => ['direct' => 'Direct', 'referral' => 'Referral'],
-        'role' => ['superadmin' => 'Superadmin', 'director' => 'Direktur / Admin', 'staff' => 'Staff'],
+        'role' => ['superadmin' => 'Superadmin', 'director' => 'Direktur / Admin', 'finance' => 'Staf Keuangan', 'staff' => 'Staff'],
+        'invoice' => \App\Models\Invoice::DISPLAY_STATUSES,
+        'quote' => \App\Models\Quote::STATUSES,
     ];
 
     $class = $classes[$type][$status] ?? 'badge-gray';

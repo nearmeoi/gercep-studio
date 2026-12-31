@@ -38,9 +38,11 @@ class PublicProjectController extends Controller
             'deadline' => $project->deadline,
             'updated_at' => $project->updated_at,
             'milestones' => $project->milestones->map(fn ($milestone) => [
+                'id' => $milestone->id,
                 'title' => $milestone->title,
                 'due_date' => $milestone->due_date,
                 'is_completed' => $milestone->is_completed,
+                'approved_at' => $milestone->approved_at,
             ])->values(),
             'phases' => collect(Project::PHASES)
                 ->map(function ($label, $key) use ($project) {

@@ -127,7 +127,7 @@
             </div>
             <div class="space-y-3 px-5 py-4">
                 <p class="text-xs leading-5 text-muted">
-                    Setelah proyek dibuat, aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, milestone, daftar tugas, dan laporan mingguan.
+                    Setelah proyek dibuat, aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, tahap, daftar tugas, dan laporan mingguan.
                 </p>
                 <ul class="space-y-1.5 text-xs text-muted">
                     <li class="flex items-center gap-1.5"><x-icon name="check" class="h-3 w-3 text-success" /> Nama &amp; deskripsi proyek</li>

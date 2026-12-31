@@ -7,11 +7,18 @@
     $selectedDate = old('entry_date', $entry->entry_date?->format('Y-m-d') ?? today()->format('Y-m-d'));
     $selectedNominal = old('nominal', $entry->nominal ?? '');
     $selectedPercentage = old('percentage', $entry->percentage ?? '');
+    $accounts = \App\Models\FinanceAccount::query()
+        ->where(fn ($query) => $query->active()->orWhere('id', $entry->account_id))
+        ->orderBy('id')
+        ->get(['id', 'name']);
+    // Transaksi baru langsung memakai rekening utama; transaksi lama tetap apa adanya.
+    $selectedAccount = old('account_id', $entry->exists ? $entry->account_id : $accounts->first()?->id);
     $contracts = $projects->mapWithKeys(fn ($project) => [(string) $project->id => (int) ($project->nilai_kontrak ?? 0)]);
 @endphp
 
 <form
     method="POST"
+    enctype="multipart/form-data"
     action="{{ $action }}"
     class="space-y-5"
     x-data="{
@@ -116,6 +123,27 @@
                 <span x-text="'Kontrak ' + new Intl.NumberFormat('id-ID').format(contract)"></span>
             </p>
             <x-field-error name="percentage" />
+        </div>
+
+        <div x-show="type !== 'alokasi'" x-cloak>
+            <label for="account_id" class="label">Rekening</label>
+            <select id="account_id" name="account_id" class="select">
+                <option value="">Belum dipilih</option>
+                @foreach ($accounts as $account)
+                    <option value="{{ $account->id }}" @selected((string) $selectedAccount === (string) $account->id)>{{ $account->name }}</option>
+                @endforeach
+            </select>
+            @if ($accounts->isEmpty())
+                <p class="help-text"><a href="{{ route('finance.accounts.index') }}" class="font-semibold text-brand-600">Tambah rekening</a> agar saldonya terhitung.</p>
+            @endif
+            <x-field-error name="account_id" />
+        </div>
+
+        <div x-show="type !== 'alokasi'" x-cloak>
+            <label for="proof" class="label">Bukti transaksi (opsional)</label>
+            <input id="proof" name="proof" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" class="input file-input">
+            <p class="help-text">{{ $entry->proof_path ? 'Sudah ada: '.$entry->proof_name.'. Pilih berkas baru untuk mengganti.' : 'PDF atau foto struk, maksimal 5 MB.' }}</p>
+            <x-field-error name="proof" />
         </div>
 
         <div x-show="type === 'keluar'" x-cloak>

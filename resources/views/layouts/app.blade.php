@@ -11,6 +11,7 @@
         'dashboard', 'users', 'folder', 'calendar', 'user', 'user-plus', 'list', 'bell',
         'check-square', 'flag', 'refresh', 'archive', 'columns', 'wallet', 'upload', 'plus', 'search',
         'link', 'trending-up', 'home', 'target', 'building', 'clock', 'shield', 'layers', 'list-checks', 'file-text',
+        'landmark', 'receipt', 'settings', 'banknote', 'repeat', 'package', 'clipboard', 'chart', 'dashboard',
     ])->mapWithKeys(fn (string $name) => [
         $name => view('components.icon', [
             'name' => $name,
@@ -31,6 +32,8 @@
         request()->routeIs('team.calendar') => 'calendar',
         request()->routeIs('users.create') => 'user-plus',
         request()->routeIs('users.*') => 'user',
+        request()->routeIs('quotes.*') => 'file-text',
+        request()->routeIs('finance.*') => 'wallet',
         default => 'star',
     };
     $navFavorites = auth()->check()
@@ -193,7 +196,7 @@
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, milestone, daftar tugas, dan laporan mingguan — tanpa data internal.</p>
+                    <p class="mt-1 text-[12px] leading-5 text-muted">Aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, tahap, daftar tugas, dan laporan mingguan — tanpa data internal.</p>
                 </div>
                 <div class="rounded-xl border border-line bg-[#FAFBFC] p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="lock" class="h-4 w-4 text-faint" /> Akses</p>

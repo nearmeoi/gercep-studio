@@ -4,13 +4,16 @@ use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\Finance\FinanceAccountController;
 use App\Http\Controllers\Finance\FinanceCategoryController;
 use App\Http\Controllers\Finance\FinanceDashboardController;
 use App\Http\Controllers\Finance\FinanceProjectController;
 use App\Http\Controllers\Finance\FinanceReserveController;
 use App\Http\Controllers\Finance\FinanceTransactionController;
+use App\Http\Controllers\Finance\InvoiceController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\MilestoneController;
@@ -21,8 +24,10 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectDocumentController;
 use App\Http\Controllers\ProjectFinanceController;
 use App\Http\Controllers\ProjectTeamController;
+use App\Http\Controllers\PublicMilestoneController;
 use App\Http\Controllers\PublicProjectController;
 use App\Http\Controllers\PublicRevisionController;
+use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\RelationController;
 use App\Http\Controllers\RevisionController;
@@ -40,6 +45,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/p/{token}', [PublicProjectController::class, 'show'])
     ->where('token', '[A-Za-z0-9]{48}')
     ->name('public.projects.show');
+
+Route::post('/p/{token}/tahap/{milestone}/setujui', [PublicMilestoneController::class, 'approve'])
+    ->where(['token' => '[A-Za-z0-9]{48}', 'milestone' => '[0-9]+'])
+    ->middleware('throttle:10,1')
+    ->name('public.projects.milestones.approve');
 
 Route::post('/p/{token}/revisi', [PublicRevisionController::class, 'store'])
     ->where('token', '[A-Za-z0-9]{48}')
@@ -119,16 +129,28 @@ Route::middleware('auth')->group(function () {
     Route::post('relations/{relation}/interaksi', [RelationController::class, 'logInteraction'])
         ->name('relations.interactions.store');
 
-    Route::get('referrals/export', [ReferralController::class, 'export'])
-        ->name('referrals.export');
-    Route::get('referrals', [ReferralController::class, 'index'])
-        ->name('referrals.index');
-    Route::get('referrals/{client}/slip', [ReferralController::class, 'slip'])
-        ->name('referrals.slip');
-    Route::get('referrals/{client}/bukti', [ReferralController::class, 'proof'])
-        ->name('referrals.proof');
-    Route::put('referrals/{client}', [ReferralController::class, 'update'])
-        ->name('referrals.update');
+    // Penawaran harga
+    Route::resource('quotes', QuoteController::class);
+    Route::patch('quotes/{quote}/status', [QuoteController::class, 'updateStatus'])
+        ->name('quotes.status');
+    Route::post('quotes/{quote}/proyek', [QuoteController::class, 'convert'])
+        ->name('quotes.convert');
+    Route::get('quotes/{quote}/cetak', [QuoteController::class, 'print'])
+        ->name('quotes.print');
+
+    // Komisi referral berisi nominal, jadi hanya untuk tim keuangan.
+    Route::middleware('can:module.referrals')->group(function () {
+        Route::get('referrals/export', [ReferralController::class, 'export'])
+            ->name('referrals.export');
+        Route::get('referrals', [ReferralController::class, 'index'])
+            ->name('referrals.index');
+        Route::get('referrals/{client}/slip', [ReferralController::class, 'slip'])
+            ->name('referrals.slip');
+        Route::get('referrals/{client}/bukti', [ReferralController::class, 'proof'])
+            ->name('referrals.proof');
+        Route::put('referrals/{client}', [ReferralController::class, 'update'])
+            ->name('referrals.update');
+    });
 
     // Module 2 — Projects & tasks
     Route::get('projects/kanban', [ProjectBoardController::class, 'all'])
@@ -188,6 +210,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('projects/{project}/milestones', [MilestoneController::class, 'store'])
         ->name('projects.milestones.store');
+    Route::put('milestones/{milestone}', [MilestoneController::class, 'update'])
+        ->name('milestones.update');
+    Route::post('milestones/{milestone}/setujui', [MilestoneController::class, 'approve'])
+        ->name('milestones.approve');
     Route::patch('milestones/{milestone}/toggle', [MilestoneController::class, 'toggle'])
         ->name('milestones.toggle');
     Route::delete('milestones/{milestone}', [MilestoneController::class, 'destroy'])
@@ -218,6 +244,16 @@ Route::middleware('auth')->group(function () {
             Route::get('transaksi/{entry}/edit', [FinanceTransactionController::class, 'edit'])
                 ->name('transactions.edit');
 
+            Route::get('transaksi/{entry}/bukti', [FinanceTransactionController::class, 'proof'])
+                ->name('transactions.proof');
+
+            Route::get('rekening', [FinanceAccountController::class, 'index'])
+                ->name('accounts.index');
+            Route::get('tagihan', [InvoiceController::class, 'index'])
+                ->name('invoices.index');
+            Route::get('tagihan/{invoice}/cetak', [InvoiceController::class, 'print'])
+                ->name('invoices.print');
+
             Route::get('proyek', [FinanceProjectController::class, 'index'])
                 ->name('projects');
             Route::get('cadangan', [FinanceReserveController::class, 'index'])
@@ -233,6 +269,21 @@ Route::middleware('auth')->group(function () {
                 Route::delete('transaksi/{entry}', [FinanceTransactionController::class, 'destroy'])
                     ->name('transactions.destroy');
 
+                Route::post('rekening', [FinanceAccountController::class, 'store'])->name('accounts.store');
+                Route::post('rekening/pasangkan', [FinanceAccountController::class, 'assign'])->name('accounts.assign');
+                Route::post('rekening/pindah-dana', [FinanceAccountController::class, 'storeTransfer'])->name('transfers.store');
+                Route::delete('rekening/pindah-dana/{transfer}', [FinanceAccountController::class, 'destroyTransfer'])->name('transfers.destroy');
+                Route::put('rekening/{account}', [FinanceAccountController::class, 'update'])->name('accounts.update');
+                Route::delete('rekening/{account}', [FinanceAccountController::class, 'destroy'])->name('accounts.destroy');
+
+                Route::resource('tagihan', InvoiceController::class)
+                    ->parameters(['tagihan' => 'invoice'])
+                    ->names('invoices')
+                    ->except('index');
+                Route::post('tagihan/{invoice}/kirim', [InvoiceController::class, 'send'])->name('invoices.send');
+                Route::post('tagihan/{invoice}/batal', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+                Route::post('tagihan/{invoice}/bayar', [InvoiceController::class, 'pay'])->name('invoices.pay');
+
                 Route::post('cadangan', [FinanceReserveController::class, 'store'])
                     ->name('reserves.store');
                 Route::delete('cadangan/{entry}', [FinanceReserveController::class, 'destroy'])
@@ -246,6 +297,12 @@ Route::middleware('auth')->group(function () {
                     ->name('categories.destroy');
             });
         });
+
+    // Pengaturan perusahaan (admin)
+    Route::middleware('can:manage-company')->group(function () {
+        Route::get('perusahaan/pengaturan', [CompanySettingController::class, 'edit'])->name('company.settings');
+        Route::put('perusahaan/pengaturan', [CompanySettingController::class, 'update'])->name('company.settings.update');
+    });
 
     // Director-only user management (policy enforced)
     Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);

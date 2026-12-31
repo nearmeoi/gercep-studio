@@ -48,7 +48,7 @@
     </div>
 
     <div class="card p-3">
-        <form method="GET" action="{{ route('finance.transactions.index') }}" class="grid gap-2 md:grid-cols-2 min-[1400px]:grid-cols-7">
+        <form method="GET" action="{{ route('finance.transactions.index') }}" class="grid gap-2 md:grid-cols-2 min-[1400px]:grid-cols-8">
             <div class="min-w-0 min-[1400px]:col-span-2">
                 <label for="q" class="sr-only">Cari transaksi</label>
                 <div class="relative">
@@ -88,13 +88,24 @@
                 </select>
             </div>
 
+            <div class="min-w-0">
+                <label for="account_id" class="sr-only">Rekening</label>
+                <select id="account_id" name="account_id" class="select pl-2.5 pr-8">
+                    <option value="">Semua rekening</option>
+                    <option value="none" @selected($filters['account_id'] === 'none')>Belum dipilih</option>
+                    @foreach ($accounts as $account)
+                        <option value="{{ $account->id }}" @selected((string) $filters['account_id'] === (string) $account->id)>{{ $account->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             <div class="flex min-w-0 items-center gap-2 min-[1400px]:col-span-2">
                 <input name="date_from" type="date" value="{{ $filters['date_from'] }}" class="input w-full min-w-0 tabular-nums" aria-label="Dari tanggal">
                 <span class="text-faint">–</span>
                 <input name="date_to" type="date" value="{{ $filters['date_to'] }}" class="input w-full min-w-0 tabular-nums" aria-label="Sampai tanggal">
             </div>
 
-            <div class="flex items-center gap-2 md:col-span-2 min-[1400px]:col-span-7 min-[1400px]:justify-end">
+            <div class="flex items-center gap-2 md:col-span-2 min-[1400px]:col-span-8 min-[1400px]:justify-end">
                 @if ($exportParams !== [])
                     <a href="{{ route('finance.transactions.index') }}" class="btn-ghost btn-sm">Reset</a>
                 @endif

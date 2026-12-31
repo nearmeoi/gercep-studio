@@ -94,6 +94,16 @@
                 </div>
 
                 <div class="notif-body">
+                    @foreach ($attention['tasks'] as $task)
+                        <a href="{{ $task['url'] }}" class="notif-item">
+                            <div class="notif-content">
+                                <div class="notif-row">
+                                    <p class="notif-title">{{ $task['label'] }}</p>
+                                    <span class="notif-time">{{ $task['count'] }}</span>
+                                </div>
+                            </div>
+                        </a>
+                    @endforeach
                     @foreach ($attention['revisions'] as $revision)
                         <a href="{{ route('projects.show', $revision->project_id) }}#revisi" class="notif-item">
                             <div class="notif-content">
@@ -120,7 +130,7 @@
                         <div class="notif-item">
                             <div class="notif-content">
                                 <p class="notif-title">Semua beres!</p>
-                                <p class="notif-desc">Tidak ada follow-up terlambat atau revisi baru.</p>
+                                <p class="notif-desc">Tidak ada yang menunggu tindakan Anda.</p>
                             </div>
                         </div>
                     @endif

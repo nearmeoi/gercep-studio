@@ -26,7 +26,7 @@
                     <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">Kalender tim</h1>
                     <span class="badge badge-gray"><x-icon name="lock" class="h-2.5 w-2.5" />Admin</span>
                 </div>
-                <p class="mt-1 text-[13px] text-muted">Semua tenggat tugas, milestone, dan deadline lintas proyek dalam satu kalender.</p>
+                <p class="mt-1 text-[13px] text-muted">Semua tenggat tugas, tahap, dan deadline lintas proyek dalam satu kalender.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('team.calendar', ['month' => $prevMonth]) }}" class="btn-secondary btn-sm" aria-label="Bulan sebelumnya">
@@ -82,7 +82,7 @@
         <div class="card flex items-center gap-3 p-4">
             <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
             <div>
-                <p class="text-xs font-semibold text-ink">Milestone</p>
+                <p class="text-xs font-semibold text-ink">Tahap</p>
                 <p class="text-[11px] text-muted">{{ $events->where('type', 'milestone')->count() }} item bulan ini</p>
             </div>
         </div>

@@ -42,7 +42,7 @@
         <div class="card p-4">
             <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Staff</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['staff'] }}</p>
-            <p class="mt-1.5 text-xs text-faint">kelola klien &amp; proyek</p>
+            <p class="mt-1.5 text-xs text-faint">termasuk staf keuangan</p>
         </div>
         <div class="card p-4">
             <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Nonaktif</p>

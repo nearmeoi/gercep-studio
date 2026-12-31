@@ -76,6 +76,7 @@
                         @endforeach
                     </select>
                     <x-field-error name="role" />
+                    <p class="help-text">Staf Keuangan dapat membuka seluruh modul Keuangan, tetapi tidak dapat mengelola akun dan hanya melihat proyek yang diikutinya.</p>
                     <p class="help-text">
                         @if (auth()->user()->isSuperadmin())
                             Superadmin dapat mengelola seluruh akun, termasuk akun Superadmin lain.

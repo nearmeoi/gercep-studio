@@ -13,7 +13,7 @@
                 <span>Keuangan</span>
             </div>
             <h1 class="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-ink">Ringkasan keuangan</h1>
-            <p class="mt-1 max-w-2xl text-[13px] text-muted">Arus kas, laba proyek, dan kewajiban pembayaran dalam satu tampilan. Hanya tim keuangan yang dapat membuka modul ini.</p>
+            <p class="mt-1 max-w-2xl text-[13px] text-muted">Saldo, tagihan, dan laba proyek dalam satu tampilan.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('finance.transactions.export') }}" class="btn-secondary">
@@ -28,6 +28,43 @@
     </div>
 
     <x-finance.summary-cards :summary="$summary" tour="finance-summary" />
+
+    <div class="grid items-start gap-4 lg:grid-cols-2">
+        <section class="card overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                <h2 class="card-title">Saldo rekening &amp; kas</h2>
+                <a href="{{ route('finance.accounts.index') }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">{{ $accounts->isEmpty() ? 'Tambah rekening' : 'Kelola' }}</a>
+            </div>
+            @if ($accounts->isEmpty())
+                <p class="px-5 py-5 text-[13px] leading-5 text-muted">Tambahkan rekening agar saldo uang perusahaan terlihat di sini.</p>
+            @else
+                <div class="divide-y divide-line-soft">
+                    @foreach ($accounts as $account)
+                        <a href="{{ route('finance.transactions.index', ['account_id' => $account->id]) }}" class="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-muted">
+                            <span class="icon-tile h-8 w-8"><x-icon :name="$account->icon" class="h-4 w-4" /></span>
+                            <span class="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{{ $account->name }}</span>
+                            <span class="text-[13px] font-semibold tabular-nums {{ $account->balance < 0 ? 'text-[var(--danger-text)]' : 'text-ink' }}">{{ \App\Support\Rupiah::format($account->balance) }}</span>
+                        </a>
+                    @endforeach
+                </div>
+                <div class="flex items-center justify-between border-t border-line px-5 py-3 text-[13px] font-bold text-ink">
+                    <span>Total</span><span class="tabular-nums">{{ \App\Support\Rupiah::format($accounts->sum('balance')) }}</span>
+                </div>
+            @endif
+        </section>
+
+        <section class="card overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                <h2 class="card-title">Tagihan menunggu dibayar</h2>
+                <a href="{{ route('finance.invoices.index') }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Semua tagihan</a>
+            </div>
+            @if ($unpaidInvoices->isEmpty())
+                <p class="px-5 py-5 text-[13px] leading-5 text-muted">Tidak ada tagihan yang menunggu pembayaran klien.</p>
+            @else
+                <x-finance.invoice-rows :invoices="$unpaidInvoices" compact />
+            @endif
+        </section>
+    </div>
 
     <div class="grid gap-4 xl:grid-cols-12">
         <div class="min-w-0 space-y-4 xl:col-span-8">

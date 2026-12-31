@@ -236,17 +236,21 @@
         </section>
 
         <aside class="lg:sticky lg:top-24 lg:col-span-1 lg:self-start">
-            <section class="public-card overflow-hidden">
+            <section class="public-card scroll-mt-24 overflow-hidden" id="tahap">
                 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                     <div class="flex items-center gap-2.5">
                         <x-icon name="flag" class="h-[18px] w-[18px] shrink-0 text-faint" />
-                        <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Milestone</h2>
+                        <h2 class="text-[16px] font-bold tracking-[-0.01em] text-ink">Tahap</h2>
                     </div>
                     <span class="text-[12px] font-semibold text-muted">{{ $doneMilestones }}/{{ $milestones->count() }} selesai</span>
                 </div>
 
+                @if (session('approval_success'))
+                    <p class="mx-5 mt-4 rounded-lg bg-success-soft px-4 py-3 text-[14px] font-medium leading-6 text-[var(--success-text)]" role="status">{{ session('approval_success') }}</p>
+                @endif
+
                 @if ($milestones->isEmpty())
-                    <p class="px-5 py-5 text-[14px] leading-6 text-muted">Belum ada milestone.</p>
+                    <p class="px-5 py-5 text-[14px] leading-6 text-muted">Belum ada tahap yang dijadwalkan.</p>
                 @else
                     <ul class="divide-y divide-line-soft">
                         @foreach ($sortedMilestones as $milestone)
@@ -284,6 +288,23 @@
                                                 </span>
                                             @endif
                                         </p>
+
+                                        @if ($milestone['approved_at'])
+                                            <p class="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--success-text)]"><x-icon name="check-circle" class="h-4 w-4" />Anda setujui {{ $milestone['approved_at']->translatedFormat('d M Y') }}</p>
+                                        @elseif ($milestone['is_completed'])
+                                            <details class="mt-2" @if ($errors->getBag('approval')->isNotEmpty()) open @endif>
+                                                <summary class="cursor-pointer text-[13px] font-semibold text-brand-600">Setujui tahap ini</summary>
+                                                <form method="POST" action="{{ route('public.projects.milestones.approve', [$project['token'], $milestone['id']]) }}" class="mt-2.5 space-y-2">
+                                                    @csrf
+                                                    <p class="text-[13px] leading-5 text-muted">Dengan menyetujui, Anda menyatakan hasil tahap ini sudah sesuai. Bila belum, ajukan revisi di bawah.</p>
+                                                    <input name="approver" type="text" maxlength="120" required class="input" placeholder="Nama Anda" aria-label="Nama Anda">
+                                                    @foreach ($errors->getBag('approval')->all() as $message)
+                                                        <p class="error-text">{{ $message }}</p>
+                                                    @endforeach
+                                                    <button type="submit" class="btn-primary w-full">Setujui</button>
+                                                </form>
+                                            </details>
+                                        @endif
                                     </div>
                                 </div>
                             </li>

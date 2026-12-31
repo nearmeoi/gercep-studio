@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,10 @@ class FinanceEntry extends Model
         'notes',
         'user_id',
         'percentage',
+        'account_id',
+        'invoice_id',
+        'proof_path',
+        'proof_name',
         'created_by',
         'updated_by',
     ];
@@ -47,6 +52,52 @@ class FinanceEntry extends Model
             'entry_date' => 'date',
             'percentage' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        $sync = function (FinanceEntry $entry): void {
+            $ids = array_unique(array_filter([$entry->invoice_id, $entry->getOriginal('invoice_id')]));
+            Invoice::query()->whereKey($ids)->get()->each->syncPaidAmount();
+        };
+
+        static::saved($sync);
+        static::deleted($sync);
+        static::deleted(function (FinanceEntry $entry): void {
+            if ($entry->proof_path) {
+                PrivateStorage::disk()->delete($entry->proof_path);
+            }
+        });
+    }
+
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(FinanceAccount::class, 'account_id');
+    }
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
+
+    /** Uang yang benar-benar bergerak, tetapi belum dipasangkan ke rekening. */
+    public function scopeWithoutAccount(Builder $query): Builder
+    {
+        return $query->whereNull('account_id')->whereIn('type', [self::TYPE_MASUK, self::TYPE_KELUAR]);
+    }
+
+    /**
+     * Transaksi yang lahir dari dokumen lain diubah lewat dokumennya, supaya
+     * angka di kedua tempat tidak pernah berbeda.
+     *
+     * @return array{label: string, url: string}|null
+     */
+    public function source(): ?array
+    {
+        return match (true) {
+            $this->invoice_id !== null => ['label' => 'Tagihan', 'url' => route('finance.invoices.show', $this->invoice_id)],
+            default => null,
+        };
     }
 
     public function project(): BelongsTo

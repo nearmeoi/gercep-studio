@@ -137,6 +137,16 @@ class Client extends Model
         return $this->hasMany(Project::class)->latest('start_date')->latest('id');
     }
 
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(Quote::class)->latest('issue_date')->latest('id');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('issue_date')->latest('id');
+    }
+
     public function convertedProject(): HasOne
     {
         return $this->hasOne(Project::class)->where('is_conversion', true);

@@ -17,6 +17,11 @@
         ['route' => 'projects.team', 'label' => 'Tim', 'icon' => 'users'],
     ];
 
+    // Tim keuangan bisa membuka keuangan proyek tanpa menjadi anggotanya.
+    if (auth()->user()->cannot('view', $project)) {
+        $tabs = [];
+    }
+
     if (auth()->user()->can('viewFinance', $project)) {
         $tabs[] = ['route' => 'projects.finance', 'label' => 'Keuangan', 'icon' => 'wallet'];
     }

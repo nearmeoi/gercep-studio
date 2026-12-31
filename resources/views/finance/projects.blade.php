@@ -68,7 +68,7 @@
                             <th class="px-4 py-2.5 text-right">Dana masuk</th>
                             <th class="px-4 py-2.5 text-right">Keluar + alokasi</th>
                             <th class="px-4 py-2.5 text-right">Laba</th>
-                            <th class="px-4 py-2.5 text-right">Sisa tagihan</th>
+                            <th class="px-4 py-2.5 text-right">Sisa kontrak</th>
                             <th class="px-4 py-2.5"></th>
                         </tr>
                     </thead>

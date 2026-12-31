@@ -364,7 +364,26 @@
                 </div>
             </section>
 
-            @if ($client->isReferral())
+            <section class="card">
+                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                    <h2 class="card-title">Penawaran</h2>
+                    <a href="{{ route('quotes.create', ['client_id' => $client->id]) }}" class="btn-secondary btn-sm"><x-icon name="plus" class="h-3.5 w-3.5" />Buat</a>
+                </div>
+                @forelse ($client->quotes as $quote)
+                    <a href="{{ route('quotes.show', $quote) }}" class="flex items-center gap-3 border-b border-line-soft px-5 py-3 transition last:border-b-0 hover:bg-surface-muted">
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-[13px] font-semibold text-ink">{{ $quote->title }}</span>
+                            <span class="block text-xs tabular-nums text-muted">{{ $quote->number }} · {{ \App\Support\Rupiah::format($quote->total) }}</span>
+                        </span>
+                        <x-status-badge type="quote" :status="$quote->status" />
+                    </a>
+                @empty
+                    <p class="px-5 py-4 text-xs text-muted">Belum ada penawaran untuk klien ini.</p>
+                @endforelse
+            </section>
+
+            {{-- Nominal komisi hanya untuk tim keuangan. --}}
+            @if ($client->isReferral() && auth()->user()->isFinanceTeam())
                 <section class="card">
                     <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
                         <x-icon name="sparkles" class="h-4 w-4 shrink-0 text-faint" />

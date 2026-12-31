@@ -72,6 +72,20 @@
 
         <div class="min-w-0 space-y-4 xl:col-span-4">
             @if ($canManage)
+                <x-project-stages :project="$project" />
+
+                <section class="card overflow-hidden">
+                    <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                        <h2 class="card-title">Tagihan proyek</h2>
+                        <a href="{{ route('finance.invoices.create', ['project_id' => $project->id]) }}" class="btn-secondary btn-sm"><x-icon name="plus" class="h-3.5 w-3.5" />Tagihan</a>
+                    </div>
+                    @if ($project->invoices->isEmpty())
+                        <p class="px-5 py-4 text-xs text-muted">Belum ada tagihan untuk proyek ini.</p>
+                    @else
+                        <x-finance.invoice-rows :invoices="$project->invoices" :show-client="false" compact />
+                    @endif
+                </section>
+
                 <section class="card p-5">
                     <h2 class="card-title">Pengaturan kontrak</h2>
                     <p class="mt-0.5 text-xs text-muted">Nilai kontrak menjadi dasar sisa tagihan dan persentase cadangan.</p>
@@ -92,6 +106,9 @@
                                 value="{{ old('nilai_kontrak', (int) $project->nilai_kontrak) }}"
                                 required
                             >
+                            @if ($project->quote && (int) $project->nilai_kontrak !== $project->quote->total)
+                                <p class="help-text">Penawaran <a href="{{ route('quotes.show', $project->quote) }}" class="font-semibold text-brand-600">{{ $project->quote->number }}</a> yang diterima bernilai {{ \App\Support\Rupiah::format($project->quote->total) }}.</p>
+                            @endif
                             <x-field-error name="nilai_kontrak" />
                         </div>
 

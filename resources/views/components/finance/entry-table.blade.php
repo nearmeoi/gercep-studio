@@ -39,6 +39,7 @@
             <tbody>
                 @foreach ($entries as $entry)
                     @php
+                        $source = $canManage ? $entry->source() : null;
                         $visible = $entry->nominalVisibleTo($viewer);
                         $nominalClass = $entry->isIncome()
                             ? 'text-[var(--success-text)]'
@@ -52,8 +53,10 @@
                             <p class="text-[12.5px] font-semibold leading-5 text-ink">{{ $entry->label }}</p>
                             <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
                                 <span class="md:hidden">{{ $entry->entry_date?->translatedFormat('d M Y') }}</span>
-                                <span class="text-faint md:hidden">·</span>
-                                <span>{{ $entry->category_name }}</span>
+                                <span><span class="text-faint md:hidden">· </span>{{ $entry->category_name }}</span>
+                                @if ($entry->account)
+                                    <span>· {{ $entry->account->name }}</span>
+                                @endif
                                 @if ($entry->isSalary())
                                     <span class="text-faint">·</span>
                                     <span class="inline-flex items-center gap-1">
@@ -100,6 +103,16 @@
                         @if ($canManage)
                             <td class="sticky-action px-2 py-3 md:px-4">
                                 <div class="flex items-center justify-end gap-1">
+                                    @if ($entry->proof_path)
+                                        <a href="{{ route('finance.transactions.proof', $entry) }}" class="icon-btn hidden sm:inline-flex" title="Unduh bukti" aria-label="Unduh bukti {{ $entry->label }}">
+                                            <x-icon name="download" class="h-4 w-4" />
+                                        </a>
+                                    @endif
+                                    @if ($source)
+                                        <a href="{{ $source['url'] }}" class="icon-btn" title="Buka {{ strtolower($source['label']) }}" aria-label="Buka {{ strtolower($source['label']) }} {{ $entry->label }}">
+                                            <x-icon name="arrow-up-right" class="h-4 w-4" />
+                                        </a>
+                                    @else
                                     <a href="{{ route('finance.transactions.edit', $entry) }}" class="icon-btn" title="Ubah transaksi" aria-label="Ubah {{ $entry->label }}">
                                         <x-icon name="pencil" class="h-4 w-4" />
                                     </a>
@@ -112,6 +125,7 @@
                                         icon-only
                                         class="icon-btn text-[var(--danger-text)]"
                                     />
+                                    @endif
                                 </div>
                             </td>
                         @endif

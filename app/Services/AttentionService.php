@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Client;
+use App\Models\Invoice;
+use App\Models\Milestone;
 use App\Models\Revision;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +22,7 @@ class AttentionService
     public function __construct(private readonly Request $request) {}
 
     /**
-     * @return array{overdue_count: int, overdue: Collection<int, Client>, revision_count: int, revisions: Collection<int, Revision>, total: int}
+     * @return array{tasks: Collection<int, array<string, mixed>>, overdue_count: int, overdue: Collection<int, Client>, revision_count: int, revisions: Collection<int, Revision>, total: int}
      */
     public function for(User $user): array
     {
@@ -38,7 +40,10 @@ class AttentionService
         $overdueCount = Client::overdueFollowUp()->count();
         $revisionCount = $this->newRevisions($user)->count();
 
+        $tasks = $this->tasks($user);
+
         return [
+            'tasks' => $tasks,
             'overdue_count' => $overdueCount,
             'overdue' => $overdueCount === 0
                 ? new Collection
@@ -47,8 +52,26 @@ class AttentionService
             'revisions' => $revisionCount === 0
                 ? new Collection
                 : $this->newRevisions($user)->with('project:id,name')->latest('submitted_at')->limit(self::LIMIT)->get(),
-            'total' => $overdueCount + $revisionCount,
+            'total' => $overdueCount + $revisionCount + $tasks->sum('count'),
         ];
+    }
+
+    /**
+     * Pekerjaan lain yang menunggu, satu baris per jenis. Modul baru cukup
+     * menambah satu entri di sini agar muncul di lonceng dan Beranda.
+     *
+     * @return Collection<int, array{label: string, count: int, url: string, icon: string, tone: string}>
+     */
+    private function tasks(User $user): Collection
+    {
+        $tasks = [];
+
+        if ($user->isFinanceTeam()) {
+            $tasks[] = ['label' => 'Tagihan klien lewat jatuh tempo', 'count' => Invoice::overdue()->count(), 'url' => route('finance.invoices.index', ['status' => 'terlambat']), 'icon' => 'receipt', 'tone' => 'badge-red'];
+            $tasks[] = ['label' => 'Tahap disetujui, siap ditagih', 'count' => Milestone::query()->readyToInvoice()->count(), 'url' => route('finance.invoices.index').'#siap-ditagih', 'icon' => 'flag', 'tone' => 'badge-green'];
+        }
+
+        return collect($tasks)->where('count', '>', 0)->values();
     }
 
     private function newRevisions(User $user): Builder

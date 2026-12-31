@@ -72,16 +72,24 @@
             <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                 <div>
                     <h2 class="card-title">Perlu perhatian</h2>
-                    <p class="mt-0.5 text-xs text-muted">Follow-up terlambat dan revisi baru klien.</p>
+                    <p class="mt-0.5 text-xs text-muted">Hal yang menunggu tindakan Anda.</p>
                 </div>
                 @if ($attention['total'] > 0)
                     <span class="badge badge-red">{{ $attention['total'] }}</span>
                 @endif
             </div>
             @if ($attention['total'] === 0)
-                <x-empty-state icon="check-circle" title="Semua beres!" description="Tidak ada follow-up terlambat atau revisi yang menunggu." />
+                <x-empty-state icon="check-circle" title="Semua beres!" description="Tidak ada yang menunggu tindakan Anda." />
             @else
                 <div class="divide-y divide-line-soft">
+                    @foreach ($attention['tasks'] as $task)
+                        <a href="{{ $task['url'] }}" class="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-muted">
+                            <span class="badge {{ $task['tone'] }} h-8 w-8 shrink-0 justify-center px-0"><x-icon :name="$task['icon']" class="h-4 w-4" /></span>
+                            <p class="min-w-0 flex-1 text-[13px] font-semibold text-ink">{{ $task['label'] }}</p>
+                            <span class="text-[13px] font-bold tabular-nums text-subtle">{{ $task['count'] }}</span>
+                            <x-icon name="chevron-right" class="h-3.5 w-3.5 shrink-0 text-faint" />
+                        </a>
+                    @endforeach
                     @foreach ($attention['revisions'] as $revision)
                         <a href="{{ route('projects.show', $revision->project_id) }}#revisi" class="flex items-center gap-3 px-5 py-3 transition hover:bg-surface-muted">
                             <span class="badge badge-amber h-8 w-8 shrink-0 justify-center px-0"><x-icon name="message" class="h-4 w-4" /></span>

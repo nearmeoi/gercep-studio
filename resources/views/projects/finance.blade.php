@@ -9,7 +9,11 @@
         <div class="flex items-center gap-2 text-xs font-medium text-faint">
             <a href="{{ route('projects.index') }}" class="hover:text-subtle">Proyek</a>
             <span>/</span>
-            <a href="{{ route('projects.show', $project) }}" class="max-w-[220px] truncate hover:text-subtle">{{ $project->name }}</a>
+            @can('view', $project)
+                <a href="{{ route('projects.show', $project) }}" class="max-w-[220px] truncate hover:text-subtle">{{ $project->name }}</a>
+            @else
+                <span class="max-w-[220px] truncate">{{ $project->name }}</span>
+            @endcan
             <span>/</span>
             <span>Keuangan</span>
         </div>
@@ -30,9 +34,10 @@
                     @endunless
                 </p>
             </div>
-            <a href="{{ route('projects.show', $project) }}" class="btn-secondary self-start lg:self-auto">
+            @php $canOpen = auth()->user()->can('view', $project); @endphp
+            <a href="{{ $canOpen ? route('projects.show', $project) : route('finance.projects') }}" class="btn-secondary self-start lg:self-auto">
                 <x-icon name="arrow-left" class="h-4 w-4" />
-                Kembali ke proyek
+                {{ $canOpen ? 'Kembali ke proyek' : 'Keuangan per proyek' }}
             </a>
         </div>
     </div>

@@ -51,12 +51,12 @@ return [
         'sales' => [
             'key' => 'sales',
             'label' => 'Penjualan',
-            'description' => 'Klien, follow-up, relasi, dan komisi referral.',
+            'description' => 'Klien, penawaran, follow-up, dan relasi.',
             'icon' => 'target',
             'route' => 'clients.index',
             'gate' => 'module.clients',
             'enabled' => true,
-            'routes' => ['clients.*', 'relations.*', 'referrals.*'],
+            'routes' => ['clients.*', 'quotes.*', 'relations.*', 'referrals.*'],
             'sidebar' => [
                 [
                     'label' => 'Daftar klien',
@@ -77,6 +77,12 @@ return [
                     'urgent' => true,
                 ],
                 [
+                    'label' => 'Penawaran',
+                    'route' => 'quotes.index',
+                    'icon' => 'file-text',
+                    'active' => ['quotes.*'],
+                ],
+                [
                     'label' => 'Relasi',
                     'route' => 'relations.index',
                     'icon' => 'link',
@@ -88,7 +94,7 @@ return [
                     'label' => 'Komisi referral',
                     'route' => 'referrals.index',
                     'icon' => 'trending-up',
-                    'gate' => 'module.relations',
+                    'gate' => 'module.referrals',
                     'active' => ['referrals.*'],
                     'badge' => 'referrals',
                 ],
@@ -141,7 +147,7 @@ return [
         'finance' => [
             'key' => 'finance',
             'label' => 'Keuangan',
-            'description' => 'Ringkasan, transaksi, cadangan, dan kategori keuangan.',
+            'description' => 'Saldo, tagihan klien, transaksi, dan laporan keuangan.',
             'icon' => 'wallet',
             'route' => 'finance.index',
             'gate' => 'module.finance',
@@ -155,6 +161,19 @@ return [
                     'active' => ['finance.index'],
                 ],
                 [
+                    'label' => 'Rekening & kas',
+                    'route' => 'finance.accounts.index',
+                    'icon' => 'landmark',
+                    'active' => ['finance.accounts.*'],
+                ],
+                [
+                    'label' => 'Tagihan klien',
+                    'route' => 'finance.invoices.index',
+                    'icon' => 'receipt',
+                    'active' => ['finance.invoices.*'],
+                    'section' => 'Uang masuk & keluar',
+                ],
+                [
                     'label' => 'Transaksi',
                     'route' => 'finance.transactions.index',
                     'icon' => 'list-checks',
@@ -163,6 +182,7 @@ return [
                 [
                     'label' => 'Per proyek',
                     'route' => 'finance.projects',
+                    'section' => 'Analisis & pengaturan',
                     'icon' => 'folder',
                     'active' => ['finance.projects'],
                 ],
@@ -184,12 +204,12 @@ return [
         'company' => [
             'key' => 'company',
             'label' => 'Perusahaan',
-            'description' => 'Akun, role, dan akses anggota tim.',
+            'description' => 'Tim, hak akses, dan identitas perusahaan.',
             'icon' => 'building',
             'route' => 'users.index',
             'gate' => 'module.users',
             'enabled' => true,
-            'routes' => ['users.*'],
+            'routes' => ['users.*', 'company.*'],
             'sidebar' => [
                 [
                     'label' => 'Pengguna',
@@ -198,6 +218,13 @@ return [
                     'active' => ['users.*'],
                     'badge' => 'users',
                 ],
+                [
+                    'label' => 'Pengaturan',
+                    'route' => 'company.settings',
+                    'icon' => 'settings',
+                    'gate' => 'manage-company',
+                    'active' => ['company.settings'],
+                ],
             ],
         ],
     ],
@@ -205,9 +232,11 @@ return [
     // Isi tombol "Buat" dan fungsi cepat di pencarian global.
     'actions' => [
         ['label' => 'Klien baru', 'route' => 'clients.create', 'icon' => 'users', 'gate' => 'module.clients'],
+        ['label' => 'Penawaran baru', 'route' => 'quotes.create', 'icon' => 'file-text', 'gate' => 'module.clients'],
         ['label' => 'Relasi baru', 'route' => 'relations.create', 'icon' => 'link', 'gate' => 'module.relations'],
         ['label' => 'Proyek baru', 'route' => 'projects.create', 'icon' => 'folder', 'gate' => 'module.projects'],
         ['label' => 'Unggah dokumen', 'route' => 'archive.index', 'params' => ['upload' => 1], 'icon' => 'upload', 'gate' => 'module.archive'],
+        ['label' => 'Tagihan baru', 'route' => 'finance.invoices.create', 'icon' => 'receipt', 'gate' => 'manage-finance'],
         ['label' => 'Transaksi baru', 'route' => 'finance.transactions.create', 'icon' => 'wallet', 'gate' => 'manage-finance'],
         ['label' => 'Pengguna baru', 'route' => 'users.create', 'icon' => 'user-plus', 'gate' => 'module.users'],
     ],

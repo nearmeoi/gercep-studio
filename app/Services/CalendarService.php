@@ -54,7 +54,7 @@ class CalendarService
                 'date' => $milestone->due_date->toDateString(),
                 'type' => 'milestone',
                 'title' => $milestone->title,
-                'subtitle' => $project ? 'Milestone proyek' : ($milestone->project?->name ?? 'Milestone'),
+                'subtitle' => $project ? 'Tahap proyek' : ($milestone->project?->name ?? 'Tahap'),
                 'url' => route('projects.show', $milestone->project_id),
             ]);
         }

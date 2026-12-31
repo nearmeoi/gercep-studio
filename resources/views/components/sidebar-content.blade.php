@@ -190,6 +190,9 @@
                             $badgeKey = $item['badge'] ?? null;
                             $badgeValue = $badgeKey ? ($navBadges[$badgeKey] ?? 0) : 0;
                         @endphp
+                        @if (! empty($item['section']))
+                            <p class="sidebar-section">{{ $item['section'] }}</p>
+                        @endif
                         <a
                             href="{{ $item['url'] }}"
                             class="sidebar-link {{ $item['active'] ? 'sidebar-link-active' : '' }}"

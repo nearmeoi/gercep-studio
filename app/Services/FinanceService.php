@@ -2,11 +2,18 @@
 
 namespace App\Services;
 
+use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
+use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\User;
+use App\Support\PrivateStorage;
+use App\Support\Rupiah;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class FinanceService
 {
@@ -190,6 +197,8 @@ class FinanceService
             'notes' => $data['notes'] ?? null,
             'user_id' => $type === FinanceEntry::TYPE_KELUAR ? ($data['user_id'] ?? null) : null,
             'percentage' => $type === FinanceEntry::TYPE_ALOKASI ? $percentage : null,
+            // Alokasi tidak memindahkan uang, jadi tidak punya rekening.
+            'account_id' => $type === FinanceEntry::TYPE_ALOKASI ? null : ($data['account_id'] ?? null),
             'created_by' => $actor->id,
             'updated_by' => $actor->id,
         ];
@@ -200,7 +209,7 @@ class FinanceService
      */
     public function createEntry(array $data, User $actor, ?Project $project = null): FinanceEntry
     {
-        return FinanceEntry::create($this->prepareEntryData($data, $actor, $project));
+        return FinanceEntry::create($this->prepareEntryData($data, $actor, $project) + $this->storeProof($data['proof'] ?? null));
     }
 
     /**
@@ -211,10 +220,67 @@ class FinanceService
         $values = $this->prepareEntryData($data, $actor, $entry->project);
         unset($values['created_by']);
         $values['updated_by'] = $actor->id;
+        $proof = $this->storeProof($data['proof'] ?? null);
+        $oldProof = $entry->proof_path;
 
-        $entry->update($values);
+        $entry->update($values + $proof);
+
+        if ($proof !== [] && $oldProof) {
+            PrivateStorage::disk()->delete($oldProof);
+        }
 
         return $entry;
+    }
+
+    /**
+     * @return array{proof_path?: string, proof_name?: string}
+     */
+    public function storeProof(?UploadedFile $file): array
+    {
+        return $file === null ? [] : [
+            'proof_path' => $file->store('finance-proofs', PrivateStorage::diskName()),
+            'proof_name' => mb_substr($file->getClientOriginalName(), 0, 190),
+        ];
+    }
+
+    /**
+     * Catat pembayaran klien sebagai dana masuk. Tagihan dikunci selama proses
+     * agar dua pembayaran bersamaan tidak melebihi sisa tagihan.
+     *
+     * @param  array{nominal: int, entry_date: string, account_id: int, notes?: string|null, proof?: UploadedFile|null}  $data
+     */
+    public function payInvoice(Invoice $invoice, array $data, User $actor): FinanceEntry
+    {
+        return DB::transaction(function () use ($invoice, $data, $actor): FinanceEntry {
+            $locked = Invoice::query()->lockForUpdate()->findOrFail($invoice->id);
+
+            if (! $locked->canReceivePayment()) {
+                throw ValidationException::withMessages(['nominal' => 'Tagihan ini tidak sedang menunggu pembayaran.']);
+            }
+
+            if ($data['nominal'] > $locked->outstanding()) {
+                throw ValidationException::withMessages([
+                    'nominal' => 'Nominal melebihi sisa tagihan '.Rupiah::format($locked->outstanding()).'.',
+                ]);
+            }
+
+            return FinanceEntry::create([
+                'project_id' => $locked->project_id,
+                'invoice_id' => $locked->id,
+                'finance_category_id' => FinanceCategory::firstOrCreate(
+                    ['name' => 'Pembayaran Klien'],
+                    ['kind' => FinanceCategory::KIND_MASUK],
+                )->id,
+                'type' => FinanceEntry::TYPE_MASUK,
+                'label' => mb_substr($locked->number.' — '.$locked->title, 0, 160),
+                'nominal' => $data['nominal'],
+                'entry_date' => $data['entry_date'],
+                'account_id' => $data['account_id'],
+                'notes' => $data['notes'] ?? null,
+                'created_by' => $actor->id,
+                'updated_by' => $actor->id,
+            ] + $this->storeProof($data['proof'] ?? null));
+        });
     }
 
     /**

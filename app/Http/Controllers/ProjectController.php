@@ -166,7 +166,7 @@ class ProjectController extends Controller
             'members',
             'finance',
             'tasks.assignee',
-            'milestones',
+            'milestones.invoice',
             'revisions.task',
             'revisions.responder',
         ]);
@@ -246,8 +246,8 @@ class ProjectController extends Controller
     {
         $this->authorize('delete', $project);
 
-        if ($project->financeEntries()->exists()) {
-            return back()->with('error', 'Proyek ini memiliki transaksi keuangan sehingga tidak dapat dihapus. Arsipkan proyek agar riwayat keuangannya tetap utuh.');
+        if ($project->financeEntries()->exists() || $project->invoices()->exists()) {
+            return back()->with('error', 'Proyek ini memiliki transaksi atau tagihan sehingga tidak dapat dihapus. Arsipkan proyek agar riwayat keuangannya tetap utuh.');
         }
 
         $project->delete();
@@ -297,7 +297,8 @@ class ProjectController extends Controller
 
     private function attachCreatorAsMember(Project $project, User $user): void
     {
-        if (! $user->isStaff()) {
+        // Admin sudah melihat semua proyek; role lain perlu menjadi anggota.
+        if ($user->isAdmin()) {
             return;
         }
 

@@ -128,7 +128,9 @@
                         <h2 class="text-[13px] font-semibold text-ink">Referral dari relasi ini</h2>
                         <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[11px] font-semibold text-muted">{{ $referrals->count() }}</span>
                     </div>
-                    <a href="{{ route('referrals.index', ['relation_id' => $relation->id]) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Buka pipeline</a>
+                    @can('module.referrals')
+                        <a href="{{ route('referrals.index', ['relation_id' => $relation->id]) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Buka pipeline</a>
+                    @endcan
                 </div>
                 @if ($referrals->isEmpty())
                     <x-empty-state icon="trending-up" title="Belum ada referral" description="Saat relasi ini mereferensikan klien, datanya akan muncul di sini dan di pipeline referral.">
@@ -140,8 +142,10 @@
                             <thead class="table-head">
                                 <tr>
                                     <th class="px-5 py-2.5">Klien</th>
-                                    <th class="px-5 py-2.5">Nilai proyek</th>
-                                    <th class="px-5 py-2.5">Komisi</th>
+                                    @can('module.referrals')
+                                        <th class="px-5 py-2.5">Nilai proyek</th>
+                                        <th class="px-5 py-2.5">Komisi</th>
+                                    @endcan
                                     <th class="px-5 py-2.5">Status</th>
                                     <th class="px-5 py-2.5"></th>
                                 </tr>
@@ -155,19 +159,23 @@
                                                 <p class="text-xs text-muted">{{ $referral->referral_code }} · {{ $referral->company ?: 'Tanpa perusahaan' }}</p>
                                             </a>
                                         </td>
+                                        @can('module.referrals')
                                         <td class="px-5 py-3.5">
                                             <span class="text-xs font-medium tabular-nums text-subtle">Rp {{ number_format((float) $referral->commissionBase(), 0, ',', '.') }}</span>
                                         </td>
                                         <td class="px-5 py-3.5">
                                             <span class="text-xs font-semibold tabular-nums text-ink">Rp {{ number_format((float) $referral->commissionAmount(), 0, ',', '.') }}</span>
                                         </td>
+                                        @endcan
                                         <td class="px-5 py-3.5">
                                             <div class="flex flex-col items-start gap-1">
                                                 <x-status-badge type="client" :status="$referral->status" />
+                                                @can('module.referrals')
                                                 <x-status-badge type="commission" :status="$referral->commission_status" />
                                     @if ($referral->commission_paid_amount !== null && $referral->commissionOutstanding() > 0)
                                         <span class="badge badge-red">Kurang bayar Rp {{ number_format($referral->commissionOutstanding(), 0, ',', '.') }}</span>
                                     @endif
+                                                @endcan
                                             </div>
                                         </td>
                                         <td class="px-5 py-3.5 text-right">
@@ -199,12 +207,14 @@
                         <span class="text-xs text-muted">Interaksi tercatat</span>
                         <span class="text-[12px] font-semibold text-ink">{{ $relation->interactionLogs->count() }}</span>
                     </div>
+                    @can('module.referrals')
                     <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-semibold text-muted">Total komisi</span>
                             <span class="text-[16px] font-bold tabular-nums text-ink">Rp {{ number_format($commissionTotal, 0, ',', '.') }}</span>
                         </div>
                     </div>
+                    @endcan
                     <div class="border-t border-line-soft pt-3">
                         <div class="flex items-center justify-between gap-3">
                             <span class="text-xs text-muted">Interaksi terakhir</span>

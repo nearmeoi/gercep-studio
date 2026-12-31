@@ -136,6 +136,17 @@ class Project extends Model
             ->withSum(['financeEntries as finance_allocation_total' => fn (Builder $entries) => $entries->where('type', FinanceEntry::TYPE_ALOKASI)], 'nominal');
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('issue_date')->latest('id');
+    }
+
+    /** Penawaran yang menjadi dasar proyek ini. */
+    public function quote(): HasOne
+    {
+        return $this->hasOne(Quote::class)->latest('id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(ProjectDocument::class)->latest('created_at');

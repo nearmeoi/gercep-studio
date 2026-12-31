@@ -90,6 +90,7 @@ class ClientController extends Controller
             'relation:id,relation_code,full_name,company',
             'followUps.user',
             'latestFollowUp',
+            'quotes',
             'convertedProject' => fn ($query) => $query->visibleTo($user),
             'projects' => fn ($query) => $query
                 ->visibleTo($user)
@@ -141,6 +142,10 @@ class ClientController extends Controller
 
         if ($client->projects()->exists()) {
             return back()->with('error', 'Klien masih memiliki proyek terhubung. Hapus atau pindahkan proyek terlebih dahulu.');
+        }
+
+        if ($client->quotes()->exists() || $client->invoices()->exists()) {
+            return back()->with('error', 'Klien masih memiliki penawaran atau tagihan, jadi riwayatnya perlu disimpan. Tandai klien sebagai Gagal bila sudah tidak aktif.');
         }
 
         DB::transaction(fn () => $client->delete());

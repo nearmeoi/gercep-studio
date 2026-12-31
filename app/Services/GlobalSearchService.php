@@ -3,15 +3,18 @@
 namespace App\Services;
 
 use App\Models\Client;
+use App\Models\Invoice;
 use App\Models\Milestone;
 use App\Models\Project;
 use App\Models\ProjectDocument;
+use App\Models\Quote;
 use App\Models\Relation;
 use App\Models\Revision;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\ModuleRegistry;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class GlobalSearchService
@@ -49,7 +52,12 @@ class GlobalSearchService
             $this->projectGroup($term, $user),
             $this->clientGroup($term),
             $this->relationGroup($term),
+            $this->quoteGroup($term),
         ];
+
+        if ($user->isFinanceTeam()) {
+            $groups[] = $this->invoiceGroup($term);
+        }
 
         if ($user->isAdmin()) {
             $groups[] = $this->userGroup($term, $user);
@@ -234,6 +242,48 @@ class GlobalSearchService
         })->all());
     }
 
+    private function quoteGroup(string $term): ?array
+    {
+        return $this->makeGroup('quotes', 'Penawaran', $this->documentMatches(Quote::query(), $term)
+            ->map(fn (Quote $quote) => $this->item(
+                'quote-'.$quote->id,
+                $quote->title,
+                $this->meta([$quote->number, $quote->client->company ?: $quote->client->name, Quote::STATUSES[$quote->status]]),
+                'Penawaran',
+                route('quotes.show', $quote),
+                'file-text',
+            ))->all());
+    }
+
+    private function invoiceGroup(string $term): ?array
+    {
+        return $this->makeGroup('invoices', 'Tagihan', $this->documentMatches(Invoice::query(), $term)
+            ->map(fn (Invoice $invoice) => $this->item(
+                'invoice-'.$invoice->id,
+                $invoice->title,
+                $this->meta([$invoice->number, $invoice->client->company ?: $invoice->client->name, Invoice::DISPLAY_STATUSES[$invoice->display_status]]),
+                'Tagihan',
+                route('finance.invoices.show', $invoice),
+                'receipt',
+            ))->all());
+    }
+
+    /** Pencarian yang sama untuk tagihan dan penawaran: nomor, judul, atau klien. */
+    private function documentMatches(Builder $query, string $term): Collection
+    {
+        $like = $this->like($term);
+
+        return $query
+            ->with('client:id,name,company')
+            ->where(fn (Builder $query) => $query
+                ->whereLike('number', $like)
+                ->orWhereLike('title', $like)
+                ->orWhereHas('client', fn (Builder $client) => $client->whereLike('name', $like)->orWhereLike('company', $like)))
+            ->latest('issue_date')
+            ->limit(self::GROUP_LIMIT)
+            ->get();
+    }
+
     private function taskGroup(string $term, User $user): ?array
     {
         $like = $this->like($term);
@@ -282,7 +332,7 @@ class GlobalSearchService
             ->limit(self::GROUP_LIMIT)
             ->get();
 
-        return $this->makeGroup('milestones', 'Milestone', $milestones->map(function (Milestone $milestone) {
+        return $this->makeGroup('milestones', 'Tahap', $milestones->map(function (Milestone $milestone) {
             return $this->item(
                 'milestone-'.$milestone->id,
                 $milestone->title,
@@ -291,7 +341,7 @@ class GlobalSearchService
                     $milestone->due_date?->translatedFormat('d M Y'),
                     $milestone->is_completed ? 'Selesai' : 'Belum selesai',
                 ]),
-                'Milestone',
+                'Tahap',
                 route('projects.show', $milestone->project_id).'#milestone',
                 'flag',
             );

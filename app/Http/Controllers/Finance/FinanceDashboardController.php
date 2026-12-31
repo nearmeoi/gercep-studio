@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
+use App\Models\FinanceAccount;
 use App\Models\FinanceEntry;
+use App\Models\Invoice;
 use App\Models\Project;
 use App\Services\FinanceService;
 use Illuminate\View\View;
@@ -58,6 +60,9 @@ class FinanceDashboardController extends Controller
             'recent',
             'monthly',
             'categoryBreakdown',
-        ));
+        ) + [
+            'accounts' => FinanceAccount::active()->withBalance()->orderBy('name')->get(),
+            'unpaidInvoices' => Invoice::unpaid()->with('client:id,name,company')->orderBy('due_date')->limit(5)->get(),
+        ]);
     }
 }
