@@ -4,6 +4,9 @@
     use App\Support\Rupiah;
 
     $project = $order->project;
+    // Surat lama belum menyimpan peran; ambil dari daftar tim proyek.
+    $role = $order->role ?? $project->members()->whereKey($order->user_id)->first()?->pivot->project_role;
+    $role = $role === 'Anggota' ? null : $role;
     $company_name = $company['company_name'];
 @endphp
 
@@ -43,6 +46,12 @@
             <div class="label">Selesai</div>
             <div class="value">{{ $project->deadline?->translatedFormat('d F Y') ?? 'Mengikuti jadwal proyek' }}</div>
         </div>
+        @if ($role)
+            <div style="grid-column: 1 / -1">
+                <div class="label">Peran dalam proyek</div>
+                <div class="value">{{ $role }}</div>
+            </div>
+        @endif
         @if ($order->scope)
             <div style="grid-column: 1 / -1">
                 <div class="label">Lingkup pekerjaan</div>

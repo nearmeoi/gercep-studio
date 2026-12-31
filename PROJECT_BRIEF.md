@@ -59,6 +59,8 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Aksi massal: `BulkActionController` + komponen `resources/views/components/bulk/`. Menyetujui penawaran sengaja hanya satu per satu karena membuat proyek.
 - SPK: `WorkOrder::issueFor()` dipanggil saat proyek dibuat dari penawaran atau saat RAB dikunci belakangan; aman dipanggil ulang. RAB tanpa bayaran tim menghasilkan satu SPK untuk penanggung jawab proyek.
 - Perjanjian klien memakai tabel `contracts`: `Contract::issueFor()` dipanggil bersama SPK. Pasal disalin ke `contracts.terms` saat dibuat; format teksnya dibaca `AgreementTerms`.
+- `contracts.signed_at` diisi hook `Contract::saving` saat berkas non-Word diunggah; `work_orders.role` menyimpan peran dari RAB (migrasi `2027_01_06_000000`).
+- Urutan tugas: `public/js/task-sort.js` → `projects.tasks.reorder`, hanya menukar tempat tugas yang dikirim.
 - Dokumen proyek disusun `ProjectPaperService` langsung dari sumbernya (tidak disalin). Kontrak ditautkan lewat `contracts.project_id` (migrasi `2027_01_03_000000`).
 - Kolom `prospective_project_*` tidak dipakai lagi, disimpan sebagai cadangan.
 - Referral: perujuk, penerima komisi, tarif default 10%, status komisi, perkiraan nilai proyek; nominal dihitung otomatis dari nilai kontrak tiap proyek.

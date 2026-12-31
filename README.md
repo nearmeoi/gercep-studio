@@ -63,7 +63,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Satu penawaran = satu calon proyek, bernomor `PNW-2026-001`, dengan empat langkah: **Harga → RAB → Kirim → Proyek**.
 - **RAB** (bayaran tiap anggota tim dan biaya lain) dikunci tim keuangan sebelum penawaran bisa dikirim. Bila staf mengubah harga, RAB perlu dikunci ulang. Isi RAB tidak tampil ke staf maupun klien.
 - **SPK** `SPK-2026-001` terbit otomatis untuk tiap anggota tim di RAB begitu klien setuju dan RAB terkunci. Anggota hanya bisa membuka SPK miliknya; tim keuangan dan direktur melihat semuanya.
-- Saat klien setuju, proyek dibuat otomatis dengan nilai kontrak dan anggota tim dari RAB. Tab Keuangan proyek membandingkan RAB dengan uang yang sudah keluar.
+- Saat klien setuju, proyek dibuat otomatis dengan nilai kontrak dan anggota tim dari RAB. Peran tiap anggota di RAB ikut ke tim proyek dan SPK. Tab Keuangan proyek membandingkan RAB dengan uang yang sudah keluar.
 
 ### Modul 3 — Keuangan (tim keuangan)
 - **Rekening & kas**: saldo per rekening dan pindah dana.
@@ -80,7 +80,9 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - **Cuti & izin** dengan jatah tahunan, hitungan hari kerja, dan persetujuan admin.
 - **Inventaris** `INVT-001`: pemegang, kondisi, dan riwayat serah terima.
 - **Kontrak** `KTR-2026-001` klien, vendor, dan karyawan; diingatkan 30 hari sebelum berakhir.
-- **Perjanjian klien** terbit otomatis bersama SPK: lingkup, nilai, jangka waktu, hak dan kewajiban, serta tanda tangan kedua pihak di atas meterai. Contoh pasal diatur di Pengaturan perusahaan dan bisa diubah per kontrak.
+- **Perjanjian klien** terbit otomatis bersama SPK: lingkup, nilai, jangka waktu, hak dan kewajiban, serta tanda tangan kedua pihak di atas meterai. Contoh pasal diatur di Pengaturan perusahaan dan bisa diubah per kontrak. Unggah foto atau PDF yang sudah ditandatangani di halaman kontraknya, statusnya berubah menjadi Sudah ditandatangani.
+- **Tugas proyek** diurutkan dengan ditarik (atau panah atas/bawah), termasuk ke fase lain. Tombol Pilih mengubah status, penanggung jawab, dan tenggat banyak tugas sekaligus; daftar proyek juga punya aksi massal.
+- Tombol **Tandai selesai** di kepala proyek menutup proyek, dan bisa dibuka lagi kapan saja.
 - **Pengguna** dan **Pengaturan perusahaan** untuk admin.
 
 ### Pencarian global
@@ -438,7 +440,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 234 tes: alur penjualan dan RAB, SPK, perjanjian klien, aksi massal, dokumen proyek dan kwitansi, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 241 tes: alur penjualan dan RAB, urutan tugas, status proyek, tanda tangan kontrak, SPK, perjanjian klien, aksi massal, dokumen proyek dan kwitansi, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 

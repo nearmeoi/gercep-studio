@@ -73,12 +73,14 @@ class FinanceService
         $spending = $project->financeEntries->where('type', FinanceEntry::TYPE_KELUAR)->whereNull('commission_client_id');
         $paid = $spending->whereNotNull('user_id')->groupBy('user_id')->map->sum('nominal');
         $planned = $quote->budgetTeam()->pluck('amount', 'user_id');
+        $roles = $quote->budgetTeam()->pluck('role', 'user_id');
         // Anggota yang dibayar tanpa ada di RAB tetap tampil supaya totalnya jujur.
         $names = User::query()->whereKey($planned->keys()->merge($paid->keys())->unique())->orderBy('name')->pluck('name', 'id');
 
         $team = $names->map(fn (string $name, int $id): array => [
             'user_id' => $id,
             'name' => $name,
+            'role' => $roles[$id] ?? null,
             'planned' => (int) ($planned[$id] ?? 0),
             'spent' => (int) ($paid[$id] ?? 0),
             'left' => max(0, (int) ($planned[$id] ?? 0) - (int) ($paid[$id] ?? 0)),

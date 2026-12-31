@@ -4,7 +4,7 @@
 @section('section', 'Proyek')
 
 @section('content')
-<div class="space-y-5">
+<x-bulk.scope :ids="$projects->pluck('id')">
     <div class="flex items-center justify-between gap-3">
         <div>
             <h1 class="page-title">{{ $archived ? 'Arsip proyek' : 'Proyek' }}</h1>
@@ -23,6 +23,7 @@
         </div>
     </div>
 
+    <x-bulk.toolbar>
     <x-filter-bar :action="route('projects.index')" :value="$q" placeholder="Cari proyek atau klien" :fields="['status']" :hidden="['arsip' => $archived ? 1 : null]">
         <select name="status" class="select" aria-label="Status">
             <option value="">Semua status</option>
@@ -31,6 +32,7 @@
             @endforeach
         </select>
     </x-filter-bar>
+    </x-bulk.toolbar>
     @if ($projects->isEmpty())
         <div class="card">
             @if ($archived)
@@ -46,11 +48,13 @@
     @else
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($projects as $project)
-                <a href="{{ route('projects.show', $project) }}" class="card-interactive hue-card hue-{{ $project->id % 6 }} group flex flex-col p-5">
+                <div class="relative flex flex-col rounded-2xl" :class="has({{ $project->id }}) && 'ring-2 ring-brand-500'">
+                <x-bulk.check :id="$project->id" :label="$project->name" class="absolute right-2 top-2 z-10" />
+                <a href="{{ route('projects.show', $project) }}" @click="pick($event, {{ $project->id }})" class="flex-1 card-interactive hue-card hue-{{ $project->id % 6 }} group flex flex-col p-5">
                     <div class="flex items-start justify-between gap-3">
                         <h2 class="line-clamp-2 text-[15.5px] font-bold leading-snug tracking-[-0.01em] text-ink">{{ $project->name }}</h2>
                         @if ($project->status !== \App\Models\Project::STATUS_BERJALAN)
-                            <x-status-badge type="project" :status="$project->status" />
+                            <x-status-badge type="project" :status="$project->status" x-show="!on" />
                         @endif
                     </div>
                     <p class="mt-1 truncate text-[13.5px] text-muted">{{ $project->client?->company ?: $project->client?->name ?? 'Tanpa klien' }}</p>
@@ -63,6 +67,7 @@
                         <x-progress-bar :value="$project->progress_percent" />
                     </div>
                 </a>
+                </div>
             @endforeach
         </div>
 
@@ -72,5 +77,22 @@
             </div>
         @endif
     @endif
-</div>
+
+    <x-bulk.bar :action="route('projects.bulk')" noun="proyek">
+        <button type="button" class="btn-primary" @click="ask = 'status'">Ubah status</button>
+        @if (auth()->user()->isAdmin())
+            <button type="button" class="btn-secondary" @click="ask = 'arsip'"><x-icon :name="$archived ? 'refresh' : 'archive'" class="h-4 w-4" />{{ $archived ? 'Kembalikan' : 'Arsipkan' }}</button>
+        @endif
+        <x-slot:dialogs>
+            <x-bulk.dialog name="status" title="Ubah status" noun="proyek" submit="Simpan">
+                <x-bulk.choices name="status" label="Menjadi" :options="\App\Models\Project::STATUSES" value="selesai" />
+            </x-bulk.dialog>
+            @if (auth()->user()->isAdmin())
+                <x-bulk.dialog name="arsip" :title="$archived ? 'Kembalikan' : 'Arsipkan'" noun="proyek" :submit="$archived ? 'Kembalikan' : 'Arsipkan'" :description="$archived ? 'Proyek tampil lagi di daftar aktif.' : 'Proyek hilang dari daftar aktif. Isinya tetap tersimpan dan bisa dikembalikan.'">
+                    <input type="hidden" name="restore" value="{{ $archived ? 1 : 0 }}">
+                </x-bulk.dialog>
+            @endif
+        </x-slot:dialogs>
+    </x-bulk.bar>
+</x-bulk.scope>
 @endsection

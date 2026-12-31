@@ -12,6 +12,7 @@ use App\Services\WeeklyReportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Throwable;
 
@@ -113,8 +114,12 @@ class ProjectController extends Controller
             ->unique('id')
             ->values();
 
+        // Untuk mengubah penanggung jawab banyak tugas sekaligus.
+        $assignees = User::query()->active()->orderBy('name')->get(['id', 'name']);
+
         return view('projects.show', compact(
             'project',
+            'assignees',
             'phaseStats',
             'totalTasks',
             'doneTasks',
@@ -167,6 +172,24 @@ class ProjectController extends Controller
 
         return redirect()->route('projects.show', $project)
             ->with('success', $finished ? 'Proyek selesai. Kerja bagus, tim!' : 'Proyek berhasil diperbarui.')
+            ->with('celebrate', $finished);
+    }
+
+    /** Tandai selesai, tunda, atau lanjutkan tanpa membuka formulir proyek. */
+    public function updateStatus(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorize('update', $project);
+
+        $status = $request->validate(['status' => ['required', Rule::in(array_keys(Project::STATUSES))]])['status'];
+        $project->update(['status' => $status]);
+        $finished = $project->wasChanged('status') && $status === Project::STATUS_SELESAI;
+
+        return back()
+            ->with('success', match ($status) {
+                Project::STATUS_SELESAI => 'Proyek selesai. Kerja bagus, tim!',
+                Project::STATUS_TERTUNDA => 'Proyek ditunda. Lanjutkan kapan saja.',
+                default => 'Proyek berjalan lagi.',
+            })
             ->with('celebrate', $finished);
     }
 

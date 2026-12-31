@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -49,8 +50,10 @@ class SaveFinanceEntryRequest extends FormRequest
             $payload['percentage'] = str_replace(',', '.', (string) $this->input('percentage'));
         }
 
+        // Keterangan boleh dikosongkan; nama kategorinya sudah cukup menjelaskan.
         if ($this->has('label')) {
-            $payload['label'] = trim((string) $this->input('label'));
+            $payload['label'] = trim((string) $this->input('label'))
+                ?: FinanceCategory::query()->whereKey($this->integer('finance_category_id'))->value('name');
         }
 
         if ($payload !== []) {
@@ -61,6 +64,7 @@ class SaveFinanceEntryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'label.required' => 'Pilih kategori, atau tulis keterangannya.',
             'nominal.required_without' => 'Isi nominal atau persentase cadangan.',
             'nominal.integer' => 'Nominal harus berupa angka rupiah bulat.',
             'proof.mimes' => 'Bukti harus berupa PDF atau gambar.',

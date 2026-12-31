@@ -11,6 +11,8 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TaskController extends Controller
@@ -97,6 +99,42 @@ class TaskController extends Controller
         }
 
         return back()->with('success', 'Status tugas "'.$task->title.'" diperbarui menjadi '.$task->status_label.'.');
+    }
+
+    /**
+     * Simpan urutan hasil tarik-lepas. Hanya tugas yang dikirim yang bertukar
+     * tempat; tugas lain di proyek ini tidak bergeser.
+     */
+    public function reorder(Request $request, Project $project): JsonResponse
+    {
+        $this->authorize('update', $project);
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'max:500'],
+            'ids.*' => ['integer', 'distinct'],
+            'phase' => ['nullable', Rule::in(array_keys(Project::PHASES))],
+        ]);
+        $ids = array_map(intval(...), $data['ids']);
+
+        DB::transaction(function () use ($project, $ids, $data): void {
+            $tasks = $project->tasks()->lockForUpdate()->get(['id', 'phase', 'sort_order']);
+            abort_if(array_diff($ids, $tasks->modelKeys()) !== [], 422, 'Daftar tugas sudah berubah. Muat ulang halaman.');
+
+            $queue = $ids;
+
+            foreach ($tasks as $index => $task) {
+                $id = in_array($task->id, $ids, true) ? array_shift($queue) : $task->id;
+                $changes = ['sort_order' => $index + 1];
+
+                if (isset($data['phase']) && in_array($id, $ids, true)) {
+                    $changes['phase'] = $data['phase'];
+                }
+
+                Task::query()->whereKey($id)->toBase()->update($changes);
+            }
+        });
+
+        return response()->json(['saved' => true]);
     }
 
     public function destroy(Task $task): RedirectResponse

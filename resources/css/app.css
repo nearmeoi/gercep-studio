@@ -372,6 +372,12 @@
     /* Bilah aksi massal; di HP menutupi menu bawah selama memilih. */
     .bulk-bar { @apply fixed inset-x-3 z-40 flex flex-wrap items-center gap-x-2 gap-y-2 rounded-2xl bg-surface p-2.5 lg:left-[calc(248px+2.5rem)] lg:right-10 lg:mx-auto lg:max-w-3xl; bottom: max(.75rem, env(safe-area-inset-bottom)); box-shadow: 0 0 0 1px rgb(var(--line)), 0 16px 40px -12px rgb(63 17 153 / .35); }
 
+    /* Urutan tugas: pegangan tarik, garis tujuan, dan baris yang sedang dibawa. */
+    .task-grip { @apply -ml-1.5 -mr-2 flex h-8 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-faint transition-colors hover:text-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300; }
+    .drop-line { @apply pointer-events-none h-0; margin-block: 0 !important; box-shadow: 0 0 0 1.5px rgb(var(--brand-500)); border-radius: 2px; }
+    .is-dragging { @apply pointer-events-none relative z-10 bg-surface shadow-pop; }
+    .is-sorting { @apply cursor-grabbing select-none; }
+
     .steps { @apply flex items-center; }
     .steps li { @apply relative flex flex-1 flex-col items-center gap-1.5 text-[13px] font-medium text-muted; }
     .steps li > span { @apply relative z-[1] flex h-8 w-8 items-center justify-center rounded-full bg-surface text-[13px] font-bold; box-shadow: inset 0 0 0 2px rgb(var(--line-strong)); }

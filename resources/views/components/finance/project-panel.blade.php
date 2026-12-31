@@ -19,8 +19,32 @@
                 <x-finance.budget-progress :project="$project" :budget="$budget" :can-manage="$canManage" />
             @endif
 
+            @php $showEntryForm = $payee || $errors->any() && ! $errors->hasAny(['nilai_kontrak', 'finance_notes', 'title']); @endphp
+            <div class="space-y-4" x-data="{ adding: {{ $showEntryForm ? 'true' : 'false' }} || location.hash === '#tambah-transaksi' }">
+            @if ($canManage)
+                @php $unpaid = $payee ? collect() : $project->invoices->filter->canReceivePayment(); @endphp
+                <section class="card scroll-mt-24 p-5" id="tambah-transaksi" x-show="adding" @unless ($showEntryForm) x-cloak @endunless x-transition.opacity.duration.200ms>
+                    <div class="mb-4 flex items-center justify-between gap-3">
+                        <h2 class="card-title">{{ $payee ? 'Bayar '.$payee['name'] : 'Catat transaksi' }}</h2>
+                        <button type="button" class="icon-btn h-9 w-9" @click="adding = false" aria-label="Tutup"><x-icon name="x" class="h-4 w-4" /></button>
+                    </div>
+                    @include('finance._entry-form', [
+                        'entry' => new \App\Models\FinanceEntry(['entry_date' => today(), 'project_id' => $project->id] + ($payee
+                            ? ['type' => \App\Models\FinanceEntry::TYPE_KELUAR, 'user_id' => $payee['user_id'], 'nominal' => $payee['left'], 'finance_category_id' => $categories->firstWhere('name', 'Gaji Tim')?->id, 'label' => 'Bayaran '.$payee['name']]
+                            : ['type' => \App\Models\FinanceEntry::TYPE_MASUK])),
+                        'action' => route('projects.finance.entries.store', $project),
+                        'method' => 'POST',
+                        'cancelUrl' => route('projects.finance', $project),
+                        'submitLabel' => 'Simpan',
+                        'lockProject' => true,
+                        'lockedProject' => $project,
+                        'unpaid' => $unpaid,
+                    ])
+                </section>
+            @endif
+
             <section class="card overflow-hidden">
-                <div class="flex flex-col gap-3 border-b border-line-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                     <div>
                         <h2 class="card-title">Transaksi proyek</h2>
                         <p class="mt-0.5 text-xs text-muted">
@@ -32,7 +56,8 @@
                     </div>
                     <div class="flex items-center gap-2">
                         @if ($canManage)
-                            <a href="{{ route('finance.transactions.index', ['project_id' => $project->id]) }}" class="text-[13.5px] font-semibold text-brand-600 hover:text-brand-700">Semua transaksi</a>
+                            <a href="{{ route('finance.transactions.index', ['project_id' => $project->id]) }}" class="btn-ghost btn-sm">Semua transaksi</a>
+                            <button type="button" class="btn-primary" x-show="!adding" @click="adding = true; $nextTick(() => document.getElementById('tambah-transaksi').scrollIntoView({ behavior: 'smooth', block: 'nearest' }))"><x-icon name="plus" class="h-4 w-4" />Catat transaksi</button>
                         @endif
                     </div>
                 </div>
@@ -45,24 +70,8 @@
                     :project="$project"
                 />
             </section>
+            </div>
 
-            @if ($canManage)
-                <x-fold id="tambah-transaksi" title="Tambah transaksi proyek" :open="$payee || $errors->any() && ! $errors->hasAny(['nilai_kontrak', 'finance_notes', 'title'])">
-                    <div>
-                        @include('finance._entry-form', [
-                            'entry' => new \App\Models\FinanceEntry(['entry_date' => today(), 'project_id' => $project->id] + ($payee
-                                ? ['type' => \App\Models\FinanceEntry::TYPE_KELUAR, 'user_id' => $payee['user_id'], 'nominal' => $payee['left'], 'finance_category_id' => $categories->firstWhere('name', 'Gaji Tim')?->id, 'label' => 'Bayaran '.$payee['name']]
-                                : ['type' => \App\Models\FinanceEntry::TYPE_MASUK])),
-                            'action' => route('projects.finance.entries.store', $project),
-                            'method' => 'POST',
-                            'cancelUrl' => route('projects.finance', $project),
-                            'submitLabel' => 'Simpan transaksi proyek',
-                            'lockProject' => true,
-                            'lockedProject' => $project,
-                        ])
-                    </div>
-                </x-fold>
-            @endif
         </div>
 
         <div class="min-w-0 space-y-4 xl:col-span-4">

@@ -95,7 +95,7 @@
                     <x-budget-form :quote="$quote" :people="$people" />
                 @else
                     <dl class="mt-4 space-y-2.5 text-[14px]">
-                        @foreach ($quote->budgetTeam() as $row)<div class="flex justify-between gap-4"><dt class="text-subtle">{{ $names[$row['user_id']] ?? 'Anggota' }}</dt><dd class="font-semibold tabular-nums text-ink">{{ Rupiah::format($row['amount']) }}</dd></div>@endforeach
+                        @foreach ($quote->budgetTeam() as $row)<div class="flex justify-between gap-4"><dt class="text-subtle">{{ $names[$row['user_id']] ?? 'Anggota' }}@if ($row['role'] ?? null)<span class="block text-[13px] text-muted">{{ $row['role'] }}</span>@endif</dt><dd class="font-semibold tabular-nums text-ink">{{ Rupiah::format($row['amount']) }}</dd></div>@endforeach
                         @foreach ($quote->budgetCosts() as $row)<div class="flex justify-between gap-4"><dt class="text-subtle">{{ $row['description'] }}</dt><dd class="font-semibold tabular-nums text-ink">{{ Rupiah::format($row['amount']) }}</dd></div>@endforeach
                         @if ($quote->commission() > 0)<div class="flex justify-between gap-4"><dt class="text-subtle">Komisi {{ $quote->client->commission_eligible_to }}</dt><dd class="font-semibold tabular-nums text-ink">{{ Rupiah::format($quote->commission()) }}</dd></div>@endif
                         <div class="flex justify-between gap-4 border-t border-line pt-3 text-[15px] font-bold text-ink"><dt>Laba</dt><dd class="tabular-nums {{ $quote->plannedProfit() < 0 ? 'text-[var(--danger-text)]' : '' }}">{{ Rupiah::format($quote->plannedProfit()) }}</dd></div>

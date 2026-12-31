@@ -83,7 +83,7 @@ class ProjectPaperService
             ->when(! $user->isFinanceTeam(), fn ($query) => $query->where('user_id', $user->id))
             ->get()
             ->map(fn (WorkOrder $order): array => $this->paper(
-                'spk', $order->number, ['Untuk '.($order->user?->name ?? 'anggota tim'), $order->amount ? Rupiah::format($order->amount) : null], $order->issue_date, route('projects.work-orders.show', $order),
+                'spk', $order->number, ['Untuk '.($order->user?->name ?? 'anggota tim'), $order->role, $order->amount ? Rupiah::format($order->amount) : null], $order->issue_date, route('projects.work-orders.show', $order),
             ));
     }
 
@@ -92,14 +92,15 @@ class ProjectPaperService
         return Contract::query()->where('project_id', $project->id)->get()->map(fn (Contract $contract): array => $this->paper(
             'kontrak',
             $contract->number,
-            [$contract->title, $contract->party_name, $contract->isClient() && ! $contract->file_path ? 'perlu ditandatangani' : null],
+            [$contract->title, $contract->party_name, match (true) {
+                $contract->isSigned() => 'sudah ditandatangani',
+                $contract->isClient() => 'perlu ditandatangani',
+                default => null,
+            }],
             $contract->start_date,
-            match (true) {
-                $contract->file_path !== null => route('contracts.file', $contract),
-                $contract->isClient() => route('contracts.print', $contract),
-                default => route('contracts.show', $contract),
-            },
-            file: $contract->file_path !== null,
+            // Yang belum ditandatangani dibuka di halamannya: di sana ada tombol cetak dan unggah.
+            $contract->isSigned() ? route('contracts.file', $contract) : route('contracts.show', $contract),
+            file: $contract->isSigned(),
         ));
     }
 

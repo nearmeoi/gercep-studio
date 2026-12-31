@@ -8,6 +8,8 @@
     'class' => 'btn-danger-soft',
     'icon' => 'trash',
     'iconOnly' => false,
+    'danger' => true,
+    'fields' => [],
 ])
 
 <div {{ $attributes->merge(['class' => 'inline-flex']) }} x-data="{ open: false }">
@@ -31,8 +33,8 @@
         >
             <div class="absolute inset-0 bg-navy-950/40 backdrop-blur-[2px]" @click="open = false"></div>
             <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-pop" x-transition>
-                <div class="text-[#AE2E24]">
-                    <x-icon name="alert-triangle" class="h-6 w-6" />
+                <div class="{{ $danger ? 'text-[#AE2E24]' : 'text-brand-600' }}">
+                    <x-icon :name="$danger ? 'alert-triangle' : $icon" class="h-6 w-6" />
                 </div>
                 <h3 id="confirm-title" class="mt-4 text-base font-semibold text-ink">{{ $title }}</h3>
                 <p class="mt-1.5 text-[13.5px] leading-6 text-muted">{{ $description }}</p>
@@ -41,7 +43,10 @@
                     <form method="POST" action="{{ $action }}">
                         @csrf
                         @method($method)
-                        <button type="submit" class="btn-danger">{{ $confirmLabel }}</button>
+                        @foreach ($fields as $name => $value)
+                            <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                        @endforeach
+                        <button type="submit" class="{{ $danger ? 'btn-danger' : 'btn-primary' }}">{{ $confirmLabel }}</button>
                     </form>
                 </div>
             </div>
