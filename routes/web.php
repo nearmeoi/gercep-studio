@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\Company\AssetController;
 use App\Http\Controllers\Company\AttendanceController;
@@ -77,8 +76,6 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 
-    Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
-    Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])

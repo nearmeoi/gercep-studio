@@ -1,6 +1,5 @@
 @php
     $initialMode = request()->cookie('gs_mode') === 'dark' ? 'dark' : 'light';
-    $initialTheme = $initialMode === 'dark' || request()->cookie('gs_theme') === 'purple' ? 'purple' : 'blue';
     $currentModule = app(\App\Support\ModuleRegistry::class)->current(request());
 
     $searchMenuGroups = auth()->check()
@@ -48,39 +47,14 @@
     ])->all();
 @endphp
 <!DOCTYPE html>
-<html lang="id" class="h-full" data-theme="{{ $initialTheme }}" data-mode="{{ $initialMode }}">
+<html lang="id" class="h-full" data-mode="{{ $initialMode }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
     <title>@yield('title', 'Beranda') · {{ config('app.name') }}</title>
-    <script>
-        (function () {
-            try {
-                var readCookie = function (name) {
-                    var match = document.cookie.split('; ').find(function (part) {
-                        return part.indexOf(name + '=') === 0;
-                    });
-
-                    return match ? match.split('=')[1] : null;
-                };
-
-                var storedMode = localStorage.getItem('gs-mode');
-                var storedTheme = localStorage.getItem('gs-theme');
-                var cookieMode = readCookie('gs_mode');
-                var cookieTheme = readCookie('gs_theme');
-
-                var mode = storedMode === 'dark' || (storedMode !== 'light' && cookieMode === 'dark') ? 'dark' : 'light';
-                var theme = mode === 'dark' || storedTheme === 'purple' || (storedTheme !== 'blue' && cookieTheme === 'purple') ? 'purple' : 'blue';
-
-                document.documentElement.setAttribute('data-theme', theme);
-                document.documentElement.setAttribute('data-mode', mode);
-            } catch (error) {
-                // Keep the server-rendered appearance when storage is unavailable.
-            }
-        })();
-    </script>
+    <x-head-brand />
     <link rel="preload" href="{{ asset('fonts/PlusJakartaSans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
     @stack('head')
@@ -243,87 +217,35 @@
                 mobileNavTrigger: null,
                 globalSearchTrigger: null,
                 settingsTrigger: null,
-                theme: document.documentElement.getAttribute('data-theme') === 'purple' ? 'purple' : 'blue',
                 mode: document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light',
-                celebrations: true,
-
-                toggleCelebrations() {
-                    this.celebrations = !this.celebrations;
-
-                    try {
-                        localStorage.setItem('gs-celebrate', this.celebrations ? 'on' : 'off');
-                    } catch (error) {
-                        // Pilihan tetap berlaku sampai halaman ditutup.
-                    }
-                },
 
                 init() {
-                    try {
-                        this.celebrations = localStorage.getItem('gs-celebrate') !== 'off';
-                    } catch (error) {
-                        this.celebrations = true;
-                    }
-
-                    this.applyAppearance(this.theme, this.mode, false);
 
                     window.addEventListener('storage', (event) => {
-                        if (event.key !== 'gs-theme' && event.key !== 'gs-mode') {
-                            return;
+                        if (event.key === 'gs-mode' && event.newValue) {
+                            this.setMode(event.newValue, false);
                         }
-
-                        let theme = this.theme;
-                        let mode = this.mode;
-
-                        try {
-                            theme = localStorage.getItem('gs-theme') || theme;
-                            mode = localStorage.getItem('gs-mode') || mode;
-                        } catch (error) {
-                            return;
-                        }
-
-                        this.applyAppearance(theme, mode, false);
                     });
 
                     this.$watch('searchQuery', (value) => this.queueSearch(value));
                 },
 
-                applyAppearance(theme, mode, persist = true) {
-                    mode = mode === 'dark' ? 'dark' : 'light';
-                    theme = mode === 'dark' || theme === 'purple' ? 'purple' : 'blue';
-
-                    this.theme = theme;
-                    this.mode = mode;
-
-                    document.documentElement.setAttribute('data-theme', theme);
-                    document.documentElement.setAttribute('data-mode', mode);
+                setMode(mode, persist = true) {
+                    this.mode = mode === 'dark' ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-mode', this.mode);
 
                     if (!persist) {
                         return;
                     }
 
                     try {
-                        localStorage.setItem('gs-theme', theme);
-                        localStorage.setItem('gs-mode', mode);
+                        localStorage.setItem('gs-mode', this.mode);
                     } catch (error) {
-                        // Preferences still apply for this page when storage is unavailable.
+                        // Pilihan tetap berlaku untuk halaman ini bila penyimpanan tidak tersedia.
                     }
 
-                    const maxAge = 60 * 60 * 24 * 365;
                     const secure = location.protocol === 'https:' ? ';secure' : '';
-                    document.cookie = `gs_theme=${theme};path=/;max-age=${maxAge};samesite=lax${secure}`;
-                    document.cookie = `gs_mode=${mode};path=/;max-age=${maxAge};samesite=lax${secure}`;
-                },
-
-                setTheme(theme) {
-                    this.applyAppearance(theme, theme === 'blue' ? 'light' : this.mode);
-                },
-
-                setMode(mode) {
-                    this.applyAppearance(this.theme, mode);
-                },
-
-                toggleDark() {
-                    this.setMode(this.mode === 'dark' ? 'light' : 'dark');
+                    document.cookie = `gs_mode=${this.mode};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax${secure}`;
                 },
 
                 openMobileNav(trigger = null) {

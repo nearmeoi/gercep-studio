@@ -5,12 +5,13 @@
 
 @section('content')
 <div class="space-y-6">
-    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <p class="text-[13.5px] text-muted">{{ today()->translatedFormat('l, d F') }}</p>
-            <h1 class="mt-0.5 text-[28px] font-bold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}</h1>
+    <header class="app-hero flex flex-col gap-5 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+        <img src="{{ asset('images/brand/logo-white.svg') }}" alt="" class="hero-mark">
+        <div class="relative">
+            <p class="hero-sub text-[14px] font-medium">{{ today()->translatedFormat('l, d F') }}</p>
+            <h1 class="mt-0.5 text-[28px] font-bold leading-tight tracking-[-0.03em] text-white sm:text-[34px]">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}</h1>
         </div>
-        <x-attendance-actions :current="$attendance" />
+        <x-attendance-actions :current="$attendance" class="relative" />
     </header>
 
     <div class="grid items-start gap-5 lg:grid-cols-12">
@@ -60,10 +61,10 @@
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 @foreach ($activeProjects as $project)
-                    <a href="{{ route('projects.show', $project) }}" class="card-interactive block p-5" data-project-progress="{{ $project->id }}">
+                    <a href="{{ route('projects.show', $project) }}" class="card-interactive hue-card hue-{{ $project->id % 6 }} block p-5" data-project-progress="{{ $project->id }}">
                         <div class="flex items-baseline justify-between gap-3">
                             <p class="truncate text-[14.5px] font-semibold text-ink">{{ $project->name }}</p>
-                            <p class="text-[14.5px] font-bold tabular-nums text-ink" data-progress-label>{{ $project->progress_percent }}%</p>
+                            <p class="text-[14.5px] font-bold tabular-nums text-[rgb(var(--module))]" data-progress-label>{{ $project->progress_percent }}%</p>
                         </div>
                         <x-progress-bar :value="$project->progress_percent" class="mt-3" />
                         <p class="mt-2.5 flex justify-between gap-3 text-xs text-muted">

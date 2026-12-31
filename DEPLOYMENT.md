@@ -326,7 +326,6 @@ Script memakai `VACUUM INTO` agar database konsisten, menyalin `storage\app\priv
 - [ ] (PC Windows) Tailscale Funnel aktif dan URL `*.ts.net` bisa dibuka
 - [ ] (PC Windows) Scheduled task autostart dan backup sudah diuji
 - [ ] Cloudflare Access / rate limit dipertimbangkan
-- [ ] Login Google diuji jika dipakai (redirect URI `https://domain/auth/google/callback`)
 - [ ] Health check `/up` hijau
 - [ ] Log error terbaca di dashboard host
 

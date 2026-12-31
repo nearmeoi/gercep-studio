@@ -9,11 +9,7 @@ export default {
         extend: {
             colors: {
                 navy: {
-                    950: '#07162C',
-                    900: '#0B1B3A',
-                    850: '#102445',
-                    800: '#152C52',
-                    700: '#1D3A66',
+                    950: '#1E0A48',
                 },
                 brand: {
                     50: 'rgb(var(--brand-50) / <alpha-value>)',

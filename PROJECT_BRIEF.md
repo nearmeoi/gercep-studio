@@ -30,7 +30,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - **Database:** MySQL/MariaDB, atau SQLite untuk lokal
 - **Font:** Plus Jakarta Sans, dibundel lokal
 - **Tanpa** Vite/Node di server produksi, tanpa realtime, tanpa queue worker
-- **Login:** kode karyawan + password; login Google opsional (hanya untuk email terdaftar)
+- **Login:** kode karyawan + password
 - **Keamanan:** policy untuk client, project, task, user, relation, dan finance; halaman publik memakai token acak 48 karakter
 - **Uang:** semua nominal disimpan sebagai **integer rupiah** (bukan float); persentase cadangan memakai `decimal(5,2)`
 
@@ -109,21 +109,21 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 ## 4. Desain & tema
 
 ### Prinsip
-- **Biru tetap tema default.**
-- **Ungu adalah varian pilihan**, bukan pengganti default.
+- **Ungu dari logo adalah satu-satunya warna utama.**
 - **Mode gelap bernama “Ungu hitam”**, selalu memakai palet ungu-hitam.
 - Tema dipilih dari panel **Pengaturan**; di mobile memakai bottom sheet yang sama.
-- Memilih Biru otomatis kembali ke mode terang; mengaktifkan mode gelap otomatis memakai tema ungu.
 
 ### Implementasi
-- Atribut di `<html>`: `data-theme="blue|purple"` dan `data-mode="light|dark"`.
+- Atribut di `<html>`: `data-mode="light|dark"`.
 - Token warna memakai CSS variables di `resources/css/app.css` dan dipetakan lewat `tailwind.config.js`.
 - Persistensi:
-  - `localStorage`: `gs-theme`, `gs-mode`
-  - Cookie satu tahun: `gs_theme`, `gs_mode`
+  - `localStorage`: `gs-mode`
+  - Cookie satu tahun: `gs_mode`
   - Server merender atribut awal dari cookie; skrip anti-flash menerapkan localStorage sebelum paint.
   - Cookie tema dikecualikan dari enkripsi di `bootstrap/app.php` agar bisa dibaca server.
-- Palet ungu: primary `#6D3FD6`, hover `#5B2FBD`, active `#4A239E`; rail `#3B2180 → #2A1765`; hero `#382178 → #5B2FBD → #6D3FD6`; dark canvas `#120D20`, surface `#1A142B`.
+- **Warna dari logo:** ungu `#7C35E0` (utama), ungu tua `#3F1199` (menu kiri, bidang sorotan), ungu terang `#A855F7` (aksen). Tidak ada lagi varian biru; pilihan tampilan hanya Terang dan Gelap.
+- Logo ada di `public/images/brand/` dan dipakai lewat `x-brand-mark` (versi putih untuk bidang ungu). `x-brand-logo` khusus logo yang bergerak.
+- Warna modul: Beranda ungu, Penjualan magenta, Proyek biru, Keuangan hijau, Perusahaan jingga. Kelas `hue-0` s.d. `hue-5` memberi warna tetap per orang, proyek, dan kolom papan; merah hanya untuk peringatan.
 - Kartu angka tanpa ikon hias; warna hanya untuk arti (hijau masuk, merah terlambat/keluar, kuning alokasi).
 
 ### Shell yang harus dipertahankan
@@ -131,7 +131,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Di bawah 1024px: topbar tipis (cari, tambah, lonceng), menu bawah untuk modul, dan satu drawer dari tombol Menu.
 - **Satu tombol utama per halaman.** Aksi jarang (ekspor, impor, ubah, hapus, cetak) masuk menu ⋯ (`x-more-menu`); aksi baris muncul saat baris disorot; saringan memakai `x-filter-bar`.
 - Akun, tema, favorit, panduan, dan keluar ada di satu panel di balik nama pengguna.
-- **Menyenangkan lewat respons, bukan hiasan:** centang tugas langsung bereaksi dan bisa dibatalkan, angka bergerak, halaman berpindah halus (`public/js/feel.js` + blok gerak di `app.css`). Hormati `prefers-reduced-motion`. Tanpa maskot, emoji, atau confetti.
+- **Menyenangkan lewat respons, bukan hiasan:** centang tugas langsung bereaksi dan bisa dibatalkan, angka bergerak, halaman berpindah halus (`public/js/feel.js` + blok gerak di `app.css`). Hormati `prefers-reduced-motion`. Tanpa maskot, emoji, atau confetti; saat deal atau proyek selesai, logo menyala sekali.
 - Teks label memakai huruf biasa, bukan kapital semua. Isi maksimal 1180px.
 - Satu sumber aksi submit/cancel per form. Notifikasi tetap minimal.
 
@@ -184,7 +184,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **195 test lulus**.
+- `php artisan test`: **194 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.
@@ -218,7 +218,7 @@ Preview statis lama sudah dihapus. Jangan mengarahkan tunnel ke aplikasi Laravel
 
 1. **Paket B sudah diimplementasikan; jangan mengubah aturan akses keuangan tanpa instruksi eksplisit.**
 2. **Paket C: jangan melebarkan akses staff ke proyek di luar `manager_id` atau `project_members`.** Setiap query proyek/tugas yang tampil ke staff harus memakai `visibleTo($user)` atau policy `view`; admin tetap melihat semua.
-3. **Pertahankan Biru sebagai default**; ungu hanya varian.
+3. **Pakai ungu dari logo sebagai warna utama**; jangan kembalikan varian biru.
 4. **Mode gelap harus tetap “Ungu hitam”**, bukan abu-abu netral.
 5. **Jangan menambah realtime/notifikasi ramai**; notifikasi harus tetap minimal.
 6. **Jangan mengekspos aplikasi Laravel, database, atau login ke publik**.
@@ -243,4 +243,4 @@ Preview statis lama sudah dihapus. Jangan mengarahkan tunnel ke aplikasi Laravel
 
 ## 9. Ringkasan satu paragraf
 
-Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai satu menu kiri 248px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 195 test lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan. Deployment disiapkan lewat Docker/Render/Oracle, Cloudflare R2 untuk file privat, dan dokumentasi di `DEPLOYMENT.md`.
+Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai satu menu kiri 248px, warna ungu dari logo, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 194 test lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan. Deployment disiapkan lewat Docker/Render/Oracle, Cloudflare R2 untuk file privat, dan dokumentasi di `DEPLOYMENT.md`.

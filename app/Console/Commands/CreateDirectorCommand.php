@@ -15,7 +15,7 @@ class CreateDirectorCommand extends Command
     protected $signature = 'gercep:create-director
         {--code=DIR-001 : Kode karyawan direktur}
         {--name= : Nama lengkap}
-        {--email= : Email untuk login Google (opsional di masa depan)}
+        {--email= : Email kontak}
         {--password= : Password minimal 8 karakter}
         {--if-empty : Hanya buat akun jika database belum memiliki user}';
 

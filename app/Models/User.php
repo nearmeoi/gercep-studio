@@ -37,7 +37,6 @@ class User extends Authenticatable
         'role',
         'password',
         'is_active',
-        'google_id',
         'last_login_at',
         'tutorial_completed_at',
         'tutorial_step',

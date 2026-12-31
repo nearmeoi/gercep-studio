@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="flex min-h-screen items-center justify-center px-4 py-10">
-    <div class="w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-card">
+    <div class="w-full max-w-md rounded-2xl border border-line bg-surface p-8 text-center shadow-card">
         <div class="mx-auto w-fit text-faint">
             <x-icon name="search" class="h-7 w-7" />
         </div>

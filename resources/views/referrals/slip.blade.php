@@ -9,8 +9,8 @@
         body {
             margin: 0;
             padding: 32px 16px;
-            background: #f4f5f7;
-            color: #172b4d;
+            background: #f9f6fe;
+            color: #241642;
             font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             font-size: 13px;
             line-height: 1.55;
@@ -20,36 +20,36 @@
             max-width: 720px;
             margin: 0 auto;
             background: #fff;
-            border: 1px solid #dfe1e6;
+            border: 1px solid #e5ddf2;
             border-radius: 14px;
             padding: 36px 40px;
-            box-shadow: 0 12px 32px rgba(9, 30, 66, 0.08);
+            box-shadow: 0 12px 32px rgba(63, 17, 153, 0.08);
         }
-        .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; border-bottom: 2px solid #172b4d; padding-bottom: 20px; }
+        .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; border-bottom: 2px solid #7c35e0; padding-bottom: 20px; }
         .brand { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-        .brand span { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #6b778c; }
+        .brand span { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #6c608a; }
         .doc { text-align: right; }
         .doc strong { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-        .doc span { font-size: 11px; color: #6b778c; }
+        .doc span { font-size: 11px; color: #6c608a; }
         h1 { margin: 26px 0 4px; font-size: 22px; letter-spacing: -0.02em; }
-        .sub { margin: 0; color: #6b778c; font-size: 12px; }
+        .sub { margin: 0; color: #6c608a; font-size: 12px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: 24px; }
-        .label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b778c; }
+        .label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6c608a; }
         .value { margin-top: 2px; font-size: 13px; font-weight: 600; }
-        .box { margin-top: 26px; border: 1px solid #dfe1e6; border-radius: 10px; overflow: hidden; }
-        .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #ebecf0; }
+        .box { margin-top: 26px; border: 1px solid #e5ddf2; border-radius: 10px; overflow: hidden; }
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; border-bottom: 1px solid #f0eaf9; }
         .row:last-child { border-bottom: 0; }
-        .row .label { letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 500; color: #505f79; }
+        .row .label { letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 500; color: #4f426d; }
         .row .value { margin: 0; font-variant-numeric: tabular-nums; }
-        .total { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 16px 20px; border-radius: 10px; background: #172b4d; color: #fff; }
-        .total .label { color: #b3bac5; }
+        .total { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 16px 20px; border-radius: 10px; background: #241642; color: #fff; }
+        .total .label { color: #d6bdfa; }
         .total .amount { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-        .note { margin-top: 24px; font-size: 10.5px; line-height: 1.7; color: #6b778c; border-top: 1px solid #ebecf0; padding-top: 16px; }
+        .note { margin-top: 24px; font-size: 10.5px; line-height: 1.7; color: #6c608a; border-top: 1px solid #f0eaf9; padding-top: 16px; }
         .badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #e3fcef; color: #006644; font-size: 10px; font-weight: 700; }
         .badge.pending { background: #fff7d6; color: #7f5f01; }
         .toolbar { max-width: 720px; margin: 0 auto 14px; display: flex; justify-content: flex-end; gap: 8px; }
-        .btn { appearance: none; border: 1px solid #dfe1e6; background: #fff; color: #172b4d; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
-        .btn.primary { background: #0c66e4; border-color: #0c66e4; color: #fff; }
+        .btn { appearance: none; border: 1px solid #e5ddf2; background: #fff; color: #241642; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .btn.primary { background: #7c35e0; border-color: #7c35e0; color: #fff; }
         @media (max-width: 560px) {
             .sheet { padding: 24px 20px; }
             .grid { grid-template-columns: 1fr; }

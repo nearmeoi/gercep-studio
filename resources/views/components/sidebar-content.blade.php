@@ -13,7 +13,7 @@
 <div class="flex h-full flex-col">
     <div class="flex h-16 shrink-0 items-center gap-2.5 pl-5 pr-3">
         <a href="{{ route('dashboard') }}" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300" title="Kembali ke Beranda">
-            <x-brand-mark class="h-7 w-7 shrink-0" />
+            <x-brand-mark tone="white" class="h-8 w-8 shrink-0" />
             <span class="truncate text-[15px] font-bold tracking-[-0.01em] text-ink">Gercep Studio</span>
         </a>
         @if ($mobile)
@@ -47,7 +47,7 @@
                         aria-label="Modul {{ $module['label'] }}"
                         @if ($module['active']) aria-current="{{ $moduleIsPage ? 'page' : 'true' }}" @endif
                     >
-                        <x-icon :name="$module['icon']" class="h-[18px] w-[18px] shrink-0" />
+                        <span class="nav-tile"><x-icon :name="$module['icon']" class="h-[17px] w-[17px]" /></span>
                         {{ $module['label'] }}
                     </a>
                     @if ($module['active'])

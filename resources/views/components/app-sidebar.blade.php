@@ -1,4 +1,4 @@
-<aside class="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-[248px] lg:block">
+<aside class="app-sidebar on-brand fixed inset-y-0 left-0 z-30 hidden w-[248px] lg:block">
     <x-sidebar-content />
 </aside>
 
@@ -13,7 +13,7 @@
     <aside
         x-ref="mobileNavPanel"
         x-show="mobileNav"
-        class="app-sidebar-mobile absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col shadow-pop"
+        class="app-sidebar-mobile on-brand absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col shadow-pop"
         role="dialog"
         aria-modal="true"
         aria-label="Menu navigasi"

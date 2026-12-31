@@ -28,7 +28,7 @@
                     <label for="email" class="label">Email <span class="text-danger">*</span></label>
                     <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required maxlength="160" class="input @error('email') border-danger @enderror" placeholder="nama@gercep.id">
                     <x-field-error name="email" />
-                    <p class="help-text">Digunakan untuk mencocokkan akun saat login Google. Bukan untuk login utama.</p>
+                    <p class="help-text">Untuk kontak saja. Masuk tetap memakai kode karyawan.</p>
                 </div>
             </div>
         </section>
@@ -89,7 +89,7 @@
                     <input type="checkbox" name="is_active" value="1" class="mt-0.5 h-4 w-4 rounded border-[#C1C7D0] text-brand-500 focus:ring-brand-300" @checked(old('is_active', $user->is_active))>
                     <span>
                         <span class="block text-[13px] font-semibold text-ink">Akun aktif</span>
-                        <span class="mt-0.5 block text-xs leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login dengan kode karyawan maupun Google.</span>
+                        <span class="mt-0.5 block text-xs leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login sama sekali.</span>
                     </span>
                 </label>
                 @if ($isEdit && $user->id === auth()->id())

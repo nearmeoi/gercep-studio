@@ -83,8 +83,8 @@
             <path d="M120 -20 C 180 60, 80 120, 210 220 L 420 220 L 420 -20 Z" fill="url(#public-hero-wave-grad)" />
             <defs>
                 <linearGradient id="public-hero-wave-grad" x1="120" y1="0" x2="400" y2="200" gradientUnits="userSpaceOnUse">
-                    <stop class="hero-wave-stop-a" stop-color="#79B8FF" />
-                    <stop class="hero-wave-stop-b" offset="1" stop-color="#0748A6" stop-opacity="0" />
+                    <stop class="hero-wave-stop-a" stop-color="#A855F7" />
+                    <stop class="hero-wave-stop-b" offset="1" stop-color="#3F1199" stop-opacity="0" />
                 </linearGradient>
             </defs>
         </svg>

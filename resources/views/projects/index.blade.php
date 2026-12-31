@@ -46,7 +46,7 @@
     @else
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($projects as $project)
-                <a href="{{ route('projects.show', $project) }}" class="card-interactive group flex flex-col p-5">
+                <a href="{{ route('projects.show', $project) }}" class="card-interactive hue-card hue-{{ $project->id % 6 }} group flex flex-col p-5">
                     <div class="flex items-start justify-between gap-3">
                         <h2 class="line-clamp-2 text-[15.5px] font-bold leading-snug tracking-[-0.01em] text-ink">{{ $project->name }}</h2>
                         @if ($project->status !== \App\Models\Project::STATUS_BERJALAN)
@@ -57,7 +57,7 @@
 
                     <div class="mt-auto pt-6">
                         <div class="mb-2 flex items-baseline justify-between gap-3">
-                            <span class="text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink">{{ $project->progress_percent }}%</span>
+                            <span class="text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums text-[rgb(var(--module))]">{{ $project->progress_percent }}%</span>
                             <span class="text-xs {{ $project->isOverdue() ? 'font-semibold text-[var(--danger-text)]' : 'text-muted' }}">{{ $project->deadline?->translatedFormat('d M Y') ?? 'Tanpa deadline' }}</span>
                         </div>
                         <x-progress-bar :value="$project->progress_percent" />

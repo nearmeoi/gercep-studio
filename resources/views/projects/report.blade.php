@@ -31,7 +31,7 @@
     </div>
 
     <article class="card overflow-hidden">
-        <div class="border-b border-line bg-gradient-to-br from-brand-50/60 via-surface to-surface px-6 py-6 sm:px-8">
+        <div class="border-b border-line bg-gradient-to-br from-brand-100 via-surface to-surface px-6 py-6 sm:px-8">
             <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <div class="flex items-center gap-2">
@@ -44,7 +44,7 @@
                     </p>
                     <p class="mt-1 text-xs text-faint">Dibuat otomatis pada {{ now()->translatedFormat('d F Y, H:i') }} WIB</p>
                 </div>
-                <div class="flex items-center gap-5 rounded-xl border border-line bg-white p-4">
+                <div class="flex items-center gap-5 rounded-xl bg-surface p-4 shadow-card">
                     <div>
                         <p class="text-xs font-medium text-faint">Progres total</p>
                         <p class="mt-1 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $project->progress_percent }}%</p>

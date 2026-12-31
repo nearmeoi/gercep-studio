@@ -20,10 +20,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $googleConfigured = filled(config('services.google.client_id'))
-            && filled(config('services.google.client_secret'));
-
-        return view('auth.login', compact('googleConfigured'));
+        return view('auth.login');
     }
 
     public function store(LoginRequest $request): RedirectResponse

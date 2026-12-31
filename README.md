@@ -12,7 +12,6 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 2. [Akun demo](#akun-demo)
 3. [Menjalankan di lokal](#menjalankan-di-lokal)
 4. [Environment variables](#environment-variables)
-5. [Login Google](#login-google)
 6. [Deploy](#deploy)
 7. [Peran & hak akses](#peran--hak-akses)
 8. [Halaman publik](#halaman-publik)
@@ -104,7 +103,7 @@ Seeder membuat data contoh: 1 superadmin, 1 direktur, 1 staf keuangan, 2 staff, 
 | `KRY-001` | Salsabila Putri | Staff | `password` |
 | `KRY-002` | Bagas Nugroho | Staff | `password` |
 
-> Login utama memakai **Kode Karyawan**, bukan email. Email hanya dipakai untuk mencocokkan akun saat login Google.
+> Login utama memakai **Kode Karyawan**, bukan email. Email hanya untuk kontak.
 
 ---
 
@@ -204,44 +203,9 @@ Tes memakai SQLite in-memory (lihat `phpunit.xml`) dan tidak menyentuh database 
 | `SESSION_DRIVER` | `database` (disarankan) atau `file`. |
 | `CACHE_STORE` | `database` atau `file`. |
 | `QUEUE_CONNECTION` | `database`; aplikasi ini tidak memakai job antrean, jadi tidak wajib ada worker. |
-| `GOOGLE_CLIENT_ID` | Opsional. Isi untuk mengaktifkan login Google. |
-| `GOOGLE_CLIENT_SECRET` | Opsional, pasangan dari client ID. |
-| `GOOGLE_REDIRECT_URI` | Opsional. Default: `${APP_URL}/auth/google/callback`. |
 
 ---
 
-## Login Google
-
-Login Google bersifat **opsional**. Tombol tetap tampil di halaman login meskipun belum dikonfigurasi; saat diklik akan muncul pesan “Segera hadir”.
-
-Untuk mengaktifkan:
-
-1. Buka [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → **Create Credentials** → **OAuth client ID** → **Web application**.
-2. Tambahkan **Authorized redirect URI**:
-   ```
-   https://domainanda.com/auth/google/callback
-   ```
-   Untuk lokal: `http://127.0.0.1:8000/auth/google/callback`.
-3. Isi `.env`:
-   ```dotenv
-   GOOGLE_CLIENT_ID=...
-   GOOGLE_CLIENT_SECRET=...
-   # opsional, jika URL callback berbeda dari APP_URL
-   GOOGLE_REDIRECT_URI=
-   ```
-4. Bersihkan cache konfigurasi:
-   ```bash
-   php artisan config:clear
-   ```
-5. Pastikan email akun Google **sama** dengan email pengguna yang sudah dibuat admin (Superadmin/Direktur/Admin) dan statusnya aktif.
-
-Perilaku keamanan:
-- Hanya pengguna terdaftar dan aktif yang boleh masuk.
-- Email yang tidak terdaftar ditolak.
-- Login Google tidak membuat akun baru.
-- `google_id` disimpan setelah login pertama untuk mempercepat pencocokan berikutnya.
-
----
 
 ## Deploy
 
@@ -306,9 +270,6 @@ SESSION_DRIVER=database
 CACHE_STORE=database
 QUEUE_CONNECTION=database
 
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-GOOGLE_REDIRECT_URI=
 ```
 
 ### 5. Migrasi & akun direktur pertama
@@ -378,7 +339,6 @@ Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`.
 | Aksi | Superadmin | Direktur/Admin | Staff |
 |---|---|---|---|
 | Login dengan Kode Karyawan | ✅ | ✅ | ✅ |
-| Login Google (jika aktif & email terdaftar) | ✅ | ✅ | ✅ |
 | Lihat Beranda, klien, proyek | ✅ | ✅ | ✅ |
 | Buat / edit klien, follow-up, proyek, tugas, tahap | ✅ | ✅ | ✅ |
 | Hapus klien / proyek / tugas | ✅ | ✅ | ❌ |
@@ -437,7 +397,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan tahap terkait (cascade). Proyek yang memiliki transaksi keuangan hanya bisa diarsipkan. Klien yang masih punya proyek tidak bisa dihapus.
 7. **Zona waktu** aplikasi `Asia/Jakarta`; tanggal ditampilkan dalam format Indonesia.
 8. **Login** hanya memakai kode karyawan. Email tidak dapat dipakai sebagai identifier login.
-9. **Google login** mencocokkan email dengan akun aktif yang sudah ada; tidak membuat akun baru.
+9. **Login** hanya memakai kode karyawan dan password. Kolom `google_id` lama dibiarkan di database, tetapi tidak dipakai.
 10. **Aset** dikomit ke repo agar server produksi tidak perlu Node.js.
 11. **Revisi** dibuat dengan nomor urut per proyek. Klien hanya dapat mengirim revisi selama tautan publik aktif; pembaruan status dan catatan respons dilakukan oleh tim dari halaman internal proyek.
 12. **Laporan keuangan berbasis kas**: dihitung saat uang masuk atau keluar. Cadangan, pindah dana, dan kategori “di luar laba rugi” tidak dihitung. PPN dan pajak penghasilan belum dihitung otomatis.
@@ -454,12 +414,12 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 195 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 194 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 
-1. Buka `/login` — tombol **Login dengan Google** tampil paling atas, diikuti divider **“atau login dengan Kode Karyawan”**, lalu form kode karyawan + password.
-2. Klik tombol Google tanpa konfigurasi — muncul pesan “Segera hadir”, halaman tetap di login.
+1. Buka `/login` — logo Gercep, lalu form kode karyawan dan password.
+2. Masukkan password yang salah — pesan kesalahan tampil dan kode karyawan tetap terisi.
 3. Login `DIR-001` / `password` — Beranda tampil.
 4. Tambah klien baru, cari, filter status/sumber, dan tambahkan follow-up. Cek follow-up terlambat di Beranda.
 5. Buat proyek untuk klien, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
@@ -509,7 +469,7 @@ routes/web.php            # Semua route internal + publik
 - Otorisasi terpusat lewat policy (role Direktur vs Staff).
 - Token publik 48 karakter acak, hanya bisa diakses jika `public_enabled = true`.
 - Rate limit login: 5 percobaan per menit per kode + IP.
-- Akun nonaktif tidak dapat login (kode karyawan maupun Google).
+- Akun nonaktif tidak dapat login.
 - Security header: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 - Halaman publik mengirim `Cache-Control: no-store` agar perubahan langsung terlihat dan tidak tersimpan di cache publik.
 

@@ -16,25 +16,25 @@
     <div class="grid gap-4 xl:grid-cols-4" data-kanban-board data-kanban-scope="{{ $scope }}">
         @foreach ($lanes as $key => $lane)
             <section
-                class="card flex min-h-[260px] flex-col overflow-hidden transition-colors"
+                class="lane hue-{{ ['berjalan' => 2, 'ditinjau' => 4, 'done' => 3][$key] ?? 0 }} flex min-h-[260px] flex-col overflow-hidden transition-colors"
                 data-kanban-lane="{{ $key }}"
                 aria-label="Kolom {{ $lane['label'] }}"
             >
-                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-3.5">
+                <div class="flex items-center justify-between gap-3 px-4 pb-1 pt-3.5">
                     <div>
                         <h2 class="flex items-center gap-2 text-[13px] font-semibold text-ink">
-                            <span class="h-2 w-2 rounded-full {{ $key === 'done' ? 'bg-emerald-500' : ($key === 'ditinjau' ? 'bg-amber-500' : ($key === 'berjalan' ? 'bg-brand-500' : 'bg-slate-300')) }}"></span>
+                            <span class="h-2.5 w-2.5 rounded-full bg-[rgb(var(--module))]"></span>
                             {{ $lane['label'] }}
                         </h2>
                         <p class="mt-0.5 text-xs text-faint">{{ $lane['hint'] }}</p>
                     </div>
-                    <span class="badge badge-gray" data-kanban-count>{{ $lane['tasks']->count() }}</span>
+                    <span class="lane-count" data-kanban-count>{{ $lane['tasks']->count() }}</span>
                 </div>
 
                 <div class="flex-1 space-y-2.5 p-3" data-kanban-cards>
                     @foreach ($lane['tasks'] as $task)
                         <article
-                            class="group cursor-grab rounded-lg border border-line bg-surface p-3 shadow-sm transition hover:border-brand-200 hover:shadow-md active:cursor-grabbing"
+                            class="group cursor-grab rounded-xl bg-surface p-3 shadow-card transition hover:shadow-md active:cursor-grabbing"
                             draggable="true"
                             data-kanban-card
                             data-task-id="{{ $task->id }}"
@@ -66,7 +66,7 @@
                                         <span class="truncate">{{ $task->project->name }}</span>
                                     </a>
                                 @endif
-                                <span class="badge badge-gray">{{ \App\Models\Project::PHASE_SHORT[$task->phase] ?? $task->phase }}</span>
+                                <span class="badge">{{ \App\Models\Project::PHASE_SHORT[$task->phase] ?? $task->phase }}</span>
                                 @if ($task->status === \App\Models\Task::STATUS_TERHAMBAT)
                                     <span class="badge badge-red" data-kanban-flag>Terhambat</span>
                                 @endif
