@@ -9,6 +9,7 @@ use App\Models\ExpenseClaim;
 use App\Models\Invoice;
 use App\Models\LeaveRequest;
 use App\Models\Milestone;
+use App\Models\Quote;
 use App\Models\Revision;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -73,6 +74,10 @@ class AttentionService
         if ($user->isFinanceTeam()) {
             $tasks[] = ['label' => 'Tagihan klien lewat jatuh tempo', 'count' => Invoice::overdue()->count(), 'url' => route('finance.invoices.index', ['status' => 'terlambat']), 'icon' => 'receipt', 'tone' => 'badge-red'];
             $tasks[] = ['label' => 'Tahap disetujui, siap ditagih', 'count' => Milestone::query()->readyToInvoice()->count(), 'url' => route('finance.invoices.index').'#siap-ditagih', 'icon' => 'flag', 'tone' => 'badge-green'];
+            if ($user->hasModule('sales')) {
+                $tasks[] = ['label' => 'Penawaran menunggu RAB', 'count' => Quote::query()->needsBudget()->count(), 'url' => route('quotes.index', ['rab' => 1]), 'icon' => 'clipboard', 'tone' => 'badge-amber'];
+            }
+
             $tasks[] = ['label' => 'Tagihan vendor segera jatuh tempo', 'count' => Bill::dueSoon()->count(), 'url' => route('finance.bills.index'), 'icon' => 'repeat', 'tone' => 'badge-amber'];
             $tasks[] = ['label' => 'Pengajuan biaya menunggu keputusan', 'count' => ExpenseClaim::query()->decidableBy($user)->count(), 'url' => route('finance.claims.index'), 'icon' => 'clipboard', 'tone' => 'badge-amber'];
             $tasks[] = ['label' => 'Pengajuan disetujui, belum diganti', 'count' => ExpenseClaim::query()->where('status', ExpenseClaim::STATUS_DISETUJUI)->count(), 'url' => route('finance.claims.index', ['status' => ExpenseClaim::STATUS_DISETUJUI]), 'icon' => 'banknote', 'tone' => 'badge-blue'];

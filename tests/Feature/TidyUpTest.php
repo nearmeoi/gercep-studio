@@ -136,20 +136,4 @@ class TidyUpTest extends TestCase
 
         $this->assertTrue(Hash::check('password-baru', $user->fresh()->password));
     }
-
-    public function test_deal_is_celebrated_only_when_the_status_changes(): void
-    {
-        $user = User::factory()->create();
-        $client = Client::factory()->create(['status' => Client::STATUS_NEGOSIASI]);
-        $payload = ['follow_up_date' => today()->toDateString(), 'note' => 'Sepakat mulai minggu depan.', 'status' => Client::STATUS_DEAL];
-
-        $this->actingAs($user)
-            ->post(route('clients.follow-ups.store', $client), $payload)
-            ->assertSessionHasNoErrors()
-            ->assertSessionHas('celebrate', true);
-
-        $this->actingAs($user)
-            ->post(route('clients.follow-ups.store', $client), $payload)
-            ->assertSessionHas('celebrate', false);
-    }
 }

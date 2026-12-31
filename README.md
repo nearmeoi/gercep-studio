@@ -28,9 +28,11 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - **Dashboard** (`/ringkasan`) untuk direktur: laba, saldo, uang masuk dan keluar 6 bulan, kondisi proyek, penjualan, serta beban kerja tim.
 
 ### Modul 1 — Client Tracker
-- CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan/catatan, sumber (`Direct` / `Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
-- Pencarian dan filter berdasarkan status, sumber, serta follow-up terlambat.
-- Timeline follow-up per klien: tanggal, catatan, tanggal follow-up berikutnya, status.
+- Data klien cukup nama; sisanya bisa menyusul. Dikelompokkan otomatis menjadi **Calon klien**, **Klien aktif**, dan **Klien lama** (termasuk yang dulu dibantu tapi proyeknya tidak tercatat).
+- Satu klien boleh punya banyak proyek dan banyak **calon proyek** sekaligus.
+- **Ketertarikan** sekali ketuk (Sangat tertarik, Tertarik, Masih ragu, Tidak tertarik), tampil di daftar klien dan Dashboard.
+- Riwayat obrolan lengkap dengan siapa yang mencatat. "Terakhir dihubungi" hanya menghitung kontak oleh orang, bukan catatan otomatis penawaran.
+- Pencarian dan filter berdasarkan kelompok, ketertarikan, sumber, serta follow-up terlambat.
 - Follow-up terlambat tampil di Beranda, sidebar, dan lonceng notifikasi.
 - Khusus referral: direferensikan oleh, penerima komisi, tarif komisi (default 10%), status komisi, dan nilai proyek. Nominal komisi dihitung otomatis.
 - Detail klien menampilkan riwayat follow-up dan proyek yang terhubung.
@@ -57,7 +59,9 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Revisi klien: daftar revisi bernomor dengan status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`). Tim dapat memperbarui status dan mengisi catatan respons internal dari halaman proyek; catatan respons tidak pernah tampil di halaman publik.
 
 ### Penawaran
-- Penawaran bernomor `PNW-2026-001` dengan rincian item, masa berlaku, halaman cetak, dan tombol jadikan proyek saat diterima.
+- Satu penawaran = satu calon proyek, bernomor `PNW-2026-001`, dengan empat langkah: **Harga → RAB → Kirim → Proyek**.
+- **RAB** (bayaran tiap anggota tim dan biaya lain) dikunci tim keuangan sebelum penawaran bisa dikirim. Bila staf mengubah harga, RAB perlu dikunci ulang. Isi RAB tidak tampil ke staf maupun klien.
+- Saat klien setuju, proyek dibuat otomatis dengan nilai kontrak dan anggota tim dari RAB. Tab Keuangan proyek membandingkan RAB dengan uang yang sudah keluar.
 
 ### Modul 3 — Keuangan (tim keuangan)
 - **Rekening & kas**: saldo per rekening dan pindah dana.
@@ -406,7 +410,7 @@ Data yang **tidak pernah** tampil di halaman publik:
    - *Terhambat*: tugas `Terhambat`.
    - *Rencana minggu depan*: tugas dengan tenggat di minggu berikutnya.
    - Jika tidak ada tugas bertenggat minggu depan, sistem menampilkan tugas tertunda terdekat sebagai fallback dan memberi catatan pada laporan.
-3. **Follow-up** yang disimpan akan memperbarui status klien dan `next_follow_up_date`. Status `Deal`/`Gagal` menutup follow-up berikutnya (dikosongkan).
+3. **Follow-up** memperbarui ketertarikan dan `next_follow_up_date` klien. Status klien dihitung otomatis dari follow-up, penawaran, dan proyek; tidak diisi manual.
 4. **Komisi referral** dihitung per proyek: `nilai_kontrak × commission_rate / 100`, default tarif 10%. Selama klien belum punya proyek bernilai kontrak, `project_value` dipakai sebagai perkiraan. Bila ada proyek baru setelah komisi dilunasi, selisihnya tampil sebagai kurang bayar. Nominal komisi hanya tampil di halaman internal.
 5. **Tahap & termin** memakai tabel `milestones`. Nominalnya tidak pernah tampil di halaman publik.
 6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan tahap terkait (cascade). Proyek yang memiliki transaksi keuangan hanya bisa diarsipkan. Klien yang masih punya proyek tidak bisa dihapus.
@@ -429,15 +433,15 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 204 tes: hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 215 tes: alur penjualan dan RAB, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 
 1. Buka `/login` — logo Gercep, lalu form kode karyawan dan password.
 2. Masukkan password yang salah — pesan kesalahan tampil dan kode karyawan tetap terisi.
 3. Login `DIR-001` / `password` — portal tampil; buka **Dashboard** dan **Hak akses**.
-4. Tambah klien baru, cari, filter status/sumber, dan tambahkan follow-up. Cek follow-up terlambat di Beranda.
-5. Buat proyek untuk klien, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
+4. Tambah klien baru dengan calon proyek, catat hasil obrolan, isi harga, kunci RAB sebagai `KEU-001`, tandai terkirim, lalu pilih **Setuju, mulai proyek**.
+5. Di proyek yang terbentuk, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
 6. Buka tab **Laporan** — bagian terisi otomatis; tombol cetak menyembunyikan navigasi aplikasi.
 7. Aktifkan tautan publik di halaman proyek, buka `/p/{token}` di jendela incognito — data internal tidak terlihat.
 8. Kirim revisi dari formulir publik, lalu buka halaman proyek internal — revisi baru tampil. Ubah status dan isi catatan respons; pastikan catatan tersebut tidak muncul di halaman publik.

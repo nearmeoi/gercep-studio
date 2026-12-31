@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ConvertClientToProjectRequest;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Client;
@@ -82,77 +81,6 @@ class ProjectController extends Controller
 
         return redirect()->route('projects.show', $project)
             ->with('success', 'Proyek berhasil dibuat. Tambahkan tugas, lalu aktifkan tautan publik jika perlu dibagikan.');
-    }
-
-    public function createFromClient(Request $request, Client $client): View|RedirectResponse
-    {
-        $this->authorize('view', $client);
-        $this->authorize('create', Project::class);
-
-        if ($client->status !== Client::STATUS_DEAL) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Jadikan Proyek hanya tersedia untuk klien berstatus Deal.');
-        }
-
-        if ($existing = $client->convertedProject()->visibleTo($request->user())->first()) {
-            return redirect()->route('projects.show', $existing)
-                ->with('error', 'Klien ini sudah dikonversi menjadi proyek.');
-        }
-
-        if ($client->convertedProject()->exists()) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Klien ini sudah dikonversi menjadi proyek oleh anggota tim lain.');
-        }
-
-        return view('projects.convert', [
-            'project' => new Project([
-                'client_id' => $client->id,
-                'manager_id' => auth()->id(),
-                'name' => $client->prospective_project_name ?: $client->name,
-                'description' => $client->prospective_project_description,
-                'status' => Project::STATUS_BERJALAN,
-                'start_date' => today(),
-            ]),
-            'clients' => Client::query()->orderBy('name')->get(['id', 'name', 'company', 'status']),
-            'managers' => User::query()->active()->orderBy('name')->get(['id', 'name']),
-            'conversionClient' => $client,
-        ]);
-    }
-
-    public function storeFromClient(ConvertClientToProjectRequest $request, Client $client): RedirectResponse
-    {
-        $this->authorize('view', $client);
-        $this->authorize('create', Project::class);
-
-        if ($client->status !== Client::STATUS_DEAL) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Jadikan Proyek hanya tersedia untuk klien berstatus Deal.');
-        }
-
-        if ($existing = $client->convertedProject()->visibleTo($request->user())->first()) {
-            return redirect()->route('projects.show', $existing)
-                ->with('error', 'Klien ini sudah memiliki proyek hasil konversi.');
-        }
-
-        if ($client->convertedProject()->exists()) {
-            return redirect()->route('clients.show', $client)
-                ->with('error', 'Klien ini sudah dikonversi menjadi proyek oleh anggota tim lain.');
-        }
-
-        $data = $request->validated();
-        $data['client_id'] = $client->id;
-        $data['is_conversion'] = true;
-        $data['manager_id'] ??= $request->user()->id;
-
-        $project = Project::create($data + [
-            'created_by' => $request->user()->id,
-            'progress_percent' => 0,
-        ]);
-
-        $this->attachCreatorAsMember($project, $request->user());
-
-        return redirect()->route('projects.show', $project)
-            ->with('success', 'Proyek berhasil dibuat dari klien Deal. Data calon proyek tetap dapat diperbarui lewat halaman klien.');
     }
 
     public function show(Project $project): View

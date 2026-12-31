@@ -6,6 +6,8 @@ use App\Models\Client;
 use App\Models\Project;
 use App\Models\Quote;
 use App\Models\Setting;
+use App\Models\User;
+use App\Support\Rupiah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,9 +21,11 @@ class QuoteController extends Controller
         $status = (string) $request->query('status', '');
         $status = array_key_exists($status, Quote::STATUSES) ? $status : '';
         $term = trim((string) $request->query('q', ''));
+        $needsBudget = $request->boolean('rab');
 
         $quotes = Quote::query()
             ->with(['client:id,name,company', 'creator:id,name'])
+            ->when($needsBudget, fn ($query) => $query->needsBudget())
             ->when($status !== '', fn ($query) => $query->where('status', $status))
             ->when($term !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->whereLike('number', "%{$term}%")
@@ -39,6 +43,7 @@ class QuoteController extends Controller
             'quotes' => $quotes,
             'status' => $status,
             'term' => $term,
+            'needsBudget' => $needsBudget,
             'stats' => [
                 'waiting' => Quote::query()->where('status', Quote::STATUS_TERKIRIM)->count(),
                 'waiting_total' => (int) Quote::query()->where('status', Quote::STATUS_TERKIRIM)->sum('total'),
@@ -54,7 +59,6 @@ class QuoteController extends Controller
 
         return $this->form(new Quote([
             'client_id' => $client?->id,
-            'title' => (string) $client?->prospective_project_name,
             'issue_date' => today(),
             'valid_until' => today()->addDays(14),
             'items' => [['description' => '', 'quantity' => 1, 'price' => 0]],
@@ -70,9 +74,16 @@ class QuoteController extends Controller
 
     public function show(Quote $quote): View
     {
-        $quote->load(['client', 'project', 'creator:id,name']);
+        $quote->load(['client', 'project', 'creator:id,name', 'budgeter:id,name']);
 
-        return view('quotes.show', compact('quote'));
+        return view('quotes.show', [
+            'quote' => $quote,
+            'people' => User::query()
+                ->where(fn ($query) => $query->active()->orWhereIn('id', $quote->budgetTeam()->pluck('user_id')))
+                ->where('role', '!=', User::ROLE_SUPERADMIN)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+        ]);
     }
 
     public function edit(Quote $quote): View|RedirectResponse
@@ -86,9 +97,60 @@ class QuoteController extends Controller
             return $this->locked($quote);
         }
 
-        $quote->update($this->validated($request));
+        $quote->fill($this->validated($request));
 
-        return redirect()->route('quotes.show', $quote)->with('success', 'Penawaran berhasil diperbarui.');
+        // RAB dihitung untuk harga dan klien tertentu; bila berubah, tim keuangan perlu memeriksanya lagi.
+        $recheck = $quote->isBudgeted()
+            && ! $request->user()->isFinanceTeam()
+            && ($quote->lines()->sum('subtotal') !== $quote->total || $quote->isDirty('client_id'));
+
+        if ($recheck) {
+            $quote->budgeted_at = null;
+        }
+
+        $quote->save();
+
+        return redirect()->route('quotes.show', $quote)->with('success', $recheck
+            ? 'Harga berubah, jadi RAB menunggu dicek ulang tim keuangan.'
+            : 'Penawaran berhasil diperbarui.');
+    }
+
+    /** Kunci RAB: bayaran tim dan biaya lain, sebelum harga disampaikan ke klien. */
+    public function updateBudget(Request $request, Quote $quote): RedirectResponse
+    {
+        if (! $quote->isOpen() && $quote->isBudgeted()) {
+            return back()->with('error', 'Klien sudah memutuskan, jadi RAB-nya tidak bisa diubah lagi.');
+        }
+
+        if ($quote->total === 0) {
+            return back()->with('error', 'Isi harga untuk klien lebih dulu.');
+        }
+
+        $filled = fn (string $key, string $field): array => array_values(array_filter(
+            (array) $request->input($key, []),
+            fn ($row): bool => is_array($row) && (filled($row[$field] ?? null) || (int) ($row['amount'] ?? 0) > 0),
+        ));
+        $request->merge(['team' => $filled('team', 'user_id'), 'costs' => $filled('costs', 'description')]);
+
+        $data = $request->validate([
+            'team' => ['array', 'max:30'],
+            'team.*.user_id' => ['required', 'integer', 'distinct', 'exists:users,id'],
+            'team.*.amount' => ['required', 'integer', 'min:0', 'max:9999999999'],
+            'costs' => ['array', 'max:50'],
+            'costs.*.description' => ['required', 'string', 'max:160'],
+            'costs.*.amount' => ['required', 'integer', 'min:0', 'max:9999999999'],
+        ], [
+            'team.*.user_id.required' => 'Pilih anggota pada setiap baris tim.',
+            'team.*.user_id.distinct' => 'Setiap anggota cukup satu baris.',
+            'costs.*.description.required' => 'Tulis nama biaya pada setiap baris.',
+            '*.*.amount.*' => 'Nominal harus berupa rupiah bulat.',
+        ]);
+
+        $quote->fixBudget($data['team'] ?? [], $data['costs'] ?? [], $request->user());
+
+        return redirect()->route('quotes.show', $quote)->with('success', $quote->plannedProfit() < 0
+            ? 'RAB terkunci, tetapi proyek ini akan rugi '.Rupiah::format(abs($quote->plannedProfit())).'.'
+            : 'RAB terkunci. Penawaran siap dikirim.');
     }
 
     public function destroy(Request $request, Quote $quote): RedirectResponse
@@ -116,71 +178,82 @@ class QuoteController extends Controller
             return back()->with('error', 'Penawaran masih Rp 0. Isi harganya lebih dulu.');
         }
 
-        $deal = false;
+        if ($status !== Quote::STATUS_DITOLAK && ! $quote->isBudgeted()) {
+            return back()->with('error', 'RAB belum dikunci. Tim keuangan perlu mengisinya lebih dulu.');
+        }
 
-        DB::transaction(function () use ($quote, $status, &$deal): void {
+        $user = $request->user();
+        $canStart = $user->hasModule('projects') && $user->can('create', Project::class);
+
+        $project = DB::transaction(function () use ($quote, $status, $user, $canStart): ?Project {
             $quote->update(['status' => $status]);
+            $quote->client->logActivity(match ($status) {
+                Quote::STATUS_TERKIRIM => 'Penawaran "'.$quote->title.'" dikirim.',
+                Quote::STATUS_DITERIMA => 'Klien setuju dengan "'.$quote->title.'".',
+                default => '"'.$quote->title.'" tidak jadi.',
+            }, $user);
 
-            if ($status === Quote::STATUS_DITERIMA && $quote->client->status !== Client::STATUS_DEAL) {
-                $quote->client->update(['status' => Client::STATUS_DEAL]);
-                $deal = true;
-            }
+            return $status === Quote::STATUS_DITERIMA && $canStart ? $this->startProject($quote, $user) : null;
         });
 
-        return back()
-            ->with('success', match ($status) {
-                Quote::STATUS_TERKIRIM => 'Penawaran ditandai terkirim.',
-                Quote::STATUS_DITERIMA => $deal ? 'Penawaran diterima dan klien menjadi Deal. Selamat!' : 'Penawaran diterima. Selamat!',
-                default => 'Penawaran ditandai ditolak. Coba lagi di kesempatan berikutnya.',
+        return ($project ? redirect()->route('projects.show', $project) : back())
+            ->with('success', match (true) {
+                $project !== null => 'Klien setuju dan proyek langsung dibuat. Selamat!',
+                $status === Quote::STATUS_TERKIRIM => 'Penawaran ditandai terkirim.',
+                $status === Quote::STATUS_DITERIMA => 'Klien setuju. Selamat!',
+                default => 'Ditandai tidak jadi. Coba lagi di kesempatan berikutnya.',
             })
             ->with('celebrate', $status === Quote::STATUS_DITERIMA);
     }
 
-    /** Ubah penawaran yang diterima menjadi proyek berjalan. */
+    /** Mulai proyek dari penawaran yang sudah disetujui sebelumnya. */
     public function convert(Request $request, Quote $quote): RedirectResponse
     {
         $this->authorize('create', Project::class);
 
-        $user = $request->user();
-
-        $project = DB::transaction(function () use ($quote, $user): ?Project {
+        $project = DB::transaction(function () use ($quote, $request): ?Project {
             $locked = Quote::query()->lockForUpdate()->findOrFail($quote->id);
 
-            if ($locked->status !== Quote::STATUS_DITERIMA || $locked->project_id !== null) {
-                return null;
-            }
-
-            $project = Project::create([
-                'client_id' => $locked->client_id,
-                'manager_id' => $user->id,
-                'name' => $locked->title,
-                'in_scope' => $locked->lines()->pluck('description')->implode("\n"),
-                'start_date' => today(),
-                'status' => Project::STATUS_BERJALAN,
-                'progress_percent' => 0,
-                // Proyek pertama klien menandai konversinya, sama seperti tombol di halaman klien.
-                'is_conversion' => ! $locked->client->convertedProject()->exists(),
-                // Hanya tim keuangan yang boleh menetapkan nilai kontrak.
-                'nilai_kontrak' => $user->isFinanceTeam() ? $locked->total : 0,
-                'created_by' => $user->id,
-            ]);
-
-            if (! $user->isAdmin()) {
-                $project->members()->attach($user->id, ['project_role' => 'Project Manager']);
-            }
-
-            $locked->update(['project_id' => $project->id]);
-
-            return $project;
+            return $locked->status === Quote::STATUS_DITERIMA && $locked->project_id === null
+                ? $this->startProject($locked, $request->user())
+                : null;
         });
 
         if ($project === null) {
-            return back()->with('error', 'Hanya penawaran yang diterima dan belum menjadi proyek yang bisa diubah.');
+            return back()->with('error', 'Hanya penawaran yang disetujui dan belum menjadi proyek yang bisa dimulai.');
         }
 
-        return redirect()->route('projects.show', $project)->with('success', $user->isFinanceTeam()
-            ? 'Proyek dibuat dengan nilai kontrak dari penawaran.'
-            : 'Proyek dibuat. Nilai kontraknya akan dikonfirmasi tim keuangan.');
+        return redirect()->route('projects.show', $project)->with('success', 'Proyek dibuat dari penawaran.');
+    }
+
+    private function startProject(Quote $quote, User $user): Project
+    {
+        $project = Project::create([
+            'client_id' => $quote->client_id,
+            'manager_id' => $user->id,
+            'name' => $quote->title,
+            'in_scope' => $quote->lines()->pluck('description')->implode("\n"),
+            'start_date' => today(),
+            'status' => Project::STATUS_BERJALAN,
+            'progress_percent' => 0,
+            // Proyek pertama klien menandai konversinya.
+            'is_conversion' => ! $quote->client->projects()->exists(),
+            // Harga yang RAB-nya sudah dikunci berarti sudah disetujui tim keuangan.
+            'nilai_kontrak' => $quote->isBudgeted() || $user->isFinanceTeam() ? $quote->total : 0,
+            'created_by' => $user->id,
+        ]);
+
+        // Tim di RAB langsung menjadi anggota proyek.
+        $members = $quote->budgetTeam()->pluck('user_id')->mapWithKeys(fn (int $id): array => [$id => ['project_role' => 'Anggota']])->all();
+
+        if (! $user->isAdmin()) {
+            $members[$user->id] = ['project_role' => 'Project Manager'];
+        }
+
+        $project->members()->attach($members);
+        $quote->update(['project_id' => $project->id]);
+
+        return $project;
     }
 
     public function print(Quote $quote): View

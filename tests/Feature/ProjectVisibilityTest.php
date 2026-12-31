@@ -259,5 +259,4 @@ class ProjectVisibilityTest extends TestCase
             ->assertSee($visible->name)
             ->assertDontSee($hidden->name);
     }
-
 }

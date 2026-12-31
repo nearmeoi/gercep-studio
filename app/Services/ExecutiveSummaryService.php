@@ -76,17 +76,18 @@ class ExecutiveSummaryService
     }
 
     /**
-     * @return array{stages: Collection<int, array{key: string, label: string, count: int}>, quotes: int, quote_value: int}
+     * @return array{interests: Collection<int, array{key: ?string, label: string, count: int}>, hot: Collection<int, Client>, quotes: int, quote_value: int}
      */
     public function pipeline(): array
     {
-        $counts = Client::query()->selectRaw('status, COUNT(*) as aggregate')->groupBy('status')->pluck('aggregate', 'status');
+        $counts = Client::query()->open()->selectRaw("COALESCE(interest, '') as level, COUNT(*) as aggregate")->groupBy('level')->pluck('aggregate', 'level');
         $quotes = Quote::query()->where('status', Quote::STATUS_TERKIRIM);
 
         return [
-            'stages' => collect(Client::STATUSES)->except(Client::STATUS_GAGAL)
+            'interests' => collect(Client::INTERESTS)->except(Client::INTEREST_NONE)->put('', 'Belum dinilai')
                 ->map(fn (string $label, string $key): array => ['key' => $key, 'label' => $label, 'count' => (int) ($counts[$key] ?? 0)])
                 ->values(),
+            'hot' => Client::query()->open()->where('interest', 'panas')->with('latestFollowUp.user:id,name')->latest('updated_at')->limit(4)->get(),
             'quotes' => (clone $quotes)->count(),
             'quote_value' => (int) (clone $quotes)->sum('total'),
         ];

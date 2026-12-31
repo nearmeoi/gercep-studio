@@ -9,6 +9,12 @@
             'deal' => 'badge-green',
             'gagal' => 'badge-red',
         ],
+        'interest' => [
+            'panas' => 'badge-purple',
+            'hangat' => 'badge-blue',
+            'dingin' => 'badge-gray',
+            'tidak' => 'badge-red',
+        ],
         'project' => [
             'berjalan' => 'badge-blue',
             'selesai' => 'badge-green',
@@ -84,6 +90,7 @@
     ];
 
     $labels = [
+        'interest' => \App\Models\Client::INTERESTS,
         'client' => ['baru' => 'Baru', 'dihubungi' => 'Dihubungi', 'negosiasi' => 'Negosiasi', 'deal' => 'Deal', 'gagal' => 'Gagal'],
         'project' => ['berjalan' => 'Berjalan', 'selesai' => 'Selesai', 'tertunda' => 'Tertunda'],
         'task' => ['belum' => 'Belum', 'berjalan' => 'Berjalan', 'ditinjau' => 'Ditinjau', 'done' => 'Done', 'terhambat' => 'Terhambat'],

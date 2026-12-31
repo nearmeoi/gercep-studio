@@ -71,17 +71,19 @@ class ClientManagementTest extends TestCase
             'follow_up_date' => today()->format('Y-m-d'),
             'note' => 'Sudah dihubungi via WhatsApp, minta proposal.',
             'next_follow_up_date' => today()->addDays(3)->format('Y-m-d'),
-            'status' => Client::STATUS_NEGOSIASI,
+            'interest' => 'hangat',
         ])->assertRedirect(route('clients.show', $client));
 
         $this->assertDatabaseHas('follow_ups', [
             'client_id' => $client->id,
             'note' => 'Sudah dihubungi via WhatsApp, minta proposal.',
-            'status' => Client::STATUS_NEGOSIASI,
+            'interest' => 'hangat',
+            'user_id' => $staff->id,
         ]);
 
         $client->refresh();
-        $this->assertSame(Client::STATUS_NEGOSIASI, $client->status);
+        $this->assertSame(Client::STATUS_DIHUBUNGI, $client->status);
+        $this->assertSame('hangat', $client->interest);
         $this->assertTrue($client->next_follow_up_date->isSameDay(today()->addDays(3)));
     }
 
@@ -97,16 +99,16 @@ class ClientManagementTest extends TestCase
             'status' => Client::STATUS_BARU,
         ]);
         Client::factory()->create([
-            'name' => 'Klien Sudah Deal',
+            'name' => 'Klien Tidak Tertarik',
             'next_follow_up_date' => today()->subDays(5),
-            'status' => Client::STATUS_DEAL,
+            'status' => Client::STATUS_GAGAL,
         ]);
 
         $this->actingAs($staff)
             ->get(route('clients.index', ['overdue' => 1]))
             ->assertOk()
             ->assertSee($overdue->name)
-            ->assertDontSee('Klien Sudah Deal');
+            ->assertDontSee('Klien Tidak Tertarik');
 
         $this->actingAs($staff)
             ->get(route('dashboard'))
@@ -114,11 +116,11 @@ class ClientManagementTest extends TestCase
             ->assertSee('Follow-up terlambat');
     }
 
-    public function test_search_and_status_filters_work(): void
+    public function test_search_and_interest_filters_work(): void
     {
         $staff = User::factory()->create();
-        Client::factory()->create(['name' => 'Fajar Ramadhan', 'status' => Client::STATUS_NEGOSIASI]);
-        Client::factory()->create(['name' => 'Intan Permata', 'status' => Client::STATUS_BARU]);
+        Client::factory()->create(['name' => 'Fajar Ramadhan', 'interest' => 'panas']);
+        Client::factory()->create(['name' => 'Intan Permata', 'interest' => 'dingin']);
 
         $this->actingAs($staff)
             ->get(route('clients.index', ['q' => 'Fajar']))
@@ -127,7 +129,7 @@ class ClientManagementTest extends TestCase
             ->assertDontSee('Intan Permata');
 
         $this->actingAs($staff)
-            ->get(route('clients.index', ['status' => Client::STATUS_BARU]))
+            ->get(route('clients.index', ['interest' => 'dingin']))
             ->assertOk()
             ->assertSee('Intan Permata')
             ->assertDontSee('Fajar Ramadhan');
@@ -190,6 +192,6 @@ class ClientManagementTest extends TestCase
             ->assertSee('Catatan follow-up penting.')
             ->assertSee('Proyek Terhubung')
             ->assertDontSee('Proyek Tim Lain')
-            ->assertSee('Riwayat follow-up');
+            ->assertSee('1 proyek lain dikerjakan anggota tim lain.');
     }
 }

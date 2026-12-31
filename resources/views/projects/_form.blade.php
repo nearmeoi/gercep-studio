@@ -1,6 +1,5 @@
 @php
     $isEdit = $project->exists;
-    $conversionClient = $conversionClient ?? null;
     $selectedClient = old('client_id', $project->client_id);
 @endphp
 
@@ -21,30 +20,17 @@
                     <x-field-error name="name" />
                 </div>
                 <div class="sm:col-span-2">
-                    @if ($conversionClient)
-                        <label class="label">Klien</label>
-                        <div class="flex items-center gap-2.5 rounded-lg border border-line bg-surface-muted p-3">
-                            <x-avatar :user="null" :name="$conversionClient->name" size="h-8 w-8" text="text-[10px]" />
-                            <div class="min-w-0 flex-1">
-                                <p class="truncate text-[13.5px] font-semibold text-ink">{{ $conversionClient->name }}</p>
-                                <p class="truncate text-xs text-muted">{{ $conversionClient->company ?: 'Tanpa perusahaan' }}</p>
-                            </div>
-                            <x-status-badge type="client" :status="$conversionClient->status" />
-                        </div>
-                        <p class="help-text">Proyek ini akan terhubung permanen dengan klien tersebut. Data referral klien otomatis terbaca di proyek.</p>
-                    @else
                         <label for="client_id" class="label">Klien <span class="text-danger">*</span></label>
                         <select id="client_id" name="client_id" required class="select @error('client_id') border-danger @enderror">
                             <option value="">Pilih klien...</option>
                             @foreach ($clients as $client)
                                 <option value="{{ $client->id }}" @selected((int) $selectedClient === $client->id)>
-                                    {{ $client->name }}{{ $client->company ? ' — '.$client->company : '' }}{{ $client->status === 'deal' ? ' (Deal)' : '' }}
+                                    {{ $client->name }}{{ $client->company ? ' — '.$client->company : '' }}
                                 </option>
                             @endforeach
                         </select>
                         <x-field-error name="client_id" />
                         <p class="help-text">Hanya nama klien yang disimpan untuk kebutuhan internal. Nama klien tidak tampil di halaman publik.</p>
-                    @endif
                 </div>
                 <div class="sm:col-span-2">
                     <label for="manager_id" class="label">Project Manager</label>

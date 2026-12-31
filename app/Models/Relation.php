@@ -28,6 +28,21 @@ class Relation extends Model
         'Keduanya (Klien & Referral)',
     ];
 
+    /** Sebutan singkat kategori di layar; nilai yang tersimpan tidak berubah. */
+    public const CATEGORY_LABELS = [
+        self::CATEGORIES[0] => 'Calon klien',
+        self::CATEGORIES[1] => 'Konektor',
+        self::CATEGORIES[3] => 'Calon klien & konektor',
+        self::CATEGORIES[2] => 'Mitra / vendor',
+    ];
+
+    /** Saringan daftar relasi. */
+    public const KINDS = [
+        'klien' => ['Calon klien', [self::CATEGORIES[0], self::CATEGORIES[3]]],
+        'konektor' => ['Konektor', [self::CATEGORIES[1], self::CATEGORIES[3]]],
+        'mitra' => ['Mitra / vendor', [self::CATEGORIES[2]]],
+    ];
+
     public const CLOSENESS_LEVELS = [
         'Dekat / Aktif',
         'Hangat / Sesekali Kontak',
@@ -161,6 +176,29 @@ class Relation extends Model
                 ->orWhereLike('whatsapp_number', "%{$term}%")
                 ->orWhereLike('email_linkedin', "%{$term}%");
         });
+    }
+
+    /** Waktunya menyapa: ditandai segera, atau jadwalnya sudah lewat. */
+    public function scopeNeedsGreeting(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query
+            ->where('followup_status', self::FOLLOWUP_STATUSES[0])
+            ->orWhereDate('next_followup_date', '<', today()));
+    }
+
+    public function needsGreeting(): bool
+    {
+        return $this->followup_status === self::FOLLOWUP_STATUSES[0] || ($this->next_followup_date?->lt(today()) ?? false);
+    }
+
+    public function canBecomeClient(): bool
+    {
+        return in_array($this->relation_category, self::KINDS['klien'][1], true);
+    }
+
+    public function getCategoryLabelAttribute(): string
+    {
+        return self::CATEGORY_LABELS[$this->relation_category] ?? $this->relation_category;
     }
 
     public function getDisplayNameAttribute(): string

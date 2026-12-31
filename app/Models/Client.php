@@ -49,8 +49,21 @@ class Client extends Model
         self::COMMISSION_SUDAH => 'Sudah Dibayar',
     ];
 
-    /** Statuses that are no longer considered an open sales lead. */
-    public const CLOSED_STATUSES = [self::STATUS_DEAL, self::STATUS_GAGAL];
+    public const INTEREST_NONE = 'tidak';
+
+    /** Seberapa tertarik klien, diperbarui setiap kali dihubungi. */
+    public const INTERESTS = [
+        'panas' => 'Sangat tertarik',
+        'hangat' => 'Tertarik',
+        'dingin' => 'Masih ragu',
+        self::INTEREST_NONE => 'Tidak tertarik',
+    ];
+
+    public const GROUPS = [
+        'calon' => 'Calon klien',
+        'aktif' => 'Klien aktif',
+        'lama' => 'Klien lama',
+    ];
 
     protected $fillable = [
         'name',
@@ -58,8 +71,8 @@ class Client extends Model
         'whatsapp',
         'email',
         'needs_notes',
-        'prospective_project_name',
-        'prospective_project_description',
+        'interest',
+        'helped_before',
         'source',
         'status',
         'relation_id',
@@ -79,6 +92,7 @@ class Client extends Model
     protected function casts(): array
     {
         return [
+            'helped_before' => 'boolean',
             'commission_rate' => 'decimal:2',
             'project_value' => 'decimal:2',
             'next_follow_up_date' => 'date',
@@ -127,9 +141,13 @@ class Client extends Model
         return $this->hasMany(FollowUp::class)->orderByDesc('follow_up_date')->orderByDesc('id');
     }
 
+    /** Kontak terakhir oleh orang; catatan otomatis tidak dihitung. */
     public function latestFollowUp(): HasOne
     {
-        return $this->hasOne(FollowUp::class)->latestOfMany();
+        return $this->hasOne(FollowUp::class)->ofMany(
+            ['follow_up_date' => 'max', 'id' => 'max'],
+            fn (Builder $query) => $query->where('is_automatic', false),
+        );
     }
 
     public function projects(): HasMany
@@ -151,11 +169,6 @@ class Client extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class)->latest('issue_date')->latest('id');
-    }
-
-    public function convertedProject(): HasOne
-    {
-        return $this->hasOne(Project::class)->where('is_conversion', true);
     }
 
     public function creator(): BelongsTo
@@ -187,7 +200,7 @@ class Client extends Model
                 ->orWhereLike('whatsapp', "%{$term}%")
                 ->orWhereLike('email', "%{$term}%")
                 ->orWhereLike('needs_notes', "%{$term}%")
-                ->orWhereLike('prospective_project_name', "%{$term}%");
+                ->orWhereHas('quotes', fn (Builder $quote) => $quote->whereLike('title', "%{$term}%"));
         });
     }
 
@@ -195,17 +208,110 @@ class Client extends Model
     {
         return $query->whereNotNull('next_follow_up_date')
             ->whereDate('next_follow_up_date', '<', today())
-            ->whereNotIn('status', self::CLOSED_STATUSES);
+            ->open();
     }
 
     public function scopeOpen(Builder $query): Builder
     {
-        return $query->whereNotIn('status', self::CLOSED_STATUSES);
+        return $query->where('status', '!=', self::STATUS_GAGAL);
+    }
+
+    /** Hitungan yang dibutuhkan group() dan ringkasan di daftar klien. */
+    public function scopeWithSalesCounts(Builder $query): Builder
+    {
+        return $query->withCount([
+            'projects',
+            'projects as active_projects_count' => fn (Builder $project) => $project->ongoing(),
+            'quotes as open_quotes_count' => fn (Builder $quote) => $quote->open(),
+            'quotes as ready_quotes_count' => fn (Builder $quote) => $quote->readyToStart(),
+        ]);
+    }
+
+    /** Kelompok klien selalu dihitung dari proyeknya, sama dengan group(). */
+    public function scopeInGroup(Builder $query, string $group): Builder
+    {
+        $active = fn (Builder $client) => $client
+            ->whereHas('projects', fn (Builder $project) => $project->ongoing())
+            ->orWhereHas('quotes', fn (Builder $quote) => $quote->readyToStart())
+            ->orWhere(fn (Builder $deal) => $deal->where('status', self::STATUS_DEAL)->where('helped_before', false)->whereDoesntHave('projects'));
+
+        return match ($group) {
+            'aktif' => $query->where($active),
+            'lama' => $query->whereNot($active)->where(fn (Builder $client) => $client->where('helped_before', true)->orWhereHas('projects')),
+            default => $query->whereNot($active)->where('helped_before', false)->whereDoesntHave('projects'),
+        };
+    }
+
+    public function group(): string
+    {
+        if (! array_key_exists('ready_quotes_count', $this->attributes)) {
+            $this->loadCount([
+                'projects',
+                'projects as active_projects_count' => fn (Builder $project) => $project->ongoing(),
+                'quotes as ready_quotes_count' => fn (Builder $quote) => $quote->readyToStart(),
+            ]);
+        }
+
+        $helped = $this->helped_before || $this->projects_count > 0;
+
+        return match (true) {
+            $this->active_projects_count > 0 || $this->ready_quotes_count > 0 => 'aktif',
+            $helped => 'lama',
+            $this->status === self::STATUS_DEAL => 'aktif',
+            default => 'calon',
+        };
+    }
+
+    /**
+     * Status klien mengikuti kejadian (dihubungi, ditawari, sepakat), jadi tim
+     * tidak perlu memilihnya. Klien yang pernah sepakat tidak turun lagi.
+     */
+    public function syncStatus(): void
+    {
+        $this->status = match (true) {
+            $this->status === self::STATUS_DEAL,
+            $this->helped_before,
+            $this->projects()->exists(),
+            $this->quotes()->where('status', Quote::STATUS_DITERIMA)->exists() => self::STATUS_DEAL,
+            $this->interest === self::INTEREST_NONE => self::STATUS_GAGAL,
+            $this->status === self::STATUS_NEGOSIASI,
+            $this->quotes()->where('status', Quote::STATUS_TERKIRIM)->exists() => self::STATUS_NEGOSIASI,
+            $this->followUps()->exists() => self::STATUS_DIHUBUNGI,
+            default => self::STATUS_BARU,
+        };
+
+        // Yang tidak tertarik tidak perlu diingatkan lagi.
+        if ($this->interest === self::INTEREST_NONE) {
+            $this->next_follow_up_date = null;
+        }
+
+        $this->save();
+    }
+
+    /** Catat kejadian ke riwayat klien, lengkap dengan siapa yang melakukannya. */
+    public function logActivity(string $note, User $user): void
+    {
+        $this->syncStatus();
+
+        $this->followUps()->create([
+            'user_id' => $user->id,
+            'follow_up_date' => today(),
+            'note' => $note,
+            'next_follow_up_date' => $this->next_follow_up_date,
+            'interest' => $this->interest,
+            'status' => $this->status,
+            'is_automatic' => true,
+        ]);
     }
 
     public function getStatusLabelAttribute(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    public function getInterestLabelAttribute(): ?string
+    {
+        return self::INTERESTS[$this->interest] ?? null;
     }
 
     public function getSourceLabelAttribute(): string
@@ -229,7 +335,7 @@ class Client extends Model
     {
         return $this->next_follow_up_date !== null
             && $this->next_follow_up_date->lt(today())
-            && ! in_array($this->status, self::CLOSED_STATUSES, true);
+            && $this->status !== self::STATUS_GAGAL;
     }
 
     public function normalizedWhatsApp(): ?string

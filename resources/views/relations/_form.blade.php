@@ -1,176 +1,74 @@
-@php
-    $isEdit = $relation->exists;
-@endphp
+@php $isEdit = $relation->exists; @endphp
 
-<div class="grid gap-4 xl:grid-cols-12">
-    <div class="space-y-4 xl:col-span-8">
-        <section class="card">
-            <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
-                <div>
-                    <h2 class="card-title">Informasi relasi</h2>
-                    <p class="text-xs text-muted">Identitas dan kanal kontak yang bisa dihubungi.</p>
-                </div>
-            </div>
-            <div class="field-section grid gap-4 sm:grid-cols-2">
-                <div class="sm:col-span-2">
-                    <label for="full_name" class="label">Nama lengkap <span class="text-danger">*</span></label>
-                    <input id="full_name" name="full_name" type="text" value="{{ old('full_name', $relation->full_name) }}" required maxlength="160" class="input @error('full_name') border-danger @enderror" placeholder="Nama lengkap kontak">
-                    <x-field-error name="full_name" />
-                </div>
-                <div>
-                    <label for="nickname" class="label">Nama panggilan</label>
-                    <input id="nickname" name="nickname" type="text" value="{{ old('nickname', $relation->nickname) }}" maxlength="100" class="input @error('nickname') border-danger @enderror" placeholder="Contoh: Pak Rama">
-                    <x-field-error name="nickname" />
-                </div>
-                <div>
-                    <label for="company" class="label">Perusahaan</label>
-                    <input id="company" name="company" type="text" value="{{ old('company', $relation->company) }}" maxlength="160" class="input @error('company') border-danger @enderror" placeholder="Nama perusahaan / brand">
-                    <x-field-error name="company" />
-                </div>
-                <div>
-                    <label for="position" class="label">Jabatan</label>
-                    <input id="position" name="position" type="text" value="{{ old('position', $relation->position) }}" maxlength="160" class="input @error('position') border-danger @enderror" placeholder="Contoh: Head of Marketing">
-                    <x-field-error name="position" />
-                </div>
-                <div>
-                    <label for="industry_expertise" class="label">Industri / keahlian</label>
-                    <input id="industry_expertise" name="industry_expertise" type="text" value="{{ old('industry_expertise', $relation->industry_expertise) }}" maxlength="160" class="input @error('industry_expertise') border-danger @enderror" placeholder="Contoh: Manufaktur, F&B, teknologi">
-                    <x-field-error name="industry_expertise" />
-                </div>
-                <div>
-                    <label for="whatsapp_number" class="label">Nomor WhatsApp</label>
-                    <input id="whatsapp_number" name="whatsapp_number" type="text" value="{{ old('whatsapp_number', $relation->whatsapp_number) }}" maxlength="30" class="input @error('whatsapp_number') border-danger @enderror" placeholder="+62 812-3456-7890">
-                    <x-field-error name="whatsapp_number" />
-                    <p class="help-text">Nomor dinormalisasi otomatis ke format 62.</p>
-                </div>
-                <div>
-                    <label for="email_linkedin" class="label">Email / LinkedIn</label>
-                    <input id="email_linkedin" name="email_linkedin" type="text" value="{{ old('email_linkedin', $relation->email_linkedin) }}" maxlength="160" class="input @error('email_linkedin') border-danger @enderror" placeholder="nama@perusahaan.com atau LinkedIn">
-                    <x-field-error name="email_linkedin" />
-                </div>
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <x-icon name="layers" class="h-4 w-4 shrink-0 text-faint" />
-                <div>
-                    <h2 class="card-title">Konteks jaringan</h2>
-                    <p class="text-xs text-muted">Dari mana kamu mengenal kontak ini dan potensinya.</p>
-                </div>
-            </div>
-            <div class="field-section grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="introduction_source" class="label">Sumber kenal <span class="text-danger">*</span></label>
-                    <select id="introduction_source" name="introduction_source" required class="select @error('introduction_source') border-danger @enderror">
-                        @foreach (\App\Models\Relation::INTRODUCTION_SOURCES as $option)
-                            <option value="{{ $option }}" @selected(old('introduction_source', $relation->introduction_source) === $option)>{{ $option }}</option>
-                        @endforeach
-                    </select>
-                    <x-field-error name="introduction_source" />
-                </div>
-                <div>
-                    <label for="relation_category" class="label">Kategori relasi <span class="text-danger">*</span></label>
-                    <select id="relation_category" name="relation_category" required class="select @error('relation_category') border-danger @enderror">
-                        @foreach (\App\Models\Relation::CATEGORIES as $option)
-                            <option value="{{ $option }}" @selected(old('relation_category', $relation->relation_category) === $option)>{{ $option }}</option>
-                        @endforeach
-                    </select>
-                    <x-field-error name="relation_category" />
-                </div>
-                <div>
-                    <label for="closeness_level" class="label">Tingkat kedekatan <span class="text-danger">*</span></label>
-                    <select id="closeness_level" name="closeness_level" required class="select @error('closeness_level') border-danger @enderror">
-                        @foreach (\App\Models\Relation::CLOSENESS_LEVELS as $option)
-                            <option value="{{ $option }}" @selected(old('closeness_level', $relation->closeness_level) === $option)>{{ $option }}</option>
-                        @endforeach
-                    </select>
-                    <x-field-error name="closeness_level" />
-                </div>
-                <div>
-                    <label for="followup_status" class="label">Status follow-up <span class="text-danger">*</span></label>
-                    <select id="followup_status" name="followup_status" required class="select @error('followup_status') border-danger @enderror">
-                        @foreach (\App\Models\Relation::FOLLOWUP_STATUSES as $option)
-                            <option value="{{ $option }}" @selected(old('followup_status', $relation->followup_status) === $option)>{{ $option }}</option>
-                        @endforeach
-                    </select>
-                    <x-field-error name="followup_status" />
-                </div>
-                <div class="sm:col-span-2">
-                    <label for="identified_needs" class="label">Kebutuhan teridentifikasi</label>
-                    <textarea id="identified_needs" name="identified_needs" rows="4" maxlength="5000" class="textarea @error('identified_needs') border-danger @enderror" placeholder="Apa yang sedang dibutuhkan kontak ini? Peluang apa yang bisa dibantu?">{{ old('identified_needs', $relation->identified_needs) }}</textarea>
-                    <x-field-error name="identified_needs" />
-                </div>
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
-                <div>
-                    <h2 class="card-title">Catatan personal</h2>
-                    <p class="text-xs text-muted">Konteks kecil yang membuat follow-up terasa personal.</p>
-                </div>
-            </div>
-            <div class="field-section">
-                <textarea id="personal_notes" name="personal_notes" rows="5" maxlength="5000" class="textarea @error('personal_notes') border-danger @enderror" placeholder="Hobi, kesukaan, topik obrolan terakhir, atau hal yang perlu diingat...">{{ old('personal_notes', $relation->personal_notes) }}</textarea>
-                <x-field-error name="personal_notes" />
-                <p class="help-text">Catatan ini hanya dapat dilihat oleh tim internal yang sudah login.</p>
-            </div>
-        </section>
+<div class="card space-y-5 p-5 sm:p-6">
+    <div>
+        <label for="full_name" class="label">Nama</label>
+        <input id="full_name" name="full_name" type="text" value="{{ old('full_name', $relation->full_name) }}" required maxlength="160" @unless ($isEdit) autofocus @endunless class="input">
+        <x-field-error name="full_name" />
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+            <label for="whatsapp_number" class="label">WhatsApp</label>
+            <input id="whatsapp_number" name="whatsapp_number" type="tel" value="{{ old('whatsapp_number', $relation->whatsapp_number) }}" maxlength="30" class="input" placeholder="0812 3456 7890">
+            <x-field-error name="whatsapp_number" />
+        </div>
+        <div>
+            <label for="company" class="label">Perusahaan (opsional)</label>
+            <input id="company" name="company" type="text" value="{{ old('company', $relation->company) }}" maxlength="160" class="input">
+            <x-field-error name="company" />
+        </div>
     </div>
 
-    <div class="space-y-4 xl:col-span-4">
-        <section class="card">
-            <div class="flex items-center gap-2 border-b border-line-soft px-5 py-4">
-                <x-icon name="bell" class="h-4 w-4 shrink-0 text-faint" />
-                <div>
-                    <h2 class="card-title">Jadwal hubungan</h2>
-                    <p class="text-xs text-muted">Kapan terakhir menyapa dan kapan berikutnya.</p>
-                </div>
-            </div>
-            <div class="field-section space-y-4">
-                <div>
-                    <label for="last_interaction_date" class="label">Interaksi terakhir</label>
-                    <input id="last_interaction_date" name="last_interaction_date" type="date" value="{{ old('last_interaction_date', $relation->last_interaction_date?->format('Y-m-d')) }}" class="input @error('last_interaction_date') border-danger @enderror">
-                    <x-field-error name="last_interaction_date" />
-                </div>
-                <div>
-                    <label for="last_interaction_type" class="label">Bentuk interaksi</label>
-                    <input id="last_interaction_type" name="last_interaction_type" type="text" list="interaction-types" value="{{ old('last_interaction_type', $relation->last_interaction_type) }}" maxlength="100" class="input @error('last_interaction_type') border-danger @enderror" placeholder="Contoh: Kopi darat">
-                    <datalist id="interaction-types">
-                        @foreach (\App\Models\InteractionLog::TYPES as $type)
-                            <option value="{{ $type }}"></option>
-                        @endforeach
-                    </datalist>
-                    <x-field-error name="last_interaction_type" />
-                </div>
-                <div>
-                    <label for="next_followup_date" class="label">Follow-up berikutnya</label>
-                    <input id="next_followup_date" name="next_followup_date" type="date" value="{{ old('next_followup_date', $relation->next_followup_date?->format('Y-m-d')) }}" class="input @error('next_followup_date') border-danger @enderror">
-                    <x-field-error name="next_followup_date" />
-                    <p class="help-text">Tanggal ini muncul di pengingat dashboard saat sudah lewat.</p>
-                </div>
-                <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
-                    <p class="flex items-start gap-1.5 text-xs leading-4 text-faint">
-                        <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
-                        Data relasi bersifat internal. Gunakan tombol Sapa via WhatsApp untuk membuka percakapan dengan pesan yang sopan.
-                    </p>
-                </div>
-            </div>
-        </section>
+    <fieldset>
+        <legend class="label">Potensinya sebagai apa?</legend>
+        <div class="flex flex-wrap gap-2">
+            @foreach (\App\Models\Relation::CATEGORY_LABELS as $value => $text)
+                <label class="choice"><input type="radio" name="relation_category" value="{{ $value }}" class="sr-only" @checked(old('relation_category', $relation->relation_category) === $value)>{{ $text }}</label>
+            @endforeach
+        </div>
+        <p class="help-text">Konektor adalah orang yang bisa mengenalkan kita ke klien lain.</p>
+        <x-field-error name="relation_category" />
+    </fieldset>
 
-        @if ($isEdit)
-            <section class="card p-4">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-semibold text-ink">Kode relasi</p>
-                        <p class="mt-0.5 text-xs text-muted">Dibuat otomatis saat relasi disimpan.</p>
-                    </div>
-                    <span class="badge badge-gray">{{ $relation->relation_code }}</span>
+    <div>
+        <label for="identified_needs" class="label">Kebutuhan atau peluangnya (opsional)</label>
+        <textarea id="identified_needs" name="identified_needs" rows="2" maxlength="5000" class="textarea min-h-[72px]">{{ old('identified_needs', $relation->identified_needs) }}</textarea>
+        <x-field-error name="identified_needs" />
+    </div>
+
+    <x-next-date name="next_followup_date" label="Ingatkan untuk menyapa" :days="[7 => '1 minggu', 30 => '1 bulan', 90 => '3 bulan']" :value="$isEdit ? $relation->next_followup_date?->format('Y-m-d') : today()->addDays(30)->format('Y-m-d')" />
+
+    <div x-data="{ more: {{ $isEdit || $errors->hasAny(['nickname', 'position', 'industry_expertise', 'email_linkedin', 'introduction_source', 'closeness_level', 'personal_notes']) ? 'true' : 'false' }} }" class="border-t border-line-soft pt-4">
+        <button type="button" class="flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-600" @click="more = !more" :aria-expanded="more">
+            <x-icon name="chevron-down" class="h-4 w-4 transition" x-bind:class="more ? 'rotate-180' : ''" />Detail lain (opsional)
+        </button>
+        <div x-show="more" x-cloak class="mt-4 grid gap-4 sm:grid-cols-2">
+            @foreach (['nickname' => ['Nama panggilan', 100], 'position' => ['Jabatan', 160], 'industry_expertise' => ['Industri / keahlian', 160], 'email_linkedin' => ['Email / LinkedIn', 160]] as $field => [$label, $max])
+                <div>
+                    <label for="{{ $field }}" class="label">{{ $label }}</label>
+                    <input id="{{ $field }}" name="{{ $field }}" type="text" value="{{ old($field, $relation->$field) }}" maxlength="{{ $max }}" class="input">
+                    <x-field-error :name="$field" />
                 </div>
-            </section>
-        @endif
+            @endforeach
+            @foreach (['introduction_source' => ['Kenal dari', \App\Models\Relation::INTRODUCTION_SOURCES], 'closeness_level' => ['Kedekatan', \App\Models\Relation::CLOSENESS_LEVELS]] as $field => [$label, $options])
+                <div>
+                    <label for="{{ $field }}" class="label">{{ $label }}</label>
+                    <select id="{{ $field }}" name="{{ $field }}" class="select">
+                        @foreach ($options as $option)<option value="{{ $option }}" @selected(old($field, $relation->$field) === $option)>{{ $option }}</option>@endforeach
+                    </select>
+                    <x-field-error :name="$field" />
+                </div>
+            @endforeach
+            <div class="sm:col-span-2">
+                <label for="personal_notes" class="label">Catatan pribadi</label>
+                <textarea id="personal_notes" name="personal_notes" rows="3" maxlength="5000" class="textarea" placeholder="Hobi, topik obrolan, atau hal kecil yang membuat sapaan terasa personal">{{ old('personal_notes', $relation->personal_notes) }}</textarea>
+                <x-field-error name="personal_notes" />
+            </div>
+        </div>
+    </div>
+
+    <div class="flex justify-end gap-2 border-t border-line-soft pt-4">
+        <a href="{{ $isEdit ? route('relations.show', $relation) : route('relations.index') }}" class="btn-secondary">Batal</a>
+        <button type="submit" class="btn-primary"><x-icon name="check" class="h-4 w-4" />Simpan</button>
     </div>
 </div>

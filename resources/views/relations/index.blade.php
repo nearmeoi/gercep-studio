@@ -5,13 +5,6 @@
 
 @section('content')
 @php
-    $followupClasses = [
-        'Perlu Disapa Segera' => 'badge-red',
-        'Terjadwal' => 'badge-blue',
-        'Menunggu Respon' => 'badge-yellow',
-        'Selesai / Aman' => 'badge-green',
-    ];
-
     $exportParams = array_filter($filters, fn ($value) => $value !== null && $value !== '');
 @endphp
 <div class="space-y-5">
@@ -31,10 +24,10 @@
         </div>
     </div>
 
-    @if ($stats['attention'] > 0 && ! $filters['followup_status'])
-        <a href="{{ route('relations.index', ['followup_status' => 'Perlu Disapa Segera']) }}" class="card-interactive flex items-center gap-3 px-5 py-4">
+    @if ($attention > 0 && ! $filters['sapa'])
+        <a href="{{ route('relations.index', ['sapa' => 1]) }}" class="card-interactive flex items-center gap-3 px-5 py-4">
             <span class="badge badge-amber h-9 w-9 justify-center rounded-xl px-0"><x-icon name="message" class="h-4 w-4" /></span>
-            <span class="flex-1 text-[14px] font-semibold text-ink">{{ $stats['attention'] }} relasi perlu disapa</span>
+            <span class="flex-1 text-[14px] font-semibold text-ink">{{ $attention }} relasi waktunya disapa</span>
             <x-icon name="chevron-right" class="h-4 w-4 text-faint" />
         </a>
     @endif
@@ -76,92 +69,48 @@
         </section>
     @endif
 
-    <x-filter-bar :action="route('relations.index')" :value="$filters['q']" placeholder="Cari relasi" :fields="['relation_category', 'closeness_level', 'followup_status']">
-        <select name="relation_category" class="select" aria-label="Kategori">
-            <option value="">Semua kategori</option>
-            @foreach (\App\Models\Relation::CATEGORIES as $option)
-                <option value="{{ $option }}" @selected($filters['relation_category'] === $option)>{{ $option }}</option>
-            @endforeach
-        </select>
+    <x-filter-tabs :options="['' => 'Semua'] + array_map(fn ($kind) => $kind[0], \App\Models\Relation::KINDS)" :current="$filters['jenis']" route="relations.index" param="jenis" :query="['q' => $filters['q'], 'closeness_level' => $filters['closeness_level'], 'sapa' => $filters['sapa']]" />
+
+    <x-filter-bar :action="route('relations.index')" :value="$filters['q']" placeholder="Cari relasi" :fields="['closeness_level', 'sapa']" :hidden="['jenis' => $filters['jenis']]">
         <select name="closeness_level" class="select" aria-label="Kedekatan">
             <option value="">Semua kedekatan</option>
             @foreach (\App\Models\Relation::CLOSENESS_LEVELS as $option)
                 <option value="{{ $option }}" @selected($filters['closeness_level'] === $option)>{{ $option }}</option>
             @endforeach
         </select>
-        <select name="followup_status" class="select" aria-label="Status follow-up">
-            <option value="">Semua status</option>
-            @foreach (\App\Models\Relation::FOLLOWUP_STATUSES as $option)
-                <option value="{{ $option }}" @selected($filters['followup_status'] === $option)>{{ $option }}</option>
-            @endforeach
+        <select name="sapa" class="select" aria-label="Jadwal menyapa">
+            <option value="">Semua jadwal</option>
+            <option value="1" @selected($filters['sapa'])>Waktunya disapa</option>
         </select>
     </x-filter-bar>
-    <div class="card overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[620px] text-left">
-                <thead class="table-head">
-                    <tr>
-                        <th class="px-5 py-2.5">Relasi</th>
-                        <th class="px-5 py-2.5">Kategori</th>
-                        <th class="whitespace-nowrap px-5 py-2.5">Follow-up</th>
-                        <th class="px-5 py-2.5">Referral</th>
-                        <th class="px-5 py-2.5"></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($relations as $relation)
-                        <tr class="table-row">
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('relations.show', $relation) }}" class="group flex items-center gap-2.5">
-                                    <x-avatar :user="null" :name="$relation->full_name" size="h-8 w-8" text="text-[10px]" />
-                                    <div class="min-w-0">
-                                        <p class="max-w-[220px] truncate text-[13.5px] font-semibold text-ink group-hover:text-brand-600">{{ $relation->full_name }}</p>
-                                        <p class="max-w-[220px] truncate text-xs text-muted">{{ $relation->company ?: $relation->relation_code }}</p>
-                                    </div>
-                                </a>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                <span class="badge badge-gray">{{ $relation->relation_category }}</span>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                <div class="flex flex-col items-start gap-1">
-                                    <span class="badge {{ $followupClasses[$relation->followup_status] ?? 'badge-gray' }}">{{ $relation->followup_status }}</span>
-                                    <span class="text-xs text-faint">{{ $relation->next_followup_date?->translatedFormat('d M Y') ?? 'Belum dijadwalkan' }}</span>
-                                </div>
-                            </td>
-                            <td class="px-5 py-3.5">
-                                <a href="{{ route('referrals.index', ['relation_id' => $relation->id]) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle hover:text-brand-600">
-                                    <x-icon name="trending-up" class="h-3.5 w-3.5 text-faint" />
-                                    {{ $relation->referrals_count }}
-                                </a>
-                            </td>
-                            <td class="px-5 py-3.5 text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    @if ($relation->whatsapp_url)
-                                        <a href="{{ $relation->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn text-[#216E4E]" title="Sapa via WhatsApp" aria-label="Sapa via WhatsApp">
-                                            <x-icon name="message" class="h-4 w-4" />
-                                        </a>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5">
-                                <x-empty-state icon="link" title="Belum ada relasi yang cocok" description="Ubah filter pencarian atau tambahkan kontak baru untuk mulai membangun jaringan referral.">
-                                    <a href="{{ route('relations.create') }}" class="btn-secondary btn-sm">Tambah relasi</a>
-                                </x-empty-state>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
 
-        @if ($relations->hasPages())
-            <div class="border-t border-line-soft px-5 py-3">
-                {{ $relations->links() }}
+    <div class="card p-2">
+        @forelse ($relations as $relation)
+            <div class="flex items-center gap-1">
+                <a href="{{ route('relations.show', $relation) }}" class="row-link min-w-0 flex-1">
+                    <x-avatar :user="null" :name="$relation->full_name" size="h-10 w-10" text="text-xs" />
+                    <span class="grid min-w-0 flex-1 gap-x-4 gap-y-0.5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,.9fr)] md:items-center">
+                        <span class="min-w-0">
+                            <span class="block truncate text-[14px] font-semibold text-ink">{{ $relation->full_name }}</span>
+                            <span class="block truncate text-[13px] text-muted">{{ $relation->company ?: 'Tanpa perusahaan' }}</span>
+                        </span>
+                        <span class="truncate text-[13px] text-subtle">{{ $relation->category_label }}{{ $relation->referrals_count ? ' · '.$relation->referrals_count.' klien dikenalkan' : '' }}</span>
+                        <span class="text-[13px] {{ $relation->needsGreeting() ? 'font-semibold text-[var(--warning-text)]' : 'text-muted' }}">{{ $relation->needsGreeting() ? 'Waktunya disapa' : ($relation->next_followup_date ? 'Sapa '.$relation->next_followup_date->translatedFormat('d M Y') : '') }}</span>
+                    </span>
+                </a>
+                @if ($relation->whatsapp_url)
+                    <a href="{{ $relation->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="icon-btn h-10 w-10 shrink-0 text-[var(--success-text)]" title="Sapa via WhatsApp" aria-label="Sapa {{ $relation->full_name }} via WhatsApp"><x-icon name="message" class="h-5 w-5" /></a>
+                @else
+                    <span class="w-10 shrink-0"></span>
+                @endif
             </div>
+        @empty
+            <x-empty-state icon="link" title="Belum ada relasi di sini" description="Ubah pencarian, atau catat kenalan yang bisa menjadi klien maupun mengenalkan klien.">
+                <a href="{{ route('relations.create') }}" class="btn-secondary btn-sm">Tambah relasi</a>
+            </x-empty-state>
+        @endforelse
+        @if ($relations->hasPages())
+            <div class="border-t border-line-soft px-3 py-3">{{ $relations->links() }}</div>
         @endif
     </div>
 </div>

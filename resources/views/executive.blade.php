@@ -7,7 +7,7 @@
     $rupiah = fn ($value) => \App\Support\Rupiah::format($value);
     $short = fn ($value) => \App\Support\Rupiah::short($value);
     $states = ['late' => ['badge-red', 'alert-circle'], 'behind' => ['badge-amber', 'clock'], 'ok' => ['badge-green', 'check']];
-    $openMax = max(1, $pipeline['stages']->max('count'));
+    $interestMax = max(1, $pipeline['interests']->max('count'));
 @endphp
 
 @section('content')
@@ -114,18 +114,31 @@
         </section>
 
         <section class="card p-5 lg:col-span-5" data-module="sales">
-            <h2 class="card-title">Penjualan</h2>
+            <h2 class="card-title">Ketertarikan klien</h2>
             <dl class="mt-4 space-y-3">
-                @foreach ($pipeline['stages'] as $stage)
-                    <div class="grid grid-cols-[84px_1fr_24px] items-center gap-3 text-[13.5px]">
-                        <dt class="text-muted">{{ $stage['label'] }}</dt>
+                @foreach ($pipeline['interests'] as $level)
+                    <div class="grid grid-cols-[104px_1fr_24px] items-center gap-3 text-[13.5px]">
+                        <dt class="text-muted">@if ($level['key'])<a href="{{ route('clients.index', ['interest' => $level['key']]) }}" class="hover:text-ink">{{ $level['label'] }}</a>@else{{ $level['label'] }}@endif</dt>
                         <dd class="contents">
-                            <span class="stage-bar" aria-hidden="true"><span style="width: {{ round($stage['count'] / $openMax * 100) }}%"></span></span>
-                            <span class="text-right font-bold tabular-nums text-ink">{{ $stage['count'] }}</span>
+                            <span class="stage-bar" aria-hidden="true"><span style="width: {{ round($level['count'] / $interestMax * 100) }}%"></span></span>
+                            <span class="text-right font-bold tabular-nums text-ink">{{ $level['count'] }}</span>
                         </dd>
                     </div>
                 @endforeach
             </dl>
+            @if ($pipeline['hot']->isNotEmpty())
+                <div class="-mx-3 mt-4 border-t border-line-soft pt-2">
+                    @foreach ($pipeline['hot'] as $client)
+                        <a href="{{ route('clients.show', $client) }}" class="row-link">
+                            <x-avatar :user="null" :name="$client->name" size="h-8 w-8" text="text-[10px]" />
+                            <span class="min-w-0 flex-1">
+                                <span class="block truncate text-[13.5px] font-semibold text-ink">{{ $client->name }}</span>
+                                <span class="block truncate text-xs text-muted">{{ $client->latestFollowUp ? 'Dihubungi '.($client->latestFollowUp->user?->name ?? 'tim').', '.$client->latestFollowUp->follow_up_date->translatedFormat('d M') : 'Belum pernah dihubungi' }}</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
             <p class="mt-4 border-t border-line-soft pt-3.5 text-[13.5px] text-muted">
                 @if ($pipeline['quotes'] > 0)
                     <span class="font-semibold text-ink">{{ $pipeline['quotes'] }} penawaran</span> menunggu jawaban klien{{ $money ? ', senilai '.$rupiah($pipeline['quote_value']) : '' }}.

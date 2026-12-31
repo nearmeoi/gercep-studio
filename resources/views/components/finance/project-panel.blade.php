@@ -6,6 +6,8 @@
     'users',
     'canManage' => false,
     'isFinanceTeam' => false,
+    'budget' => null,
+    'payee' => null,
 ])
 
 <div class="space-y-5" data-tour="finance-project-tab">
@@ -13,6 +15,10 @@
 
     <div class="grid gap-4 xl:grid-cols-12">
         <div class="min-w-0 space-y-4 xl:col-span-8">
+            @if ($budget)
+                <x-finance.budget-progress :project="$project" :budget="$budget" :can-manage="$canManage" />
+            @endif
+
             <section class="card overflow-hidden">
                 <div class="flex flex-col gap-3 border-b border-line-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -41,10 +47,12 @@
             </section>
 
             @if ($canManage)
-                <x-fold title="Tambah transaksi proyek" :open="$errors->any() && ! $errors->hasAny(['nilai_kontrak', 'finance_notes', 'title'])">
+                <x-fold id="tambah-transaksi" title="Tambah transaksi proyek" :open="$payee || $errors->any() && ! $errors->hasAny(['nilai_kontrak', 'finance_notes', 'title'])">
                     <div>
                         @include('finance._entry-form', [
-                            'entry' => new \App\Models\FinanceEntry(['type' => \App\Models\FinanceEntry::TYPE_MASUK, 'entry_date' => today(), 'project_id' => $project->id]),
+                            'entry' => new \App\Models\FinanceEntry(['entry_date' => today(), 'project_id' => $project->id] + ($payee
+                                ? ['type' => \App\Models\FinanceEntry::TYPE_KELUAR, 'user_id' => $payee['user_id'], 'nominal' => $payee['left'], 'finance_category_id' => $categories->firstWhere('name', 'Gaji Tim')?->id, 'label' => 'Bayaran '.$payee['name']]
+                                : ['type' => \App\Models\FinanceEntry::TYPE_MASUK])),
                             'action' => route('projects.finance.entries.store', $project),
                             'method' => 'POST',
                             'cancelUrl' => route('projects.finance', $project),

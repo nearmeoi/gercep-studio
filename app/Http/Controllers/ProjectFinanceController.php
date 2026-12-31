@@ -43,7 +43,13 @@ class ProjectFinanceController extends Controller
 
         $categories = FinanceCategory::query()->ordered()->get(['id', 'name', 'kind']);
 
+        // Tombol "Bayar" di RAB mengisi formulir transaksi; tidak ada yang tersimpan sebelum dikonfirmasi.
+        $budget = $isFinanceTeam && $project->quote?->isBudgeted() ? $finance->budgetProgress($project) : null;
+        $payee = $canManage && $budget ? $budget['team']->firstWhere('user_id', $request->integer('bayar')) : null;
+
         return view('projects.finance', compact(
+            'budget',
+            'payee',
             'project',
             'summary',
             'canManage',

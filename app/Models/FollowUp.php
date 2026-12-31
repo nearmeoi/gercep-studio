@@ -16,7 +16,9 @@ class FollowUp extends Model
         'follow_up_date',
         'note',
         'next_follow_up_date',
+        'interest',
         'status',
+        'is_automatic',
     ];
 
     protected function casts(): array
@@ -24,6 +26,7 @@ class FollowUp extends Model
         return [
             'follow_up_date' => 'date',
             'next_follow_up_date' => 'date',
+            'is_automatic' => 'boolean',
         ];
     }
 

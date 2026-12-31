@@ -196,6 +196,7 @@ class GlobalSearchService
     private function clientGroup(string $term): ?array
     {
         $clients = Client::query()
+            ->withSalesCounts()
             ->search($term)
             ->latest('updated_at')
             ->limit(self::GROUP_LIMIT)
@@ -207,8 +208,8 @@ class GlobalSearchService
                 $client->name,
                 $this->meta([
                     $client->company,
-                    $client->status_label,
-                    $client->prospective_project_name,
+                    Client::GROUPS[$client->group()],
+                    $client->interest_label,
                 ]),
                 'Klien',
                 route('clients.show', $client),

@@ -126,10 +126,8 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
     Route::resource('clients', ClientController::class);
     Route::post('clients/{client}/follow-ups', [FollowUpController::class, 'store'])
         ->name('clients.follow-ups.store');
-    Route::get('clients/{client}/jadikan-proyek', [ProjectController::class, 'createFromClient'])
-        ->name('clients.projects.create');
-    Route::post('clients/{client}/jadikan-proyek', [ProjectController::class, 'storeFromClient'])
-        ->name('clients.projects.store');
+    Route::post('clients/{client}/calon-proyek', [ClientController::class, 'storeProspect'])
+        ->name('clients.prospects.store');
 
     // Module 1b - Relasi & pipeline referral
     Route::get('relations/export', [RelationController::class, 'export'])
@@ -141,11 +139,16 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
     Route::resource('relations', RelationController::class);
     Route::post('relations/{relation}/interaksi', [RelationController::class, 'logInteraction'])
         ->name('relations.interactions.store');
+    Route::post('relations/{relation}/calon-klien', [RelationController::class, 'makeClient'])
+        ->name('relations.client');
 
     // Penawaran harga
     Route::resource('quotes', QuoteController::class);
     Route::patch('quotes/{quote}/status', [QuoteController::class, 'updateStatus'])
         ->name('quotes.status');
+    Route::put('quotes/{quote}/rab', [QuoteController::class, 'updateBudget'])
+        ->middleware('can:view-finance')
+        ->name('quotes.budget');
     Route::post('quotes/{quote}/proyek', [QuoteController::class, 'convert'])
         ->name('quotes.convert');
     Route::get('quotes/{quote}/cetak', [QuoteController::class, 'print'])

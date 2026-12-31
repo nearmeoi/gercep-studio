@@ -29,7 +29,9 @@ return [
 
     // Aturan pertama yang cocok dipakai. 'all' = butuh semuanya, 'any' = cukup salah satu.
     'rules' => [
-        ['routes' => ['clients.projects.*', 'quotes.convert'], 'all' => ['sales', 'projects']],
+        ['routes' => ['quotes.convert'], 'all' => ['sales', 'projects']],
+        ['routes' => ['quotes.budget'], 'all' => ['sales', 'finance']],
+        ['routes' => ['relations.client'], 'all' => ['relations', 'sales']],
         ['routes' => ['projects.finance*', 'milestones.*', 'projects.milestones.*'], 'any' => ['projects', 'finance']],
         ['routes' => ['clients.*', 'quotes.*'], 'all' => ['sales']],
         ['routes' => ['relations.*'], 'all' => ['relations']],

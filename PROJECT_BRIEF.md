@@ -4,6 +4,7 @@
 > Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral (`b4aa77c`) sudah di-commit.
 > Pembaruan 31 Desember 2026 · **Tahap 1 “Rapikan”** di branch `tahap-1-rapikan`: Portal dan Dashboard menjadi **Beranda**, rel modul sekali klik, tab proyek 8 → 5, komisi per proyek, arsip proyek, tur 5 langkah.
 > **Tahap 2–4** di branch yang sama: rekening, tagihan klien, penawaran, tahap & termin; tagihan vendor, biaya rutin, pengajuan biaya, penggajian, laporan, anggaran; absensi, cuti, inventaris, kontrak.
+> **Alur penjualan** dirombak: kelompok klien, ketertarikan, calon proyek, dan RAB terkunci sebelum penawaran dikirim (migrasi `2027_01_02_000000_rework_sales_flow`).
 
 ---
 
@@ -50,9 +51,12 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Perayaan kecil muncul saat klien menjadi Deal atau proyek selesai; bisa dimatikan di Pengaturan dan mengikuti `prefers-reduced-motion`.
 
 ### Client Tracker
-- CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan, sumber (`Direct`/`Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
-- Timeline follow-up: tanggal, catatan, next follow-up, status.
-- Filter status/sumber, pencarian, dan filter follow-up terlambat.
+- CRUD klien; hanya nama yang wajib. Kelompok (`Calon klien`, `Klien aktif`, `Klien lama`) dan `status` dihitung otomatis, tidak ada isian status.
+- `clients.interest`: panas, hangat, dingin, tidak; diperbarui lewat follow-up dan dirangkum di Dashboard.
+- Calon proyek = baris `quotes`. Satu klien boleh punya banyak calon proyek dan proyek.
+- Follow-up: catatan, ketertarikan, jadwal berikutnya. `follow_ups.is_automatic` menandai catatan sistem; `Client::latestFollowUp` mengabaikannya.
+- RAB di `quotes.budget`, dikunci lewat `Quote::fixBudget()` (khusus tim keuangan) dan wajib ada sebelum status `terkirim`/`diterima`. Status `diterima` membuat proyek otomatis.
+- Kolom `prospective_project_*` tidak dipakai lagi, disimpan sebagai cadangan.
 - Referral: perujuk, penerima komisi, tarif default 10%, status komisi, perkiraan nilai proyek; nominal dihitung otomatis dari nilai kontrak tiap proyek.
 - Detail klien menampilkan riwayat follow-up, relasi perujuk, kode referral, status komisi, bukti bayar, dan proyek terkait.
 
@@ -190,7 +194,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **204 test lulus**.
+- `php artisan test`: **215 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.

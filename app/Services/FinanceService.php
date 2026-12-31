@@ -62,6 +62,40 @@ class FinanceService
     }
 
     /**
+     * RAB dibanding uang yang sudah keluar. Komisi referral dan cadangan punya
+     * bagiannya sendiri, jadi tidak dihitung di sini.
+     *
+     * @return array{team: Collection<int, array{user_id: int, name: string, planned: int, spent: int, left: int}>, costs: Collection<int, array{description: string, amount: int}>, costs_planned: int, costs_spent: int, planned: int, spent: int, profit: int}
+     */
+    public function budgetProgress(Project $project): array
+    {
+        $quote = $project->quote;
+        $spending = $project->financeEntries->where('type', FinanceEntry::TYPE_KELUAR)->whereNull('commission_client_id');
+        $paid = $spending->whereNotNull('user_id')->groupBy('user_id')->map->sum('nominal');
+        $planned = $quote->budgetTeam()->pluck('amount', 'user_id');
+        // Anggota yang dibayar tanpa ada di RAB tetap tampil supaya totalnya jujur.
+        $names = User::query()->whereKey($planned->keys()->merge($paid->keys())->unique())->orderBy('name')->pluck('name', 'id');
+
+        $team = $names->map(fn (string $name, int $id): array => [
+            'user_id' => $id,
+            'name' => $name,
+            'planned' => (int) ($planned[$id] ?? 0),
+            'spent' => (int) ($paid[$id] ?? 0),
+            'left' => max(0, (int) ($planned[$id] ?? 0) - (int) ($paid[$id] ?? 0)),
+        ])->values();
+
+        return [
+            'team' => $team,
+            'costs' => $quote->budgetCosts(),
+            'costs_planned' => (int) $quote->budgetCosts()->sum('amount'),
+            'costs_spent' => (int) $spending->whereNull('user_id')->sum('nominal'),
+            'planned' => $quote->budget_total,
+            'spent' => (int) $spending->sum('nominal'),
+            'profit' => $quote->plannedProfit(),
+        ];
+    }
+
+    /**
      * @return array<string, int|float|null>
      */
     public function forAggregatedProject(Project $project): array

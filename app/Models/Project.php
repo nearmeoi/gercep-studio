@@ -80,6 +80,13 @@ class Project extends Model
 
     protected static function booted(): void
     {
+        // Klien yang punya proyek otomatis Deal, lewat jalan mana pun proyeknya dibuat.
+        static::created(function (Project $project): void {
+            if ($project->client && $project->client->status !== Client::STATUS_DEAL) {
+                $project->client->update(['status' => Client::STATUS_DEAL]);
+            }
+        });
+
         static::creating(function (Project $project) {
             if (! $project->public_token) {
                 $project->public_token = static::newPublicToken();
@@ -242,6 +249,12 @@ class Project extends Model
     public function scopeNotArchived(Builder $query): Builder
     {
         return $query->whereNull('archived_at');
+    }
+
+    /** Belum selesai dan belum diarsipkan. */
+    public function scopeOngoing(Builder $query): Builder
+    {
+        return $query->notArchived()->where('status', '!=', self::STATUS_SELESAI);
     }
 
     /**

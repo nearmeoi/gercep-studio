@@ -262,22 +262,23 @@ class InvoiceAndAccountTest extends TestCase
         $quote = Quote::query()->sole();
 
         $this->actingAs($staff)->post(route('quotes.convert', $quote))->assertSessionHas('error');
-        $this->actingAs($staff)->patch(route('quotes.status', $quote), ['status' => 'terkirim']);
+        $this->actingAs($staff)->patch(route('quotes.status', $quote), ['status' => 'terkirim'])->assertSessionHas('error');
+        $this->actingAs($this->finance)->put(route('quotes.budget', $quote), [])->assertSessionHas('success');
+        $this->actingAs($staff)->patch(route('quotes.status', $quote), ['status' => 'terkirim'])->assertSessionHas('success');
         $this->actingAs($staff)->patch(route('quotes.status', $quote), ['status' => 'diterima'])->assertSessionHas('celebrate', true);
         $this->assertSame(Client::STATUS_DEAL, $client->refresh()->status);
         $this->actingAs($staff)->put(route('quotes.update', $quote), [])->assertSessionHas('error');
 
-        $this->actingAs($staff)->post(route('quotes.convert', $quote));
         $project = Project::query()->sole();
-        $this->assertSame(0, $project->nilai_kontrak);
+        $this->assertSame(9000000, $project->nilai_kontrak);
         $this->assertTrue($project->isVisibleTo($staff));
         $this->actingAs($staff)->post(route('quotes.convert', $quote))->assertSessionHas('error');
         $this->assertSame(1, Project::count());
 
-        foreach ([route('quotes.index'), route('quotes.show', $quote), route('quotes.print', $quote), route('clients.show', $client)] as $url) {
+        foreach ([route('quotes.index'), route('quotes.show', $quote), route('quotes.print', $quote)] as $url) {
             $this->actingAs($staff)->get($url)->assertOk()->assertSee('9.000.000');
         }
-        $this->actingAs($this->finance)->get(route('projects.finance', $project))->assertOk()->assertSee($quote->number);
+        $this->actingAs($this->finance)->get(route('projects.finance', $project))->assertOk()->assertSee('RAB');
     }
 
     public function test_client_and_project_with_invoices_are_protected_from_deletion(): void

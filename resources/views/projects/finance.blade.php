@@ -21,6 +21,8 @@
         :users="$users"
         :can-manage="$canManage"
         :is-finance-team="$isFinanceTeam"
+        :budget="$budget"
+        :payee="$payee"
     />
 </div>
 @endsection
