@@ -16,6 +16,7 @@ class Setting extends Model
         'invoice_footer' => 'Terima kasih atas kerja samanya.',
         'invoice_due_days' => '14',
         'leave_quota' => '12',
+        'contract_terms' => '',
     ];
 
     protected $primaryKey = 'key';

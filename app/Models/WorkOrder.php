@@ -35,7 +35,7 @@ class WorkOrder extends Model
             return;
         }
 
-        $signer = User::query()->active()->where('role', User::ROLE_DIRECTOR)->orderBy('id')->value('id') ?? $quote->budgeted_by;
+        $signer = User::mainDirector()?->id ?? $quote->budgeted_by;
         $team = $quote->budgetTeam();
 
         // RAB tanpa bayaran tim: perintah kerjanya untuk penanggung jawab proyek.

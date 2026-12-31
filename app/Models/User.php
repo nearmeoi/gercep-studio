@@ -129,6 +129,12 @@ class User extends Authenticatable
     }
 
     /** Satu-satunya penentu akses penuh ke nominal, tagihan, dan gaji. */
+    /** Penanda tangan surat perusahaan. */
+    public static function mainDirector(): ?self
+    {
+        return static::query()->active()->where('role', self::ROLE_DIRECTOR)->orderBy('id')->first();
+    }
+
     public function isFinanceTeam(): bool
     {
         return $this->hasModule('finance');

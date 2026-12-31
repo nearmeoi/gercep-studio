@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Company;
 use App\Http\Controllers\Controller;
 use App\Models\Contract;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Support\PrivateStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,17 @@ class ContractController extends Controller
         return redirect()->route('contracts.index')->with('success', 'Kontrak dihapus.');
     }
 
+    /** Perjanjian siap cetak untuk ditandatangani di atas meterai. */
+    public function print(Contract $contract): View
+    {
+        abort_unless($contract->isClient(), 404);
+
+        return view('company.contracts.print', [
+            'contract' => $contract->load(['project.client', 'project.quote', 'signer']),
+            'company' => Setting::values(),
+        ]);
+    }
+
     public function file(Contract $contract): StreamedResponse
     {
         abort_unless($contract->file_path && PrivateStorage::disk()->exists($contract->file_path), 404);
@@ -102,6 +114,7 @@ class ContractController extends Controller
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'value' => ['nullable', 'integer', 'min:0', 'max:9999999999999'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'terms' => ['nullable', 'string', 'max:10000'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
         ], [
             'end_date.after_or_equal' => 'Tanggal berakhir harus setelah tanggal mulai.',

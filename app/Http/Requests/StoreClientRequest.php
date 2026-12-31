@@ -39,6 +39,7 @@ class StoreClientRequest extends FormRequest
             'company' => ['nullable', 'string', 'max:160'],
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:160'],
+            'address' => ['nullable', 'string', 'max:500'],
             'needs_notes' => ['nullable', 'string', 'max:5000'],
             'interest' => ['nullable', Rule::in(array_keys(Client::INTERESTS))],
             'helped_before' => ['sometimes', 'boolean'],

@@ -70,6 +70,7 @@ class Client extends Model
         'company',
         'whatsapp',
         'email',
+        'address',
         'needs_notes',
         'interest',
         'helped_before',

@@ -382,6 +382,7 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
 
         Route::middleware('can:manage-contracts')->group(function () {
             Route::resource('kontrak', ContractController::class)->parameters(['kontrak' => 'contract'])->names('contracts');
+            Route::get('kontrak/{contract}/cetak', [ContractController::class, 'print'])->name('contracts.print');
             Route::get('kontrak/{contract}/berkas', [ContractController::class, 'file'])->name('contracts.file');
         });
     });

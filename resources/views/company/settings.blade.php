@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-3xl space-y-5">
-    <x-page-header title="Pengaturan perusahaan" :crumbs="['Perusahaan' => route('attendances.index')]" description="Identitas ini tercetak di penawaran, tagihan, dan slip gaji." />
+    <x-page-header title="Pengaturan perusahaan" :crumbs="['Perusahaan' => route('attendances.index')]" description="Identitas ini tercetak di penawaran, kontrak, tagihan, dan slip gaji." />
 
     <form method="POST" action="{{ route('company.settings.update') }}" class="card flex flex-col gap-5 p-5 sm:p-6">
         @csrf
@@ -45,6 +45,12 @@
                 <textarea id="invoice_footer" name="invoice_footer" rows="2" maxlength="500" class="textarea min-h-[64px]">{{ old('invoice_footer', $settings['invoice_footer']) }}</textarea>
                 <x-field-error name="invoice_footer" />
             </div>
+        </div>
+        <div class="border-t border-line-soft pt-5">
+            <label for="contract_terms" class="label">Pasal kontrak klien</label>
+            <textarea id="contract_terms" name="contract_terms" rows="9" maxlength="10000" class="textarea">{{ old('contract_terms', $settings['contract_terms'] ?: \App\Support\AgreementTerms::DEFAULT) }}</textarea>
+            <p class="help-text">Baris pertama judul pasal, baris berikutnya isinya, baris kosong memisahkan pasal. Berlaku untuk kontrak baru.</p>
+            <x-field-error name="contract_terms" />
         </div>
         <div class="flex justify-end border-t border-line-soft pt-4">
             <button type="submit" class="btn-primary"><x-icon name="check" class="h-4 w-4" />Simpan pengaturan</button>

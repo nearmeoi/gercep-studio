@@ -58,6 +58,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - RAB di `quotes.budget`, dikunci lewat `Quote::fixBudget()` (khusus tim keuangan) dan wajib ada sebelum status `terkirim`/`diterima`. Status `diterima` membuat proyek otomatis.
 - Aksi massal: `BulkActionController` + komponen `resources/views/components/bulk/`. Menyetujui penawaran sengaja hanya satu per satu karena membuat proyek.
 - SPK: `WorkOrder::issueFor()` dipanggil saat proyek dibuat dari penawaran atau saat RAB dikunci belakangan; aman dipanggil ulang. RAB tanpa bayaran tim menghasilkan satu SPK untuk penanggung jawab proyek.
+- Perjanjian klien memakai tabel `contracts`: `Contract::issueFor()` dipanggil bersama SPK. Pasal disalin ke `contracts.terms` saat dibuat; format teksnya dibaca `AgreementTerms`.
 - Dokumen proyek disusun `ProjectPaperService` langsung dari sumbernya (tidak disalin). Kontrak ditautkan lewat `contracts.project_id` (migrasi `2027_01_03_000000`).
 - Kolom `prospective_project_*` tidak dipakai lagi, disimpan sebagai cadangan.
 - Referral: perujuk, penerima komisi, tarif default 10%, status komisi, perkiraan nilai proyek; nominal dihitung otomatis dari nilai kontrak tiap proyek.
@@ -197,7 +198,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **230 test lulus**.
+- `php artisan test`: **234 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.

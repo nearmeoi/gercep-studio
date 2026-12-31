@@ -18,7 +18,7 @@
         <section class="card min-w-0 p-2 xl:col-span-8" data-tour="project-archive" x-data="{ kind: '' }">
             <div class="px-3 pb-2 pt-3">
                 <h2 class="card-title">Dokumen proyek</h2>
-                <p class="mt-0.5 text-[13px] text-muted">{{ auth()->user()->isFinanceTeam() ? 'SPK, penawaran, invoice, dan kwitansi masuk sendiri ke sini.' : 'Semua berkas proyek di satu tempat.' }}</p>
+                <p class="mt-0.5 text-[13px] text-muted">{{ auth()->user()->isFinanceTeam() ? 'SPK, kontrak, penawaran, invoice, dan kwitansi masuk sendiri ke sini.' : 'Semua berkas proyek di satu tempat.' }}</p>
                 @if (count($kinds) > 1)
                     <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Saring dokumen">
                         @foreach (['' => 'Semua'] + $kinds as $key => $label)

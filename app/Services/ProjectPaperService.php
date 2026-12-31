@@ -92,9 +92,13 @@ class ProjectPaperService
         return Contract::query()->where('project_id', $project->id)->get()->map(fn (Contract $contract): array => $this->paper(
             'kontrak',
             $contract->number,
-            [$contract->title, $contract->party_name],
+            [$contract->title, $contract->party_name, $contract->isClient() && ! $contract->file_path ? 'perlu ditandatangani' : null],
             $contract->start_date,
-            $contract->file_path ? route('contracts.file', $contract) : route('contracts.show', $contract),
+            match (true) {
+                $contract->file_path !== null => route('contracts.file', $contract),
+                $contract->isClient() => route('contracts.print', $contract),
+                default => route('contracts.show', $contract),
+            },
             file: $contract->file_path !== null,
         ));
     }

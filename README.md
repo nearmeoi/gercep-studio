@@ -80,6 +80,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - **Cuti & izin** dengan jatah tahunan, hitungan hari kerja, dan persetujuan admin.
 - **Inventaris** `INVT-001`: pemegang, kondisi, dan riwayat serah terima.
 - **Kontrak** `KTR-2026-001` klien, vendor, dan karyawan; diingatkan 30 hari sebelum berakhir.
+- **Perjanjian klien** terbit otomatis bersama SPK: lingkup, nilai, jangka waktu, hak dan kewajiban, serta tanda tangan kedua pihak di atas meterai. Contoh pasal diatur di Pengaturan perusahaan dan bisa diubah per kontrak.
 - **Pengguna** dan **Pengaturan perusahaan** untuk admin.
 
 ### Pencarian global
@@ -437,7 +438,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 230 tes: alur penjualan dan RAB, SPK, aksi massal, dokumen proyek dan kwitansi, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 234 tes: alur penjualan dan RAB, SPK, perjanjian klien, aksi massal, dokumen proyek dan kwitansi, hak akses per modul, portal, dashboard direktur, tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 

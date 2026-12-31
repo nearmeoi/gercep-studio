@@ -48,7 +48,7 @@
                 <x-field-error name="value" />
             </div>
             <div>
-                <label for="file" class="label">{{ $contract->file_path ? 'Ganti berkas (opsional)' : 'Berkas (opsional)' }}</label>
+                <label for="file" class="label">{{ $contract->file_path ? 'Ganti berkas (opsional)' : 'Berkas yang sudah ditandatangani (opsional)' }}</label>
                 <input id="file" name="file" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" class="input file-input">
                 <x-field-error name="file" />
             </div>
@@ -63,6 +63,14 @@
                 <p class="help-text">Kontraknya ikut tampil di Dokumen proyek itu.</p>
                 <x-field-error name="project_id" />
             </div>
+            @if ($contract->exists && $contract->isClient())
+                <div class="sm:col-span-2">
+                    <label for="terms" class="label">Pasal perjanjian</label>
+                    <textarea id="terms" name="terms" rows="12" maxlength="10000" class="textarea">{{ old('terms', $contract->terms ?: \App\Models\Contract::defaultTerms()) }}</textarea>
+                    <p class="help-text">Baris pertama judul pasal, baris berikutnya isinya, baris kosong memisahkan pasal. Lingkup, nilai, dan jangka waktu ditulis otomatis.</p>
+                    <x-field-error name="terms" />
+                </div>
+            @endif
             <div class="sm:col-span-2">
                 <label for="notes" class="label">Catatan (opsional)</label>
                 <textarea id="notes" name="notes" rows="2" maxlength="2000" class="textarea min-h-[64px]">{{ old('notes', $contract->notes) }}</textarea>

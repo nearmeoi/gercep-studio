@@ -63,7 +63,7 @@
         <span>Dulu sudah pernah kita bantu<span class="block text-[13px] text-muted">Untuk klien lama yang proyeknya tidak tercatat di sini.</span></span>
     </label>
 
-    <div x-data="{ more: {{ $errors->hasAny(['email', 'needs_notes', 'next_follow_up_date', 'commission_rate', 'commission_eligible_to']) || $isEdit ? 'true' : 'false' }} }" class="border-t border-line-soft pt-4">
+    <div x-data="{ more: {{ $errors->hasAny(['email', 'address', 'needs_notes', 'next_follow_up_date', 'commission_rate', 'commission_eligible_to']) || $isEdit ? 'true' : 'false' }} }" class="border-t border-line-soft pt-4">
         <button type="button" class="flex items-center gap-1.5 text-[13.5px] font-semibold text-brand-600" @click="more = !more" :aria-expanded="more">
             <x-icon name="chevron-down" class="h-4 w-4 transition" x-bind:class="more ? 'rotate-180' : ''" />Detail lain (opsional)
         </button>
@@ -72,6 +72,11 @@
                 <label for="needs_notes" class="label">Catatan</label>
                 <textarea id="needs_notes" name="needs_notes" rows="4" maxlength="5000" class="textarea" placeholder="Kebutuhan, preferensi, atau hal lain yang perlu diingat tim">{{ old('needs_notes', $client->needs_notes) }}</textarea>
                 <x-field-error name="needs_notes" />
+            </div>
+            <div>
+                <label for="address" class="label">Alamat, tampil di kontrak</label>
+                <input id="address" name="address" type="text" value="{{ old('address', $client->address) }}" maxlength="500" class="input">
+                <x-field-error name="address" />
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>

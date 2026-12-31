@@ -137,6 +137,7 @@
                 <x-detail-list :items="[
                     'WhatsApp' => $client->whatsapp,
                     'Email' => $client->email ? [$client->email, 'mailto:'.$client->email] : null,
+                    'Alamat' => $client->address,
                     'Dikenalkan oleh' => $client->isReferral() ? ($client->relation ? [$client->relation->full_name, route('relations.show', $client->relation)] : $client->referred_by) : null,
                     'Dicatat oleh' => $client->creator?->name,
                     'Sejak' => $client->created_at->translatedFormat('d M Y'),

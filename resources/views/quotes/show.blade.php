@@ -65,7 +65,7 @@
             @elseif ($quote->project)
                 <p class="text-[14px] text-subtle">Klien setuju dan proyeknya sudah berjalan.</p>
                 <div class="flex flex-wrap gap-2">
-                    @if ($quote->isBudgeted() && auth()->user()->can('viewDocuments', $quote->project))<a href="{{ route('projects.archive', $quote->project) }}" class="btn-secondary"><x-icon name="file-text" class="h-4 w-4" />SPK</a>@endif
+                    @if ($quote->isBudgeted() && auth()->user()->can('viewDocuments', $quote->project))<a href="{{ route('projects.archive', $quote->project) }}" class="btn-secondary"><x-icon name="file-text" class="h-4 w-4" />SPK & kontrak</a>@endif
                     @can('view', $quote->project)<a href="{{ route('projects.show', $quote->project) }}" class="btn-primary">Buka proyek<x-icon name="arrow-right" class="h-4 w-4" /></a>@endcan
                 </div>
             @else
