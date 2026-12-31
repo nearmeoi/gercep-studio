@@ -7,12 +7,12 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Dashboard</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
-                <span>Project Management</span>
+                <span>Proyek</span>
             </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Proyek</h1>
+            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">{{ $archived ? 'Arsip proyek' : 'Proyek' }}</h1>
             <p class="mt-1 text-[13px] text-muted">Pantau progres, fase pekerjaan, dan laporan mingguan otomatis.</p>
         </div>
         <a href="{{ route('projects.create') }}" class="btn-primary self-start sm:self-auto" data-tour="project-add">
@@ -21,8 +21,19 @@
         </a>
     </div>
 
+    <nav class="view-switch" aria-label="Kelompok proyek">
+        <a href="{{ route('projects.index') }}" @if (! $archived) aria-current="page" @endif>Aktif</a>
+        <a href="{{ route('projects.index', ['arsip' => 1]) }}" @if ($archived) aria-current="page" @endif>
+            <x-icon name="archive" class="h-3.5 w-3.5" />
+            Diarsipkan
+        </a>
+    </nav>
+
     <div class="card p-3">
         <form method="GET" action="{{ route('projects.index') }}" class="flex flex-col gap-2 lg:flex-row lg:items-center">
+            @if ($archived)
+                <input type="hidden" name="arsip" value="1">
+            @endif
             <div class="relative min-w-0 flex-1">
                 <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-faint">
                     <x-icon name="search" class="h-4 w-4" />
@@ -41,7 +52,7 @@
                     Terapkan
                 </button>
                 @if ($q || $status)
-                    <a href="{{ route('projects.index') }}" class="btn-ghost btn-sm">Reset</a>
+                    <a href="{{ route('projects.index', $archived ? ['arsip' => 1] : []) }}" class="btn-ghost btn-sm">Reset</a>
                 @endif
             </div>
         </form>
@@ -49,9 +60,15 @@
 
     @if ($projects->isEmpty())
         <div class="card">
-            <x-empty-state icon="folder" title="Belum ada proyek yang cocok" description="Ubah filter atau buat proyek baru untuk mulai memantau progres pekerjaan.">
-                <a href="{{ route('projects.create') }}" class="btn-secondary btn-sm">Buat proyek</a>
-            </x-empty-state>
+            @if ($archived)
+                <x-empty-state icon="archive" title="Arsip masih kosong" description="Proyek yang diarsipkan admin tersimpan di sini lengkap dengan tugas dan catatan keuangannya.">
+                    <a href="{{ route('projects.index') }}" class="btn-secondary btn-sm">Lihat proyek aktif</a>
+                </x-empty-state>
+            @else
+                <x-empty-state icon="folder" title="Belum ada proyek yang cocok" description="Ubah filter atau buat proyek baru untuk mulai memantau progres pekerjaan.">
+                    <a href="{{ route('projects.create') }}" class="btn-secondary btn-sm">Buat proyek</a>
+                </x-empty-state>
+            @endif
         </div>
     @else
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -70,21 +87,21 @@
                     </div>
 
                     <h2 class="mt-3.5 line-clamp-2 text-[14px] font-semibold leading-5 text-ink group-hover:text-brand-600">{{ $project->name }}</h2>
-                    <p class="mt-1 flex items-center gap-1.5 truncate text-[11px] text-muted">
+                    <p class="mt-1 flex items-center gap-1.5 truncate text-xs text-muted">
                         <x-icon name="building" class="h-3 w-3 shrink-0 text-faint" />
                         {{ $project->client?->company ?: $project->client?->name ?? 'Tanpa klien' }}
                     </p>
-                    <p class="mt-2 line-clamp-2 text-[11.5px] leading-5 text-muted">{{ $project->description ?: 'Belum ada deskripsi singkat.' }}</p>
+                    <p class="mt-2 line-clamp-2 text-xs leading-5 text-muted">{{ $project->description ?: 'Belum ada deskripsi singkat.' }}</p>
 
                     <div class="mt-4">
                         <div class="mb-1.5 flex items-center justify-between">
-                            <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Progres</span>
-                            <span class="text-[11px] font-semibold tabular-nums text-subtle">{{ $project->progress_percent }}%</span>
+                            <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Progres</span>
+                            <span class="text-xs font-semibold tabular-nums text-subtle">{{ $project->progress_percent }}%</span>
                         </div>
                         <x-progress-bar :value="$project->progress_percent" />
                     </div>
 
-                    <div class="mt-auto flex items-center justify-between gap-2 border-t border-line-soft pt-3.5 text-[10.5px]">
+                    <div class="mt-auto flex items-center justify-between gap-2 border-t border-line-soft pt-3.5 text-xs">
                         <span class="flex items-center gap-1.5 text-muted">
                             <x-icon name="list-checks" class="h-3.5 w-3.5 text-faint" />
                             {{ $project->done_tasks_count }}/{{ $project->tasks_count }} tugas

@@ -6,7 +6,7 @@
 @section('content')
 <div class="space-y-5">
     <div>
-        <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
+        <div class="flex items-center gap-2 text-xs font-medium text-faint">
             <a href="{{ route('projects.index') }}" class="hover:text-subtle">Proyek</a>
             <span>/</span>
             <a href="{{ route('projects.show', $project) }}" class="max-w-[220px] truncate hover:text-subtle">{{ $project->name }}</a>

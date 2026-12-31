@@ -28,7 +28,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan/catatan, sumber (`Direct` / `Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
 - Pencarian dan filter berdasarkan status, sumber, serta follow-up terlambat.
 - Timeline follow-up per klien: tanggal, catatan, tanggal follow-up berikutnya, status.
-- Follow-up terlambat tampil di dashboard dan sidebar.
+- Follow-up terlambat tampil di Beranda, sidebar, dan lonceng notifikasi.
 - Khusus referral: direferensikan oleh, penerima komisi, tarif komisi (default 10%), status komisi, dan nilai proyek. Nominal komisi dihitung otomatis.
 - Detail klien menampilkan riwayat follow-up dan proyek yang terhubung.
 
@@ -36,24 +36,25 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Database relasi jaringan: nama, panggilan, perusahaan, jabatan, industri, WhatsApp, email/LinkedIn, sumber kenal, kategori, tingkat kedekatan, kebutuhan, dan catatan personal.
 - Kode relasi otomatis (`REL-001`) dan kode referral otomatis (`REF-2026-001`) untuk klien referral.
 - Timeline interaksi per relasi: tanggal, bentuk interaksi, ringkasan, dan jadwal follow-up berikutnya.
-- Pipeline referral terpusat: nilai proyek, nominal komisi, status klien, status komisi, tanggal dibayar, dan bukti pembayaran.
-- Ekspor/impor CSV relasi, ekspor CSV pipeline referral, dan slip komisi siap cetak/PDF.
+- Halaman **Komisi referral**: nilai kontrak, nominal komisi, status klien, status komisi, tanggal dibayar, dan bukti pembayaran.
+- Ekspor/impor CSV relasi, ekspor CSV komisi referral, dan slip komisi siap cetak/PDF.
 - Klien referral dapat ditautkan ke relasi; nama perujuk dan penerima komisi terisi otomatis.
 - Hapus relasi hanya untuk Direktur/Admin dan ditolak selama masih ada klien yang terhubung.
 
 ### Modul 2 — Project Management
 - CRUD proyek: nama, klien, deskripsi, tujuan, ruang lingkup, di luar ruang lingkup, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`).
-- Tugas per proyek: judul, fase, PIC, status (`Belum`, `Berjalan`, `Done`, `Terhambat`), tenggat, dan waktu selesai.
+- Tugas per proyek: judul, fase, PIC, status (`Belum`, `Berjalan`, `Ditinjau`, `Done`, `Terhambat`), tenggat, dan waktu selesai.
 - Fase berurutan: **Analisis Kebutuhan → Desain → Development → Pengujian → Deployment/Serah Terima**.
 - Progres proyek dihitung otomatis: `tugas Done / total tugas × 100%`, ditampilkan dengan progress bar dan progress ring.
-- Tampilan mingguan: tugas selesai minggu ini vs belum selesai, dikelompokkan per fase.
-- Papan Kanban: tarik kartu antar kolom **Belum → Berjalan → Ditinjau → Selesai**; status dan progres proyek tersimpan otomatis. Di layar kecil, gunakan dropdown status pada kartu.
+- Halaman proyek punya lima tab: **Tugas** (daftar, papan, kalender), **Laporan**, **Dokumen**, **Tim**, dan **Keuangan**.
+- Arsip proyek: admin dapat mengarsipkan proyek; proyek yang punya transaksi keuangan tidak dapat dihapus.
+- Papan tugas: tarik kartu antar kolom **Belum → Berjalan → Ditinjau → Selesai**; status dan progres proyek tersimpan otomatis. Di layar kecil, gunakan dropdown status pada kartu.
 - Laporan mingguan otomatis: **Selesai minggu ini**, **Sedang dikerjakan**, **Terhambat**, **Rencana minggu depan** — tanpa menulis manual. Bisa dicetak / disimpan sebagai PDF lewat dialog print browser.
 - Milestone proyek untuk kebutuhan halaman publik.
 - Revisi klien: daftar revisi bernomor dengan status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`). Tim dapat memperbarui status dan mengisi catatan respons internal dari halaman proyek; catatan respons tidak pernah tampil di halaman publik.
 
 ### Pencarian global
-- Tombol **Cari cepat** di topbar, ikon pencarian di rail, atau pintasan `Ctrl K` / `⌘ K`.
+- Tombol **Cari cepat** di topbar atau pintasan `Ctrl K` / `⌘ K`.
 - Mengindeks menu dan aksi aplikasi, proyek, klien, relasi, tugas, milestone, revisi, dokumen, dan pengguna.
 - Hasil pengguna dan menu manajemen akses hanya muncul untuk Direktur/Admin; Direktur tidak dapat menemukan akun Superadmin.
 - Pencarian dijalankan di server dengan debounce, dibatasi per menit, dan URL hasil tetap mengikuti policy akses aplikasi.
@@ -349,7 +350,7 @@ Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`.
 |---|---|---|---|
 | Login dengan Kode Karyawan | ✅ | ✅ | ✅ |
 | Login Google (jika aktif & email terdaftar) | ✅ | ✅ | ✅ |
-| Lihat dashboard, klien, proyek | ✅ | ✅ | ✅ |
+| Lihat Beranda, klien, proyek | ✅ | ✅ | ✅ |
 | Buat / edit klien, follow-up, proyek, tugas, milestone | ✅ | ✅ | ✅ |
 | Hapus klien / proyek / tugas | ✅ | ✅ | ❌ |
 | Kelola pengguna, kode karyawan, role, reset password | ✅ | ✅ | ❌ |
@@ -358,7 +359,7 @@ Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`.
 
 Aturan tambahan:
 - Tidak ada pendaftaran mandiri.
-- Tidak ada fitur lupa password. Admin mereset password lewat menu **Pengguna**.
+- Setiap pengguna dapat mengganti password sendiri lewat menu **Profil & password**. Tidak ada fitur lupa password; admin mereset password lewat menu **Pengguna**.
 - Superadmin memiliki semua hak Direktur/Admin, ditambah hak eksklusif atas akun Superadmin.
 - Direktur/Admin tidak dapat melihat, mengubah, mereset, atau menonaktifkan akun Superadmin.
 - Superadmin tidak dapat menurunkan role atau menonaktifkan akunnya sendiri.
@@ -392,14 +393,14 @@ Data yang **tidak pernah** tampil di halaman publik:
 1. **Progres otomatis** dihitung dari jumlah tugas berstatus `Done` dibagi total tugas. Proyek tanpa tugas bernilai 0%. Perubahan status tugas langsung memperbarui progres proyek.
 2. **Laporan mingguan** dibuat otomatis dari status dan tanggal tugas:
    - *Selesai minggu ini*: tugas `Done` dengan `completed_at` di minggu terpilih.
-   - *Sedang dikerjakan*: tugas `Berjalan`.
+   - *Sedang dikerjakan*: tugas `Berjalan` dan `Ditinjau`.
    - *Terhambat*: tugas `Terhambat`.
    - *Rencana minggu depan*: tugas dengan tenggat di minggu berikutnya.
    - Jika tidak ada tugas bertenggat minggu depan, sistem menampilkan tugas tertunda terdekat sebagai fallback dan memberi catatan pada laporan.
 3. **Follow-up** yang disimpan akan memperbarui status klien dan `next_follow_up_date`. Status `Deal`/`Gagal` menutup follow-up berikutnya (dikosongkan).
-4. **Komisi referral** dihitung `project_value × commission_rate / 100`, default tarif 10%. Nominal komisi hanya tampil di halaman internal.
+4. **Komisi referral** dihitung per proyek: `nilai_kontrak × commission_rate / 100`, default tarif 10%. Selama klien belum punya proyek bernilai kontrak, `project_value` dipakai sebagai perkiraan. Bila ada proyek baru setelah komisi dilunasi, selisihnya tampil sebagai kurang bayar. Nominal komisi hanya tampil di halaman internal.
 5. **Milestone** ditambahkan sebagai tabel ringan agar halaman publik dapat menampilkan tonggak proyek. Milestone dikelola dari halaman detail proyek.
-6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan milestone terkait (cascade). Klien yang masih punya proyek tidak bisa dihapus.
+6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan milestone terkait (cascade). Proyek yang memiliki transaksi keuangan hanya bisa diarsipkan. Klien yang masih punya proyek tidak bisa dihapus.
 7. **Zona waktu** aplikasi `Asia/Jakarta`; tanggal ditampilkan dalam format Indonesia.
 8. **Login** hanya memakai kode karyawan. Email tidak dapat dipakai sebagai identifier login.
 9. **Google login** mencocokkan email dengan akun aktif yang sudah ada; tidak membuat akun baru.
@@ -416,16 +417,16 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 156 tes dan 1048 assertion: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tutorial awal, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 162 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 
 1. Buka `/login` — tombol **Login dengan Google** tampil paling atas, diikuti divider **“atau login dengan Kode Karyawan”**, lalu form kode karyawan + password.
 2. Klik tombol Google tanpa konfigurasi — muncul pesan “Segera hadir”, halaman tetap di login.
-3. Login `DIR-001` / `password` — dashboard tampil.
-4. Tambah klien baru, cari, filter status/sumber, dan tambahkan follow-up. Cek follow-up terlambat di dashboard.
+3. Login `DIR-001` / `password` — Beranda tampil.
+4. Tambah klien baru, cari, filter status/sumber, dan tambahkan follow-up. Cek follow-up terlambat di Beranda.
 5. Buat proyek untuk klien, tambah tugas di beberapa fase, ubah status tugas menjadi `Done` — progress bar dan persentase berubah otomatis.
-6. Buka **Mingguan** dan **Laporan mingguan** — bagian terisi otomatis; tombol cetak menyembunyikan navigasi aplikasi.
+6. Buka tab **Laporan** — bagian terisi otomatis; tombol cetak menyembunyikan navigasi aplikasi.
 7. Aktifkan tautan publik di halaman proyek, buka `/p/{token}` di jendela incognito — data internal tidak terlihat.
 8. Kirim revisi dari formulir publik, lalu buka halaman proyek internal — revisi baru tampil. Ubah status dan isi catatan respons; pastikan catatan tersebut tidak muncul di halaman publik.
 9. Nonaktifkan tautan — halaman publik langsung 404 dan pengiriman revisi ditolak.

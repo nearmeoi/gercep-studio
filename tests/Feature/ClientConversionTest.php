@@ -116,7 +116,10 @@ class ClientConversionTest extends TestCase
         $this->assertSame($client->id, $project->client_id);
         $this->assertTrue($project->is_conversion);
         $this->assertTrue($project->isReferralProject());
-        $this->assertSame(1000000.0, $project->referralCommissionAmount());
+        // Komisi proyek baru terbentuk setelah nilai kontraknya diisi.
+        $this->assertSame(0.0, $project->referralCommissionAmount());
+        $project->update(['nilai_kontrak' => 12000000]);
+        $this->assertSame(1200000.0, $project->fresh()->referralCommissionAmount());
 
         $this->actingAs($staff)->get(route('clients.show', $client))
             ->assertOk()

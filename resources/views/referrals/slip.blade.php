@@ -63,7 +63,8 @@
 </head>
 <body>
     @php
-        $paid = $client->commission_status === \App\Models\Client::COMMISSION_SUDAH;
+        $outstanding = $client->commissionOutstanding();
+        $paid = $client->commission_status === \App\Models\Client::COMMISSION_SUDAH && $outstanding === 0;
     @endphp
 
     <div class="toolbar">
@@ -112,7 +113,7 @@
         <div class="box">
             <div class="row">
                 <span class="label">Nilai proyek</span>
-                <span class="value">Rp {{ number_format((float) $client->project_value, 0, ',', '.') }}</span>
+                <span class="value">Rp {{ number_format((float) $client->commissionBase(), 0, ',', '.') }}</span>
             </div>
             <div class="row">
                 <span class="label">Rate komisi</span>
@@ -130,6 +131,14 @@
                 </span>
             </div>
             <div class="row">
+                <span class="label">Sudah dibayar</span>
+                <span class="value">Rp {{ number_format((float) $client->commission_paid_amount, 0, ',', '.') }}</span>
+            </div>
+            <div class="row">
+                <span class="label">Sisa komisi</span>
+                <span class="value">Rp {{ number_format($outstanding, 0, ',', '.') }}</span>
+            </div>
+            <div class="row">
                 <span class="label">Tanggal dibayar</span>
                 <span class="value">{{ $client->commission_paid_date?->translatedFormat('d F Y') ?? 'Belum dibayar' }}</span>
             </div>
@@ -141,7 +150,7 @@
         </div>
 
         <p class="note">
-            Slip ini dibuat otomatis dari data pipeline referral Gercep Studio. Nominal komisi dihitung dari nilai proyek dikali rate komisi.
+            Slip ini dibuat otomatis dari data pipeline referral Gercep Studio. Nominal komisi dihitung dari nilai kontrak proyek dikali rate komisi.
             Simpan slip ini sebagai bukti internal pembayaran komisi referral.
         </p>
     </main>

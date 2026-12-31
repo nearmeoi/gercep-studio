@@ -37,6 +37,7 @@ class FollowUpController extends Controller
             ? 'Follow-up tersimpan. Status klien kini Deal — buat proyek untuk mulai mengeksekusi.'
             : 'Follow-up berhasil ditambahkan.';
 
-        return redirect()->route('clients.show', $client)->with('success', $message);
+        return redirect()->route('clients.show', $client)->with('success', $message)
+            ->with('celebrate', $client->wasChanged('status') && $client->status === Client::STATUS_DEAL);
     }
 }

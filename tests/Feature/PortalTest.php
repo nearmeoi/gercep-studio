@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Client;
 use App\Models\Project;
+use App\Models\Revision;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -11,106 +14,78 @@ class PortalTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_is_redirected_to_login_from_portal(): void
+    public function test_guest_is_redirected_to_login(): void
     {
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
         $this->get(route('portal'))->assertRedirect(route('login'));
     }
 
-    public function test_portal_shows_the_module_grid_without_rail_or_sidebar(): void
+    public function test_old_portal_address_leads_to_the_home_page(): void
     {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)
+        $this->actingAs(User::factory()->create())
             ->get(route('portal'))
-            ->assertOk()
-            ->assertSee('data-portal-card', false)
-            ->assertSee('data-tour="portal-grid"', false)
-            ->assertSee('Klien')
-            ->assertSee('Proyek')
-            ->assertSee('Arsip')
-            ->assertDontSee('Keuangan')
-            ->assertDontSee('Pengguna')
-            ->assertDontSee('data-tour="app-rail"', false)
-            ->assertDontSee('data-tour="app-sidebar"', false);
+            ->assertRedirect(route('dashboard'));
     }
 
-    public function test_portal_grid_is_role_aware_and_shows_finance_to_the_finance_team(): void
-    {
-        $director = User::factory()->director()->create();
-
-        $this->actingAs($director)
-            ->get(route('portal'))
-            ->assertOk()
-            ->assertSee('Pengguna')
-            ->assertSee('Keuangan');
-    }
-
-    public function test_portal_uses_illustration_assets_for_module_cards(): void
+    public function test_home_lists_only_my_open_tasks_from_active_projects(): void
     {
         $staff = User::factory()->create();
+        $project = Project::factory()->create();
+        $archived = Project::factory()->create();
+        $archived->forceFill(['archived_at' => now()])->save();
+        $project->members()->attach($staff);
+        $archived->members()->attach($staff);
 
-        $this->actingAs($staff)
-            ->get(route('portal'))
-            ->assertOk()
-            ->assertSee('images/portal/dashboard.jpg')
-            ->assertSee('images/portal/klien.jpg')
-            ->assertSee('images/portal/proyek.jpg')
-            ->assertSee('images/portal/arsip.jpg')
-            ->assertDontSee('images/portal/keuangan.jpg')
-            ->assertDontSee('images/portal/pengguna.jpg');
-
-        $director = User::factory()->director()->create();
-
-        $this->actingAs($director)
-            ->get(route('portal'))
-            ->assertOk()
-            ->assertSee('images/portal/keuangan.jpg')
-            ->assertSee('images/portal/pengguna.jpg');
-    }
-
-    public function test_portal_search_filters_module_cards(): void
-    {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)
-            ->get(route('portal', ['q' => 'arsip']))
-            ->assertOk()
-            ->assertSee('Arsip')
-            ->assertDontSee('Dashboard')
-            ->assertDontSee('Kelola proyek, tugas, tim, dan papan Kanban.');
-    }
-
-    public function test_login_landing_is_portal_while_the_dashboard_stays_reachable(): void
-    {
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)
-            ->get(route('login'))
-            ->assertRedirect(route('portal'));
+        Task::factory()->create(['project_id' => $project->id, 'assignee_id' => $staff->id, 'title' => 'Tugas milik saya']);
+        Task::factory()->create(['project_id' => $project->id, 'title' => 'Tugas orang lain']);
+        Task::factory()->done()->create(['project_id' => $project->id, 'assignee_id' => $staff->id, 'title' => 'Tugas sudah beres']);
+        Task::factory()->create(['project_id' => $archived->id, 'assignee_id' => $staff->id, 'title' => 'Tugas proyek arsip']);
 
         $this->actingAs($staff)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('data-tour="app-rail"', false);
+            ->assertSee('Pekerjaan saya')
+            ->assertSee('Tugas milik saya')
+            ->assertDontSee('Tugas orang lain')
+            ->assertDontSee('Tugas sudah beres')
+            ->assertDontSee('Tugas proyek arsip');
     }
 
-    public function test_portal_counts_only_include_projects_the_staff_member_follows(): void
+    public function test_new_client_revision_needs_attention_for_people_who_can_see_the_project(): void
     {
-        $running = Project::factory()->create(['status' => Project::STATUS_BERJALAN]);
-        Project::factory()->create(['status' => Project::STATUS_SELESAI]);
+        $member = User::factory()->create();
+        $outsider = User::factory()->create();
+        $project = Project::factory()->create();
+        $project->members()->attach($member);
+        $revision = Revision::factory()->create(['project_id' => $project->id, 'title' => 'Ganti warna banner']);
 
-        $staff = User::factory()->create();
-
-        $this->actingAs($staff)
-            ->get(route('portal'))
+        $this->actingAs($member)
+            ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('0 berjalan');
+            ->assertSee('Ganti warna banner')
+            ->assertSee('aria-label="Notifikasi, 1 perlu ditindaklanjuti"', false);
 
-        $running->members()->attach($staff);
-
-        $this->actingAs($staff)
-            ->get(route('portal'))
+        $this->actingAs($outsider)
+            ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('1 berjalan');
+            ->assertDontSee('Ganti warna banner');
+
+        $revision->update(['status' => Revision::STATUS_DIPROSES]);
+
+        $this->actingAs($member)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Ganti warna banner');
+    }
+
+    public function test_overdue_follow_up_needs_attention(): void
+    {
+        Client::factory()->create(['name' => 'Klien Terlambat', 'next_follow_up_date' => today()->subDays(3)]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Klien Terlambat')
+            ->assertSee('Follow-up terlambat 3 hari');
     }
 }

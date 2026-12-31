@@ -110,7 +110,7 @@
         <div x-show="type === 'alokasi'" x-cloak>
             <label for="percentage" class="label">Persentase dari kontrak (%)</label>
             <input id="percentage" name="percentage" type="number" min="0" max="100" step="0.01" class="input tabular-nums" x-model="percentage" placeholder="Contoh: 5">
-            <p class="mt-1.5 text-[11px] leading-4 text-muted" x-show="percentage !== ''">
+            <p class="mt-1.5 text-xs leading-4 text-muted" x-show="percentage !== ''">
                 Nominal hasil: <span class="font-semibold text-ink" x-text="formattedComputed"></span>
                 <span class="text-faint">·</span>
                 <span x-text="'Kontrak ' + new Intl.NumberFormat('id-ID').format(contract)"></span>
@@ -138,7 +138,7 @@
     </div>
 
     <div class="flex flex-col-reverse gap-2 border-t border-line-soft pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <p class="flex items-start gap-1.5 text-[10.5px] leading-4 text-faint">
+        <p class="flex items-start gap-1.5 text-xs leading-4 text-faint">
             <x-icon name="lock" class="mt-px h-3.5 w-3.5 shrink-0" />
             Data keuangan tidak pernah ditampilkan di halaman publik.
         </p>

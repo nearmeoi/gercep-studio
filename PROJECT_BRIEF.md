@@ -1,7 +1,8 @@
 # Briefing Proyek — Gercep Studio
 
 > Dokumen ini ditujukan untuk AI atau developer lain yang akan melanjutkan pekerjaan.
-> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral (`b4aa77c`) sudah di-commit. Working tree bersih.
+> Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral (`b4aa77c`) sudah di-commit.
+> Pembaruan 31 Desember 2026 · **Tahap 1 “Rapikan”** di branch `tahap-1-rapikan`: Portal dan Dashboard menjadi **Beranda**, rel modul sekali klik, tab proyek 8 → 5, komisi per proyek, arsip proyek, tur 5 langkah.
 
 ---
 
@@ -35,15 +36,16 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 3. Modul & perilaku utama
 
-### Dashboard
-- Follow-up terlambat, proyek aktif, KPI lead/negosiasi/deal/terlambat.
-- Daftar follow-up hari ini dan ringkasan progres proyek.
+### Beranda
+- **Pekerjaan saya** (tugas milik pengguna dari proyek aktif), **Perlu perhatian** (follow-up terlambat dan revisi baru klien), jumlah klien per status, proyek berjalan, dan ringkasan tugas tim.
+- `/portal` hanya mengalihkan ke Beranda. Sumber data notifikasi dan “Perlu perhatian” sama: `AttentionService`.
+- Perayaan kecil muncul saat klien menjadi Deal atau proyek selesai; bisa dimatikan di Pengaturan dan mengikuti `prefers-reduced-motion`.
 
 ### Client Tracker
 - CRUD klien: nama, perusahaan, WhatsApp, email, kebutuhan, sumber (`Direct`/`Referral`), status (`Baru`, `Dihubungi`, `Negosiasi`, `Deal`, `Gagal`).
 - Timeline follow-up: tanggal, catatan, next follow-up, status.
 - Filter status/sumber, pencarian, dan filter follow-up terlambat.
-- Referral: perujuk, penerima komisi, tarif default 10%, status komisi, nilai proyek; nominal dihitung otomatis.
+- Referral: perujuk, penerima komisi, tarif default 10%, status komisi, perkiraan nilai proyek; nominal dihitung otomatis dari nilai kontrak tiap proyek.
 - Detail klien menampilkan riwayat follow-up, relasi perujuk, kode referral, status komisi, bukti bayar, dan proyek terkait.
 
 ### Relasi & Referral
@@ -60,18 +62,20 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - CRUD proyek: klien, deskripsi, tujuan, ruang lingkup, out-of-scope, tanggal mulai, deadline, status (`Berjalan`, `Selesai`, `Tertunda`), nilai kontrak, dan catatan keuangan.
 - Tugas per fase: `Analisis Kebutuhan → Desain → Development → Pengujian → Deployment/Serah Terima`.
 - Progres otomatis: `tugas Done / total tugas × 100%`.
-- Tampilan mingguan dan laporan mingguan otomatis; bisa dicetak/PDF lewat dialog print browser.
+- Halaman proyek: **Tugas** (daftar/papan/kalender), **Laporan**, **Dokumen**, **Tim**, **Keuangan**.
+- Arsip proyek (`projects.archived_at`): hilang dari daftar aktif, papan, kalender, dan notifikasi. Proyek yang punya entri keuangan tidak bisa dihapus (dijaga controller dan foreign key `restrict`).
+- Laporan mingguan otomatis; bisa dicetak/PDF lewat dialog print browser.
 - Milestone proyek.
 - Revisi klien: status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`), catatan respons internal tidak pernah tampil di halaman publik.
 - **Visibilitas proyek:** Superadmin/Direktur/Admin melihat semua proyek. Staff hanya melihat proyek yang dikelola (`manager_id`) atau diikuti lewat `project_members`.
 - Staff yang membuat proyek otomatis ditambahkan sebagai anggota, sehingga proyek baru langsung dapat dibuka.
-- Pembatasan yang sama berlaku di daftar proyek, dashboard, Kanban lintas proyek, arsip, kalender, pencarian global, badge portal/navigasi, proyek terkait di detail klien, dan target tutorial.
+- Pembatasan yang sama berlaku di daftar proyek, Beranda, papan tugas, dokumen, kalender, pencarian global, badge navigasi, notifikasi revisi, dan proyek terkait di detail klien.
 - Tautan proyek di detail klien dan hitungan proyek klien juga mengikuti visibilitas staff; proyek yang tidak diikuti tidak ditampilkan.
 
 ### Keuangan
 - Modul `/keuangan` memiliki lima permukaan: **Ringkasan**, **Transaksi**, **Per proyek**, **Cadangan**, dan **Kategori**.
 - Entri keuangan memiliki tipe `masuk`, `keluar`, atau `alokasi`; field: kategori, label, nominal, tanggal, catatan, dan `user_id` opsional untuk gaji anggota. Cadangan bisa diinput sebagai persen dari nilai kontrak atau nominal langsung.
-- Ringkasan menghitung nilai kontrak, dana masuk, pengeluaran, alokasi, laba, sisa tagihan, dan persentase pembayaran. **Komisi referral dihitung dari data klien dan tidak disimpan sebagai entri baru.**
+- Ringkasan menghitung nilai kontrak, dana masuk, pengeluaran, alokasi, laba, sisa tagihan, dan persentase pembayaran. **Komisi referral dihitung per proyek (nilai kontrak × tarif klien) dan tidak disimpan sebagai entri baru.** `clients.commission_paid_amount` mencatat nominal yang sudah dilunasi untuk menghitung kurang bayar.
 - Transaksi mendukung filter (pencarian, jenis, proyek/non-proyek, kategori, rentang tanggal), pagination, dan **ekspor CSV**.
 - Tab **Keuangan proyek** memakai komponen bersama (`components/finance/project-panel`) dengan ringkasan, tabel transaksi, pengaturan kontrak, catatan keuangan, dan komisi referral.
 - **Akses modul:** hanya tim keuangan (`User::isFinanceTeam()` = Superadmin/Direktur/Admin). Staf tidak melihat menu Keuangan dan mendapat 403 di semua route `/keuangan`.
@@ -115,7 +119,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Popover notifikasi, kalender, dan pengaturan memakai satu posisi dinamis: menempel pada tombol pemicu, menjaga jarak 16px dari tepi viewport, dan memakai scroll internal bila layar terlalu pendek.
 
 ### Shell yang harus dipertahankan
-- Rail kiri 64px.
+- Rail kiri 64px berisi modul (Beranda, Penjualan, Proyek, Keuangan, Perusahaan) dan utilitas. Tiap modul punya warna aksen di blok MODULE ACCENTS `app.css`.
 - Sidebar kontekstual 264px.
 - Topbar 64px.
 - Satu drawer mobile di bawah 1024px.
@@ -136,7 +140,8 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `database/migrations/2026_12_09_2000*` — tabel `relations`, `interaction_logs`, field referral klien, dan backfill kode referral.
 - `tests/Feature/RelationModuleTest.php` + `tests/Feature/ReferralModuleTest.php` — akses, CRUD, guard hapus, interaksi, CSV, pipeline, komisi, slip, dan auto-fill klien.
 - `app/Services/FinanceService.php` — ringkasan, agregasi proyek, seri arus kas, dan persiapan entri.
-- `app/Services/TutorialService.php` — filter tutorial berdasarkan role, modul, dan akses proyek.
+- `app/Services/TutorialService.php` — tur singkat di Beranda; tidak pernah menahan navigasi.
+- `app/Services/AttentionService.php` — follow-up terlambat dan revisi baru untuk lonceng dan Beranda.
 - `app/Models/Project.php` — `scopeVisibleTo`, `isMember`, `isVisibleTo` untuk visibilitas proyek staff/admin.
 - `app/Models/Task.php` — `scopeVisibleTo` yang mengikuti visibilitas proyek.
 - `app/Support/Rupiah.php` — format nominal dan format ringkas.
@@ -146,8 +151,8 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `resources/views/finance/` — halaman Ringkasan, Transaksi, Per proyek, Cadangan, Kategori, dan form entri.
 - `resources/views/components/finance/` — kartu ringkasan, badge tipe, tabel entri, panel proyek, form entri bersama.
 - `resources/views/projects/finance.blade.php` — wrapper tab keuangan proyek.
-- `config/modules.php` — modul `finance` aktif beserta sidebar kontekstual.
-- `config/tutorial.php` — langkah `finance-summary`, `finance-transactions`, `finance-project-tab`.
+- `config/modules.php` — satu sumber untuk rel, sidebar, tombol Buat, dan pencarian; modul baru cukup ditambah di sini.
+- `config/tutorial.php` — lima langkah tur singkat.
 - `resources/views/layouts/app.blade.php` — shell, anti-flash tema, Alpine `appShell()`.
 - `resources/views/components/settings-panel.blade.php` — pengaturan tema desktop.
 - `resources/views/components/settings-sheet.blade.php` — pengaturan tema mobile.
@@ -155,20 +160,19 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `resources/css/app.css` — token tema, komponen, override dark mode.
 - `tailwind.config.js` — mapping warna brand/semantik.
 - `tests/Feature/FinanceModuleTest.php` — akses, masking, CRUD, CSV, cadangan, mocking referral, publik, dan migrasi.
-- `tests/Feature/ProjectVisibilityTest.php` — regresi Paket C: daftar proyek, halaman/tugas/arsip/kanban, pencarian, dashboard, dan tutorial hanya untuk proyek yang diikuti.
-- `public/images/portal/` — ilustrasi kartu modul Portal: Dashboard, Klien, Proyek, Arsip, Keuangan, dan Pengguna. Kartu Relasi memakai tint ikon, bukan ilustrasi.
+- `tests/Feature/ProjectVisibilityTest.php` — regresi Paket C: daftar proyek, halaman/tugas/arsip/kanban, pencarian, dan Beranda hanya untuk proyek yang diikuti.
+- `public/images/portal/` — ilustrasi Portal lama, tidak lagi dipakai: Dashboard, Klien, Proyek, Arsip, Keuangan, dan Pengguna. Kartu Relasi memakai tint ikon, bukan ilustrasi.
 - `Dockerfile`, `docker/` — image produksi PHP 8.4/Apache, entrypoint migrasi/cache, konfigurasi Apache/PHP.
 - `compose.yaml` — stack MySQL + app + volume untuk VPS/Oracle Cloud; profil `tunnel` untuk Cloudflare Tunnel.
 - `render.yaml` — blueprint Render Free (Docker + Neon + R2).
 - `.env.production.example` — template environment produksi.
 - `DEPLOYMENT.md` — perbandingan Cloudflare/Vercel/Render/Oracle, langkah deploy, R2, backup, dan checklist go-live.
-- `public/design-preview.html` + `public/css/design-preview.css` — preview statis terpisah dari aplikasi.
 
 ---
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **156 test lulus, 1048 assertion**.
+- `php artisan test`: **162 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.
@@ -193,10 +197,8 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 | Staff demo | `KRY-001` / `password`, `KRY-002` / `password` |
 | Build CSS | `npm run build` |
 | Test | `php artisan test` |
-| Preview statis | `public/design-preview.html` |
-| Demo publik sementara | `https://variance-save-reply-footage.trycloudflare.com/?theme=purple` |
 
-Demo publik hanya mengekspos preview statis; `/login` mengembalikan 404. Jangan mengarahkan tunnel ke aplikasi Laravel, database, atau halaman login.
+Preview statis lama sudah dihapus. Jangan mengarahkan tunnel ke aplikasi Laravel, database, atau halaman login.
 
 ---
 
@@ -207,7 +209,7 @@ Demo publik hanya mengekspos preview statis; `/login` mengembalikan 404. Jangan 
 3. **Pertahankan Biru sebagai default**; ungu hanya varian.
 4. **Mode gelap harus tetap “Ungu hitam”**, bukan abu-abu netral.
 5. **Jangan menambah realtime/notifikasi ramai**; notifikasi harus tetap minimal.
-6. **Jangan mengekspos aplikasi Laravel, database, atau login ke publik**; demo publik hanya boleh menyajikan preview statis.
+6. **Jangan mengekspos aplikasi Laravel, database, atau login ke publik**.
 7. **Aturan akses keuangan yang harus dipertahankan:**
    - `view-finance`, `manage-finance`, dan `manage-project-finance` hanya untuk `User::isFinanceTeam()` (Superadmin/Direktur/Admin).
    - `view-project-finance` juga mengizinkan anggota `project_members` dan project manager, tetapi read-only.

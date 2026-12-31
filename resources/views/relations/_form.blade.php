@@ -9,7 +9,7 @@
                 <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Informasi relasi</h2>
-                    <p class="text-[11px] text-muted">Identitas dan kanal kontak yang bisa dihubungi.</p>
+                    <p class="text-xs text-muted">Identitas dan kanal kontak yang bisa dihubungi.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -57,7 +57,7 @@
                 <x-icon name="layers" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Konteks jaringan</h2>
-                    <p class="text-[11px] text-muted">Dari mana kamu mengenal kontak ini dan potensinya.</p>
+                    <p class="text-xs text-muted">Dari mana kamu mengenal kontak ini dan potensinya.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -110,7 +110,7 @@
                 <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Catatan personal</h2>
-                    <p class="text-[11px] text-muted">Konteks kecil yang membuat follow-up terasa personal.</p>
+                    <p class="text-xs text-muted">Konteks kecil yang membuat follow-up terasa personal.</p>
                 </div>
             </div>
             <div class="field-section">
@@ -127,7 +127,7 @@
                 <x-icon name="bell" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Jadwal hubungan</h2>
-                    <p class="text-[11px] text-muted">Kapan terakhir menyapa dan kapan berikutnya.</p>
+                    <p class="text-xs text-muted">Kapan terakhir menyapa dan kapan berikutnya.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -153,7 +153,7 @@
                     <p class="help-text">Tanggal ini muncul di pengingat dashboard saat sudah lewat.</p>
                 </div>
                 <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
-                    <p class="flex items-start gap-1.5 text-[10px] leading-4 text-faint">
+                    <p class="flex items-start gap-1.5 text-[11px] leading-4 text-faint">
                         <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
                         Data relasi bersifat internal. Gunakan tombol Sapa via WhatsApp untuk membuka percakapan dengan pesan yang sopan.
                     </p>
@@ -165,8 +165,8 @@
             <section class="card p-4">
                 <div class="flex items-center justify-between gap-3">
                     <div>
-                        <p class="text-[11px] font-semibold text-ink">Kode relasi</p>
-                        <p class="mt-0.5 text-[10px] text-muted">Dibuat otomatis saat relasi disimpan.</p>
+                        <p class="text-xs font-semibold text-ink">Kode relasi</p>
+                        <p class="mt-0.5 text-[11px] text-muted">Dibuat otomatis saat relasi disimpan.</p>
                     </div>
                     <span class="badge badge-gray">{{ $relation->relation_code }}</span>
                 </div>

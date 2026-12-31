@@ -61,6 +61,7 @@
     --danger-text: #AE2E24;
     --purple-text: #5E4DB2;
     --teal-text: #206A83;
+    --info-text: #0055CC;
 
     --rail-from: #0748A6;
     --rail-to: #0C3E8A;
@@ -161,6 +162,7 @@
     --danger-text: #FF9C8F;
     --purple-text: #C9B8FF;
     --teal-text: #9FE1EF;
+    --info-text: #C9B8FF;
 
     --rail-from: #1A0F38;
     --rail-to: #0F0822;
@@ -191,6 +193,23 @@
 
     color-scheme: dark;
 }
+
+/* ---------------------------------------------------------
+   MODULE ACCENTS
+   Tiap modul punya satu warna untuk navigasi dan penanda posisi.
+   Modul baru cukup menambah satu baris terang dan satu baris gelap.
+   --------------------------------------------------------- */
+:root, [data-module="home"] { --module: var(--brand-500); }
+[data-module="sales"] { --module: 11 122 117; }
+[data-module="projects"] { --module: 109 63 214; }
+[data-module="finance"] { --module: 27 122 80; }
+[data-module="company"] { --module: 176 86 6; }
+
+[data-mode="dark"], [data-mode="dark"] [data-module="home"] { --module: var(--brand-200); }
+[data-mode="dark"] [data-module="sales"] { --module: 94 214 208; }
+[data-mode="dark"] [data-module="projects"] { --module: 184 160 255; }
+[data-mode="dark"] [data-module="finance"] { --module: 126 226 184; }
+[data-mode="dark"] [data-module="company"] { --module: 255 185 112; }
 
 @layer base {
     html {
@@ -310,13 +329,13 @@
     .select,
     .textarea {
         @apply block w-full rounded-lg border bg-surface px-3 py-2 text-[13.5px] text-ink shadow-sm outline-none transition placeholder:text-faint disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted;
-        border-color: rgb(var(--field-border));
+        border-color: var(--field-border);
     }
 
     .input:hover,
     .select:hover,
     .textarea:hover {
-        border-color: rgb(var(--field-border-hover));
+        border-color: var(--field-border-hover);
     }
 
     .input:focus,
@@ -353,10 +372,16 @@
     }
 
     .badge {
-        @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-surface-hover px-2 py-0.5 text-[11px] font-medium leading-5 text-subtle;
+        @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-surface-hover px-2 py-0.5 text-xs font-semibold leading-5 text-subtle;
     }
 
-    .badge-red { color: var(--danger-text); }
+    .badge-blue { background-color: rgb(var(--info-soft)); color: var(--info-text); }
+    .badge-green { background-color: rgb(var(--success-soft)); color: var(--success-text); }
+    .badge-yellow,
+    .badge-amber { background-color: rgb(var(--warning-soft)); color: var(--warning-text); }
+    .badge-red { background-color: rgb(var(--danger-soft)); color: var(--danger-text); }
+    .badge-purple { background-color: rgb(var(--purple-soft)); color: var(--purple-text); }
+    .badge-teal { background-color: rgb(var(--teal-soft)); color: var(--teal-text); }
 
     .sidebar-label {
         @apply px-3 pb-2 text-[11px] font-bold uppercase leading-5 tracking-[0.08em] text-faint;
@@ -373,17 +398,36 @@
 
     .sidebar-link-active {
         @apply font-bold;
-        background-color: var(--sidebar-active-bg);
-        color: var(--sidebar-active-text);
+        background-color: rgb(var(--module) / .1);
+        color: rgb(var(--module));
     }
 
     .sidebar-link-active:hover {
-        background-color: var(--sidebar-active-hover);
-        color: var(--sidebar-active-text-strong);
+        background-color: rgb(var(--module) / .16);
+        color: rgb(var(--module));
     }
 
     .sidebar-badge {
-        @apply ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-danger px-1.5 text-[11px] font-bold tabular-nums text-white;
+        @apply ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-[11px] font-bold tabular-nums text-muted;
+        background-color: rgb(var(--line-soft));
+    }
+
+    .sidebar-badge-urgent {
+        @apply bg-danger text-white;
+    }
+
+    .module-bar { background-color: rgb(var(--module)); }
+
+    .module-tile {
+        @apply flex flex-col items-center gap-1.5 rounded-xl border border-line px-1 py-2.5 text-[11px] font-semibold text-subtle transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300;
+    }
+
+    .module-tile svg { color: rgb(var(--module)); }
+
+    .module-tile-active {
+        border-color: rgb(var(--module) / .45);
+        background-color: rgb(var(--module) / .1);
+        color: rgb(var(--module));
     }
 
     .app-rail {
@@ -422,6 +466,89 @@
         color: #fff;
     }
 
+    .sticky-action {
+        @apply sticky right-0;
+        background-color: rgb(var(--surface));
+        box-shadow: -8px 0 8px -8px rgb(var(--ink) / .14);
+    }
+
+    .table-head .sticky-action { background-color: rgb(var(--surface-muted)); }
+
+    .view-switch {
+        @apply inline-flex items-center gap-0.5 rounded-lg p-0.5;
+        background-color: rgb(var(--line-soft));
+    }
+
+    .view-switch a {
+        @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-muted transition hover:text-ink;
+    }
+
+    .view-switch a[aria-current="page"] {
+        @apply text-ink shadow-sm;
+        background-color: rgb(var(--surface));
+    }
+
+    .empty-art { @apply relative h-[84px] w-[120px]; }
+    .empty-art-icon { @apply absolute left-[50px] top-[29px]; color: rgb(var(--module)); }
+    .empty-art-ground { fill: rgb(var(--line-soft)); }
+    .empty-art-back { fill: rgb(var(--module) / .14); }
+    .empty-art-front { fill: rgb(var(--surface)); stroke: rgb(var(--module) / .4); stroke-width: 2; }
+    .empty-art-dot { fill: rgb(var(--module) / .35); }
+    .empty-art-spark { stroke: rgb(var(--module) / .55); }
+
+    .celebrate {
+        @apply pointer-events-none fixed inset-0 z-[110] overflow-hidden;
+    }
+
+    .celebrate span {
+        position: absolute;
+        top: -16px;
+        left: var(--x);
+        width: 8px;
+        height: 13px;
+        border-radius: 2px;
+        background-color: #2684FF;
+        opacity: 0;
+        animation: celebrate-fall 2.4s var(--delay) cubic-bezier(.3, .5, .6, 1) forwards;
+    }
+
+    .celebrate span:nth-child(5n + 1) { background-color: #FFAB00; }
+    .celebrate span:nth-child(5n + 2) { background-color: #36B37E; }
+    .celebrate span:nth-child(5n + 3) { background-color: #8F7EE7; }
+    .celebrate span:nth-child(5n + 4) { background-color: #FF7452; border-radius: 9999px; height: 8px; }
+
+    @keyframes celebrate-fall {
+        0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: translate3d(var(--drift), 82vh, 0) rotate(var(--spin)); }
+    }
+
+    .rail-module {
+        @apply flex w-14 flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold leading-none text-white/80 transition;
+    }
+
+    .rail-module:hover {
+        background-color: rgba(255, 255, 255, .12);
+        color: #fff;
+    }
+
+    .rail-module:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, .85);
+        outline-offset: 2px;
+    }
+
+    .rail-module-active,
+    .rail-module-active:hover {
+        background-color: #fff;
+        color: rgb(var(--module));
+        box-shadow: 0 4px 12px rgba(9, 30, 66, .25);
+    }
+
+    [data-mode="dark"] .rail-module-active,
+    [data-mode="dark"] .rail-module-active:hover {
+        background-color: rgb(var(--surface-hover));
+    }
+
     .rail-indicator {
         background-color: rgba(255, 255, 255, .7);
     }
@@ -436,7 +563,7 @@
 
     .table-head {
         background-color: rgb(var(--surface-muted));
-        @apply text-left text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted;
+        @apply text-left text-[11px] font-bold uppercase tracking-[0.06em] text-muted;
     }
 
     .table-row {
@@ -1014,7 +1141,7 @@ html[data-mode="dark"] .bg-\[\#FFEDEB\],
 html[data-mode="dark"] .bg-\[\#FFFAFA\] { background-color: rgb(var(--danger-soft)); }
 
 html[data-mode="dark"] .border-\[\#FECACA\],
-html[data-mode="dark"] .border-\[\#FFD5D2\] { border-color: rgb(var(--danger-text) / .35); }
+html[data-mode="dark"] .border-\[\#FFD5D2\] { border-color: color-mix(in srgb, var(--danger-text) 35%, transparent); }
 
 html[data-mode="dark"] .hover\:bg-\[\#FFE1DE\]:hover,
 html[data-mode="dark"] .hover\:bg-\[\#FFFAFA\]:hover { background-color: rgb(var(--danger-soft)); }
@@ -1046,7 +1173,7 @@ html[data-mode="dark"] .btn-primary:hover { background-color: #7C5CE0; }
 html[data-mode="dark"] .btn-primary:active { background-color: #5B2FBD; }
 
 html[data-mode="dark"] .btn-danger-soft {
-    border-color: rgb(var(--danger-text) / .35);
+    border-color: color-mix(in srgb, var(--danger-text) 35%, transparent);
     color: var(--danger-text);
 }
 

@@ -59,7 +59,6 @@ class Project extends Model
         'status',
         'progress_percent',
         'public_enabled',
-        'tasks_finalized_at',
         'is_conversion',
         'nilai_kontrak',
         'finance_notes',
@@ -73,7 +72,7 @@ class Project extends Model
             'deadline' => 'date',
             'progress_percent' => 'integer',
             'public_enabled' => 'boolean',
-            'tasks_finalized_at' => 'datetime',
+            'archived_at' => 'datetime',
             'is_conversion' => 'boolean',
             'nilai_kontrak' => 'integer',
         ];
@@ -218,9 +217,15 @@ class Project extends Model
         return $this->public_enabled && $this->public_token !== null;
     }
 
-    public function isFinalized(): bool
+    public function isArchived(): bool
     {
-        return $this->tasks_finalized_at !== null;
+        return $this->archived_at !== null;
+    }
+
+    /** Proyek yang masih dipakai sehari-hari; arsip hanya tampil bila diminta. */
+    public function scopeNotArchived(Builder $query): Builder
+    {
+        return $query->whereNull('archived_at');
     }
 
     /**
@@ -282,9 +287,14 @@ class Project extends Model
         return $this->client?->isReferral() ?? false;
     }
 
+    /** Komisi dihitung per proyek dari nilai kontraknya sendiri. */
     public function referralCommissionAmount(): ?float
     {
-        return $this->client?->commissionAmount();
+        if (! $this->isReferralProject() || $this->client->commission_rate === null) {
+            return null;
+        }
+
+        return round($this->nilai_kontrak * ((float) $this->client->commission_rate / 100), 2);
     }
 
     public function doneTasksCount(): int

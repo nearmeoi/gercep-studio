@@ -26,7 +26,7 @@
                             <span class="h-2 w-2 rounded-full {{ $key === 'done' ? 'bg-emerald-500' : ($key === 'ditinjau' ? 'bg-amber-500' : ($key === 'berjalan' ? 'bg-brand-500' : 'bg-slate-300')) }}"></span>
                             {{ $lane['label'] }}
                         </h2>
-                        <p class="mt-0.5 text-[10px] text-faint">{{ $lane['hint'] }}</p>
+                        <p class="mt-0.5 text-[11px] text-faint">{{ $lane['hint'] }}</p>
                     </div>
                     <span class="badge badge-gray" data-kanban-count>{{ $lane['tasks']->count() }}</span>
                 </div>
@@ -59,7 +59,7 @@
                                 @endif
                             </div>
 
-                            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+                            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                                 @if ($showProject && $task->project)
                                     <a href="{{ route('projects.show', $task->project) }}" draggable="false" class="badge badge-gray max-w-[170px] hover:text-ink" title="{{ $task->project->name }}">
                                         <x-icon name="folder" class="h-2.5 w-2.5 shrink-0" />
@@ -79,15 +79,15 @@
                                 <div class="flex min-w-0 items-center gap-1.5">
                                     @if ($task->assignee)
                                         <x-avatar :user="$task->assignee" size="h-5 w-5" text="text-[7px]" />
-                                        <span class="truncate text-[10px] text-muted">{{ $task->assignee->name }}</span>
+                                        <span class="truncate text-[11px] text-muted">{{ $task->assignee->name }}</span>
                                     @else
-                                        <span class="text-[10px] text-faint">Tanpa PIC</span>
+                                        <span class="text-[11px] text-faint">Tanpa PIC</span>
                                     @endif
                                 </div>
                                 <form method="POST" action="{{ route('tasks.status', $task) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <select name="status" onchange="this.form.submit()" data-kanban-status-select class="rounded-md border border-line bg-surface px-1.5 py-1 text-[9.5px] font-semibold text-subtle" aria-label="Ubah status {{ $task->title }}">
+                                    <select name="status" onchange="this.form.submit()" data-kanban-status-select class="rounded-md border border-line bg-surface px-1.5 py-1 text-[11px] font-semibold text-subtle" aria-label="Ubah status {{ $task->title }}">
                                         @foreach (\App\Models\Task::STATUSES as $value => $label)
                                             <option value="{{ $value }}" @selected($task->status === $value)>{{ $label }}</option>
                                         @endforeach
@@ -101,14 +101,14 @@
                         'flex flex-1 items-center justify-center rounded-lg border border-dashed border-line px-4 py-8 text-center',
                         'hidden' => $lane['tasks']->isNotEmpty(),
                     ])>
-                        <p class="text-[11px] leading-5 text-faint">{{ $emptyMessage }}<br><span class="hidden sm:inline">Tarik kartu ke sini untuk memindahkan.</span></p>
+                        <p class="text-xs leading-5 text-faint">{{ $emptyMessage }}<br><span class="hidden sm:inline">Tarik kartu ke sini untuk memindahkan.</span></p>
                     </div>
                 </div>
             </section>
         @endforeach
     </div>
 
-    <p data-kanban-message role="status" aria-live="polite" class="mt-4 hidden rounded-lg bg-surface-hover px-3.5 py-2.5 text-[11.5px] font-medium"></p>
+    <p data-kanban-message role="status" aria-live="polite" class="mt-4 hidden rounded-lg bg-surface-hover px-3.5 py-2.5 text-xs font-medium"></p>
 </div>
 
 @once

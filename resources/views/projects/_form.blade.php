@@ -11,7 +11,7 @@
                 <x-icon name="folder" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Informasi proyek</h2>
-                    <p class="text-[11px] text-muted">Ringkasan singkat yang juga tampil di halaman publik.</p>
+                    <p class="text-xs text-muted">Ringkasan singkat yang juga tampil di halaman publik.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -27,7 +27,7 @@
                             <x-avatar :user="null" :name="$conversionClient->name" size="h-8 w-8" text="text-[10px]" />
                             <div class="min-w-0 flex-1">
                                 <p class="truncate text-[12.5px] font-semibold text-ink">{{ $conversionClient->name }}</p>
-                                <p class="truncate text-[10.5px] text-muted">{{ $conversionClient->company ?: 'Tanpa perusahaan' }}</p>
+                                <p class="truncate text-xs text-muted">{{ $conversionClient->company ?: 'Tanpa perusahaan' }}</p>
                             </div>
                             <x-status-badge type="client" :status="$conversionClient->status" />
                         </div>
@@ -89,7 +89,7 @@
                 <x-icon name="calendar" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Jadwal &amp; status</h2>
-                    <p class="text-[11px] text-muted">Timeline proyek dan posisi saat ini.</p>
+                    <p class="text-xs text-muted">Timeline proyek dan posisi saat ini.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-3">
@@ -122,14 +122,14 @@
                 <x-icon name="globe" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Halaman publik</h2>
-                    <p class="text-[11px] text-muted">Read-only, tanpa login.</p>
+                    <p class="text-xs text-muted">Read-only, tanpa login.</p>
                 </div>
             </div>
             <div class="space-y-3 px-5 py-4">
-                <p class="text-[11.5px] leading-5 text-muted">
+                <p class="text-xs leading-5 text-muted">
                     Setelah proyek dibuat, aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, milestone, daftar tugas, dan laporan mingguan.
                 </p>
-                <ul class="space-y-1.5 text-[10.5px] text-muted">
+                <ul class="space-y-1.5 text-xs text-muted">
                     <li class="flex items-center gap-1.5"><x-icon name="check" class="h-3 w-3 text-success" /> Nama &amp; deskripsi proyek</li>
                     <li class="flex items-center gap-1.5"><x-icon name="check" class="h-3 w-3 text-success" /> Tujuan, progres, timeline</li>
                     <li class="flex items-center gap-1.5"><x-icon name="x" class="h-3 w-3 text-danger" /> Harga, komisi, catatan internal</li>
@@ -139,7 +139,7 @@
         </section>
 
         @if ($isEdit)
-            <p class="px-1 text-[10px] leading-4 text-faint">Progres dihitung otomatis dari status tugas.</p>
+            <p class="px-1 text-[11px] leading-4 text-faint">Progres dihitung otomatis dari status tugas.</p>
         @endif
     </div>
 </div>

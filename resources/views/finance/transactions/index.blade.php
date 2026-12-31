@@ -10,8 +10,8 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('portal') }}" class="hover:text-subtle">Gercep Studio</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <a href="{{ route('finance.index') }}" class="hover:text-subtle">Keuangan</a>
                 <span>/</span>
@@ -34,15 +34,15 @@
 
     <div class="grid grid-cols-3 gap-2 sm:gap-3">
         <div class="card p-3 sm:p-3.5">
-            <p class="text-[9px] font-bold uppercase tracking-[0.06em] text-muted sm:text-[9.5px] sm:tracking-[0.08em]">Dana masuk</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted sm:text-[11px] sm:tracking-[0.08em]">Dana masuk</p>
             <p class="mt-1.5 whitespace-nowrap text-[12px] font-semibold tabular-nums text-[var(--success-text)] sm:text-[15px]">{{ \App\Support\Rupiah::format($totals['inflow']) }}</p>
         </div>
         <div class="card p-3 sm:p-3.5">
-            <p class="text-[9px] font-bold uppercase tracking-[0.06em] text-muted sm:text-[9.5px] sm:tracking-[0.08em]">Pengeluaran</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted sm:text-[11px] sm:tracking-[0.08em]">Pengeluaran</p>
             <p class="mt-1.5 whitespace-nowrap text-[12px] font-semibold tabular-nums text-[var(--danger-text)] sm:text-[15px]">{{ \App\Support\Rupiah::format($totals['outflow']) }}</p>
         </div>
         <div class="card p-3 sm:p-3.5">
-            <p class="text-[9px] font-bold uppercase tracking-[0.06em] text-muted sm:text-[9.5px] sm:tracking-[0.08em]">Alokasi</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.06em] text-muted sm:text-[11px] sm:tracking-[0.08em]">Alokasi</p>
             <p class="mt-1.5 whitespace-nowrap text-[12px] font-semibold tabular-nums text-[var(--warning-text)] sm:text-[15px]">{{ \App\Support\Rupiah::format($totals['allocation']) }}</p>
         </div>
     </div>
@@ -110,7 +110,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
             <div>
                 <h2 class="card-title">Daftar transaksi</h2>
-                <p class="mt-0.5 text-[11px] text-muted">{{ number_format($totals['count'], 0, ',', '.') }} transaksi sesuai filter.</p>
+                <p class="mt-0.5 text-xs text-muted">{{ number_format($totals['count'], 0, ',', '.') }} transaksi sesuai filter.</p>
             </div>
             <span class="badge">{{ $entries->total() }} baris</span>
         </div>

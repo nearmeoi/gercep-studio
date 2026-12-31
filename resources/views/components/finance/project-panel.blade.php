@@ -17,7 +17,7 @@
                 <div class="flex flex-col gap-3 border-b border-line-soft px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h2 class="card-title">Transaksi proyek</h2>
-                        <p class="mt-0.5 text-[11px] text-muted">
+                        <p class="mt-0.5 text-xs text-muted">
                             {{ $summary['entries_count'] }} transaksi tercatat.
                             @if (! $canManage)
                                 Tampilan baca-saja untuk anggota proyek.
@@ -50,7 +50,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h2 class="card-title">Tambah transaksi proyek</h2>
-                            <p class="mt-0.5 text-[11px] text-muted">Catat pembayaran klien, pengeluaran, atau cadangan khusus proyek ini.</p>
+                            <p class="mt-0.5 text-xs text-muted">Catat pembayaran klien, pengeluaran, atau cadangan khusus proyek ini.</p>
                         </div>
                         <span class="badge">{{ $project->name }}</span>
                     </div>
@@ -74,7 +74,7 @@
             @if ($canManage)
                 <section class="card p-5">
                     <h2 class="card-title">Pengaturan kontrak</h2>
-                    <p class="mt-0.5 text-[11px] text-muted">Nilai kontrak menjadi dasar sisa tagihan dan persentase cadangan.</p>
+                    <p class="mt-0.5 text-xs text-muted">Nilai kontrak menjadi dasar sisa tagihan dan persentase cadangan.</p>
 
                     <form method="POST" action="{{ route('projects.finance.update', $project) }}" class="mt-4 space-y-4">
                         @csrf
@@ -110,22 +110,22 @@
             @elseif ($project->finance_notes)
                 <section class="card p-5">
                     <h2 class="card-title">Catatan keuangan</h2>
-                    <p class="mt-2 whitespace-pre-line text-[11.5px] leading-5 text-muted">{{ $project->finance_notes }}</p>
+                    <p class="mt-2 whitespace-pre-line text-xs leading-5 text-muted">{{ $project->finance_notes }}</p>
                 </section>
             @endif
 
             <section class="card p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">Komisi referral</p>
-                        <p class="mt-1 text-[11px] text-muted">Dihitung otomatis dari data referral klien.</p>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Komisi referral</p>
+                        <p class="mt-1 text-xs text-muted">Dihitung otomatis dari data referral klien.</p>
                     </div>
                     <x-icon name="sparkles" class="h-4 w-4 text-faint" />
                 </div>
 
                 @if ($summary['referral'] !== null)
                     <p class="mt-3 text-[20px] font-semibold leading-none tabular-nums text-ink">{{ \App\Support\Rupiah::format($summary['referral']) }}</p>
-                    <p class="mt-1.5 text-[10.5px] leading-4 text-muted">
+                    <p class="mt-1.5 text-xs leading-4 text-muted">
                         {{ $project->client?->commission_eligible_to ?: $project->client?->referred_by ?: 'Referral' }}
                         @if ($project->client?->commission_rate !== null)
                             · {{ rtrim(rtrim(number_format((float) $project->client->commission_rate, 2, ',', '.'), '0'), ',') }}% dari nilai proyek klien
@@ -141,8 +141,8 @@
                 <div class="flex items-start gap-2.5">
                     <x-icon name="lock" class="mt-0.5 h-4 w-4 shrink-0 text-faint" />
                     <div>
-                        <p class="text-[11.5px] font-semibold text-ink">Data keuangan privat</p>
-                        <p class="mt-1 text-[10.5px] leading-4 text-muted">Keuangan proyek tidak pernah tampil di halaman publik. Staff anggota hanya dapat membaca tab ini; perubahan hanya untuk tim keuangan.</p>
+                        <p class="text-xs font-semibold text-ink">Data keuangan privat</p>
+                        <p class="mt-1 text-xs leading-4 text-muted">Keuangan proyek tidak pernah tampil di halaman publik. Staff anggota hanya dapat membaca tab ini; perubahan hanya untuk tim keuangan.</p>
                     </div>
                 </div>
             </section>

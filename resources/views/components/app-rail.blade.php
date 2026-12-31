@@ -1,15 +1,11 @@
 @php
-    $overdueCount = \App\Models\Client::overdueFollowUp()->count();
-
-    $overdueClients = \App\Models\Client::overdueFollowUp()
-        ->orderBy('next_follow_up_date')
-        ->limit(3)
-        ->get(['id', 'name', 'company', 'next_follow_up_date']);
-
     $railUser = auth()->user();
+    $attention = app(\App\Services\AttentionService::class)->for($railUser);
+    $railModules = app(\App\Support\ModuleRegistry::class)->navigation($railUser, request());
 
     $upcomingDeadlines = \App\Models\Project::query()
         ->when($railUser, fn ($query) => $query->visibleTo($railUser))
+        ->notArchived()
         ->whereNotNull('deadline')
         ->whereDate('deadline', '>=', today())
         ->orderBy('deadline')
@@ -24,6 +20,7 @@
 
     $deadlineDays = \App\Models\Project::query()
         ->when($railUser, fn ($query) => $query->visibleTo($railUser))
+        ->notArchived()
         ->whereNotNull('deadline')
         ->whereBetween('deadline', [$monthStart->toDateString(), $monthStart->copy()->endOfMonth()->toDateString()])
         ->get(['deadline'])
@@ -34,50 +31,31 @@
 
 <aside class="app-rail fixed inset-y-0 left-0 z-40 hidden w-16 flex-col items-center lg:flex" data-tour="app-rail">
     <a
-        href="{{ route('portal') }}"
-        class="flex h-16 w-full shrink-0 flex-col items-center justify-center gap-1 border-b border-white/10"
-        title="Gercep Studio — Portal"
-        aria-label="Gercep Studio — Portal"
-        data-tour="rail-portal"
+        href="{{ route('dashboard') }}"
+        class="flex h-16 w-full shrink-0 items-center justify-center border-b border-white/10"
+        title="Gercep Studio — Beranda"
+        aria-label="Gercep Studio — Beranda"
     >
         <x-brand-mark class="h-9 w-9" tone="white" />
-        @if (auth()->user()->isAdmin())
-            <span class="text-[9px] font-bold uppercase leading-none tracking-[0.12em] text-white/75">Admin</span>
-        @endif
     </a>
 
-    <div class="flex w-full flex-col items-center gap-1 px-2 py-3">
-        <div class="relative">
+    <nav class="flex w-full flex-col items-center gap-1 px-1 py-3" aria-label="Modul" data-tour="rail-modules">
+        @foreach ($railModules as $module)
             <a
-                href="{{ route('portal') }}"
-                class="rail-action group {{ request()->routeIs('portal') ? 'rail-action-active' : '' }}"
-                title="Portal modul"
-                aria-label="Portal modul"
-                @if (request()->routeIs('portal')) aria-current="page" @endif
+                href="{{ $module['url'] }}"
+                class="rail-module {{ $module['active'] ? 'rail-module-active' : '' }}"
+                data-module="{{ $module['key'] }}"
+                title="{{ $module['description'] }}"
+                aria-label="Modul {{ $module['label'] }}"
+                @if ($module['active']) aria-current="true" @endif
             >
-                <x-icon name="dashboard" class="h-5 w-5" />
-                <span class="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-navy-950 px-2.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Portal</span>
+                <x-icon :name="$module['icon']" class="h-5 w-5" />
+                <span>{{ $module['label'] }}</span>
             </a>
-        </div>
-    </div>
+        @endforeach
+    </nav>
 
-    <div class="flex w-full flex-col items-center gap-1.5 border-t border-white/10 px-2 py-3">
-        <div class="relative">
-            <button
-                type="button"
-                class="rail-action group"
-                :class="globalSearch ? 'rail-action-active' : ''"
-                @click="openGlobalSearch($el)"
-                :aria-expanded="globalSearch"
-                aria-haspopup="dialog"
-                aria-label="Pencarian global"
-            >
-                <x-icon name="search" class="h-5 w-5" />
-                <span x-show="globalSearch" x-cloak class="rail-indicator absolute -left-2 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full"></span>
-                <span class="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-navy-950 px-2.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Pencarian global</span>
-            </button>
-        </div>
-
+    <div class="mt-auto flex w-full flex-col items-center gap-1 border-t border-white/10 px-2 py-2">
         <div class="relative" @click.outside="notificationsOpen = false">
             <button
                 type="button"
@@ -87,12 +65,12 @@
                 @click="notificationsOpen = !notificationsOpen; scheduleOpen = false"
                 :aria-expanded="notificationsOpen"
                 aria-haspopup="dialog"
-                aria-label="Notifikasi{{ $overdueCount > 0 ? ', '.$overdueCount.' follow-up terlambat' : '' }}"
+                aria-label="Notifikasi{{ $attention['total'] > 0 ? ', '.$attention['total'].' perlu ditindaklanjuti' : '' }}"
                 data-tour="notifications"
             >
                 <x-icon name="bell" class="h-5 w-5" />
-                @if ($overdueCount > 0)
-                    <span class="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-white/20">{{ $overdueCount }}</span>
+                @if ($attention['total'] > 0)
+                    <span class="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold leading-none text-white ring-2 ring-white/20">{{ $attention['total'] > 99 ? '99+' : $attention['total'] }}</span>
                 @endif
                 <span x-show="notificationsOpen" x-cloak class="rail-indicator absolute -left-2 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full"></span>
                 <span class="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-navy-950 px-2.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Notifikasi</span>
@@ -116,32 +94,41 @@
                 </div>
 
                 <div class="notif-body">
-                    @forelse ($overdueClients as $client)
-                        @php $lateDays = (int) $client->next_follow_up_date->diffInDays(today()); @endphp
+                    @foreach ($attention['revisions'] as $revision)
+                        <a href="{{ route('projects.show', $revision->project_id) }}#revisi" class="notif-item">
+                            <div class="notif-content">
+                                <div class="notif-row">
+                                    <p class="notif-title">Revisi baru dari klien</p>
+                                    <span class="notif-time">{{ $revision->submitted_at?->diffForHumans(short: true) }}</span>
+                                </div>
+                                <p class="notif-desc">{{ $revision->project?->name }} · {{ $revision->title }}</p>
+                            </div>
+                        </a>
+                    @endforeach
+                    @foreach ($attention['overdue'] as $client)
                         <a href="{{ route('clients.show', $client) }}" class="notif-item">
                             <div class="notif-content">
                                 <div class="notif-row">
                                     <p class="notif-title">Follow-up terlambat</p>
-                                    <span class="notif-time">{{ $lateDays }}h</span>
+                                    <span class="notif-time">{{ (int) $client->next_follow_up_date->diffInDays(today()) }} hari</span>
                                 </div>
                                 <p class="notif-desc">{{ $client->name }} · {{ $client->company ?: 'Tanpa perusahaan' }}</p>
                             </div>
                         </a>
-                    @empty
+                    @endforeach
+                    @if ($attention['total'] === 0)
                         <div class="notif-item">
                             <div class="notif-content">
-                                <div class="notif-row">
-                                    <p class="notif-title">Semua follow-up terkendali</p>
-                                </div>
-                                <p class="notif-desc">Tidak ada jadwal follow-up yang terlambat saat ini.</p>
+                                <p class="notif-title">Semua beres!</p>
+                                <p class="notif-desc">Tidak ada follow-up terlambat atau revisi baru.</p>
                             </div>
                         </div>
-                    @endforelse
+                    @endif
                 </div>
 
                 <div class="notif-foot">
-                    <a href="{{ route('clients.index', ['overdue' => 1]) }}" class="notif-mark">
-                        Lihat semua follow-up
+                    <a href="{{ route('dashboard') }}#perhatian" class="notif-mark">
+                        Lihat di Beranda
                     </a>
                 </div>
             </div>
@@ -263,9 +250,6 @@
                 <x-settings-panel />
             </div>
         </div>
-    </div>
-
-    <div class="mt-auto flex w-full flex-col items-center gap-1 px-2 pb-4">
         <button
             type="button"
             class="rail-action group"
@@ -279,10 +263,8 @@
             <span class="pointer-events-none absolute left-[calc(100%+0.65rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-navy-950 px-2.5 py-1.5 text-[12px] font-semibold text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Bantuan</span>
         </button>
 
-        <span class="my-1 h-px w-8 bg-white/10"></span>
-
         <a
-            href="{{ auth()->user()->isAdmin() ? route('users.edit', auth()->user()) : route('portal') }}"
+            href="{{ route('profile.show') }}"
             class="group relative flex h-10 w-10 items-center justify-center rounded-full ring-2 ring-white/25 transition hover:ring-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             title="{{ auth()->user()->name }} — {{ auth()->user()->employee_code }}"
             aria-label="Profil {{ auth()->user()->name }}"

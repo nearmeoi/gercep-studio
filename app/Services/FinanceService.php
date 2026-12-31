@@ -56,7 +56,7 @@ class FinanceService
      */
     public function forAggregatedProject(Project $project): array
     {
-        $referral = $project->client?->commissionAmount();
+        $referral = $project->referralCommissionAmount();
 
         return $this->summarizeTotals(
             (int) $project->nilai_kontrak,
@@ -73,7 +73,7 @@ class FinanceService
     public function forProject(Project $project, ?Collection $entries = null): array
     {
         $entries ??= $project->financeEntries()->get();
-        $referral = $project->client?->commissionAmount();
+        $referral = $project->referralCommissionAmount();
 
         return $this->summarize(
             (int) $project->nilai_kontrak,
@@ -98,11 +98,9 @@ class FinanceService
         $allocation = (int) $projects->sum('finance_allocation_total')
             + (int) $globalEntries->where('type', FinanceEntry::TYPE_ALOKASI)->sum('nominal');
 
-        $referral = (int) $projects->sum(function (Project $project): int {
-            $amount = $project->client?->commissionAmount();
-
-            return $amount === null ? 0 : (int) round($amount);
-        });
+        $referral = (int) $projects->sum(
+            fn (Project $project): int => (int) round((float) $project->referralCommissionAmount())
+        );
 
         $expense = $outflow + $allocation;
         $profit = $contract - $expense - $referral;

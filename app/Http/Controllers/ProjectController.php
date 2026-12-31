@@ -26,6 +26,7 @@ class ProjectController extends Controller
         $status = in_array($request->query('status'), array_keys(Project::STATUSES), true)
             ? $request->query('status')
             : null;
+        $archived = $request->boolean('arsip');
 
         $projects = Project::query()
             ->visibleTo($request->user())
@@ -35,13 +36,14 @@ class ProjectController extends Controller
                 'tasks as done_tasks_count' => fn ($query) => $query->where('status', Task::STATUS_DONE),
             ])
             ->search($q)
+            ->when($archived, fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->notArchived())
             ->when($status, fn ($query) => $query->where('status', $status))
             ->orderByRaw("CASE status WHEN 'berjalan' THEN 1 WHEN 'tertunda' THEN 2 ELSE 3 END")
             ->latest('updated_at')
             ->paginate(9)
             ->withQueryString();
 
-        return view('projects.index', compact('projects', 'q', 'status'));
+        return view('projects.index', compact('projects', 'q', 'status', 'archived'));
     }
 
     public function create(Request $request): View
@@ -193,17 +195,15 @@ class ProjectController extends Controller
         ));
     }
 
-    public function weekly(Request $request, Project $project, WeeklyReportService $weeklyReport): View
+    public function weekly(Request $request, Project $project): RedirectResponse
     {
         $this->authorize('view', $project);
 
-        $weekStart = $this->resolveWeek($request);
-        $report = $weeklyReport->forWeek($project, $weekStart);
-
-        return view('projects.weekly', [
-            'project' => $project->load('client'),
-            'report' => $report,
-        ]);
+        // "Minggu ini" sudah digabung ke Laporan; tautan lama tetap berfungsi.
+        return redirect()->route('projects.report', array_filter([
+            'project' => $project,
+            'week' => $request->query('week'),
+        ]));
     }
 
     public function report(Request $request, Project $project, WeeklyReportService $weeklyReport): View
@@ -235,13 +235,20 @@ class ProjectController extends Controller
 
         $project->update($request->validated());
 
+        $finished = $project->wasChanged('status') && $project->status === Project::STATUS_SELESAI;
+
         return redirect()->route('projects.show', $project)
-            ->with('success', 'Proyek berhasil diperbarui.');
+            ->with('success', $finished ? 'Proyek selesai. Kerja bagus, tim!' : 'Proyek berhasil diperbarui.')
+            ->with('celebrate', $finished);
     }
 
     public function destroy(Project $project): RedirectResponse
     {
         $this->authorize('delete', $project);
+
+        if ($project->financeEntries()->exists()) {
+            return back()->with('error', 'Proyek ini memiliki transaksi keuangan sehingga tidak dapat dihapus. Arsipkan proyek agar riwayat keuangannya tetap utuh.');
+        }
 
         $project->delete();
 
@@ -249,32 +256,20 @@ class ProjectController extends Controller
             ->with('success', 'Proyek berhasil dihapus.');
     }
 
-    public function toggleFinal(Project $project): RedirectResponse
+    public function toggleArchive(Project $project): RedirectResponse
     {
-        $this->authorize('update', $project);
+        $this->authorize('delete', $project);
 
-        if ($project->isFinalized()) {
-            $project->forceFill(['tasks_finalized_at' => null])->save();
+        $project->forceFill(['archived_at' => $project->isArchived() ? null : now()])->save();
 
-            return back()->with('success', 'Rencana task final dibuka kembali. Perbarui susunan tugas bila perlu.');
-        }
-
-        if (! $project->tasks()->exists()) {
-            return back()->with('error', 'Tambahkan minimal satu tugas sebelum menandai rencana task final.');
-        }
-
-        $project->forceFill(['tasks_finalized_at' => now()])->save();
-
-        return back()->with('success', 'Rencana task final dikunci. Tautan publik sekarang dapat dibagikan.');
+        return back()->with('success', $project->isArchived()
+            ? 'Proyek diarsipkan. Data dan keuangannya tetap tersimpan.'
+            : 'Proyek dikembalikan ke daftar aktif.');
     }
 
     public function togglePublic(Project $project): RedirectResponse
     {
         $this->authorize('managePublicLink', $project);
-
-        if (! $project->isFinalized()) {
-            return back()->with('error', 'Tandai rencana task final sebelum mengaktifkan tautan publik.');
-        }
 
         if (! $project->public_token) {
             $project->public_token = Project::newPublicToken();

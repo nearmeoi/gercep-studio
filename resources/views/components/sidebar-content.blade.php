@@ -9,7 +9,7 @@
         ? $registry->sidebarItems($sidebarModule, $sidebarUser, request())
         : [];
 
-    $navOverdueCount = \App\Models\Client::overdueFollowUp()->count();
+    $navAttention = app(\App\Services\AttentionService::class)->for($sidebarUser);
     $navVisibleProjectIds = \App\Models\Project::query()
         ->visibleTo($sidebarUser)
         ->pluck('id');
@@ -25,7 +25,7 @@
         : 0;
 
     $navBadges = [
-        'overdue' => $navOverdueCount,
+        'overdue' => $navAttention['overdue_count'],
         'clients' => \App\Models\Client::query()->count(),
         'relations' => \App\Models\Relation::query()->count(),
         'referrals' => \App\Models\Client::query()->referral()->count(),
@@ -40,7 +40,7 @@
         <x-brand-mark class="h-9 w-9" />
         <div class="min-w-0 flex-1">
             <p class="truncate text-[15px] font-bold leading-5 tracking-[-0.01em] text-ink">Gercep Studio</p>
-            <p class="mt-0.5 truncate text-[11.5px] font-medium leading-4 text-muted">{{ $sidebarModule['label'] ?? 'Portal' }}</p>
+            <p class="mt-0.5 truncate text-xs font-medium leading-4 text-muted">{{ $sidebarModule['label'] ?? 'Beranda' }}</p>
         </div>
         @if ($mobile)
             <button type="button" class="icon-btn -mr-1 shrink-0" @click="closeMobileNav()" aria-label="Tutup menu">
@@ -73,15 +73,15 @@
             </button>
 
             <a
-                href="{{ route('clients.index', ['overdue' => 1]) }}"
+                href="{{ route('dashboard') }}#perhatian"
                 class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-subtle transition hover:bg-surface-hover hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
                 title="Notifikasi"
-                aria-label="Notifikasi: {{ $navOverdueCount }} follow-up terlambat"
+                aria-label="Notifikasi: {{ $navAttention['total'] }} perlu ditindaklanjuti"
                 data-tour="mobile-notifications"
             >
                 <x-icon name="bell" class="h-5 w-5" />
-                @if ($navOverdueCount > 0)
-                    <span class="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-[11px] font-bold leading-none text-white ring-2 ring-surface">{{ $navOverdueCount }}</span>
+                @if ($navAttention['total'] > 0)
+                    <span class="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-bold leading-none text-white ring-2 ring-surface">{{ $navAttention['total'] > 99 ? '99+' : $navAttention['total'] }}</span>
                 @endif
             </a>
 
@@ -116,7 +116,7 @@
             </button>
 
             <a
-                href="{{ $sidebarUser->isAdmin() ? route('users.edit', $sidebarUser) : route('portal') }}"
+                href="{{ route('profile.show') }}"
                 class="ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full ring-2 ring-line transition hover:ring-brand-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 min-[360px]:h-11 min-[360px]:w-11"
                 title="{{ $sidebarUser->name }} — {{ $sidebarUser->employee_code }}"
                 aria-label="Profil {{ $sidebarUser->name }}"
@@ -128,19 +128,21 @@
 
     <nav class="scrollbar-thin flex-1 overflow-y-auto px-4 py-5" aria-label="Navigasi utama" data-tour="app-sidebar">
         @if ($mobile)
-            <a
-                href="{{ route('portal') }}"
-                class="sidebar-link mb-3 {{ request()->routeIs('portal') ? 'sidebar-link-active' : '' }}"
-                @if (request()->routeIs('portal')) aria-current="page" @endif
-                data-tour="sidebar-portal"
-            >
-                @if (request()->routeIs('portal'))
-                    <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500" aria-hidden="true"></span>
-                @endif
-                <x-icon name="dashboard" class="h-[18px] w-[18px] shrink-0" />
-                <span>Portal</span>
-                <x-icon name="arrow-up-right" class="ml-auto h-3.5 w-3.5 text-faint" />
-            </a>
+            <section class="mb-6" aria-label="Semua modul" data-tour="mobile-modules">
+                <div class="grid grid-cols-3 gap-2">
+                    @foreach ($sidebarNavigation as $module)
+                        <a
+                            href="{{ $module['url'] }}"
+                            class="module-tile {{ $module['active'] ? 'module-tile-active' : '' }}"
+                            data-module="{{ $module['key'] }}"
+                            @if ($module['active']) aria-current="true" @endif
+                        >
+                            <x-icon :name="$module['icon']" class="h-5 w-5" />
+                            <span>{{ $module['label'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
         @endif
 
         <section x-show="favorites.length > 0" x-cloak class="mb-6" aria-label="Halaman favorit">
@@ -195,35 +197,13 @@
                             @if (! empty($item['tour'])) data-tour="{{ $item['tour'] }}" @endif
                         >
                             @if ($item['active'])
-                                <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500" aria-hidden="true"></span>
+                                <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 module-bar rounded-full" aria-hidden="true"></span>
                             @endif
                             <x-icon :name="$item['icon']" class="h-[18px] w-[18px] shrink-0" />
                             <span>{{ $item['label'] }}</span>
                             @if ($badgeValue > 0)
-                                <span class="sidebar-badge" aria-label="{{ $badgeValue }} {{ $item['badge'] }}">{{ $badgeValue }}</span>
+                                <span class="sidebar-badge {{ ! empty($item['urgent']) ? 'sidebar-badge-urgent' : '' }}" aria-label="{{ $badgeValue }} {{ $item['badge'] }}">{{ $badgeValue }}</span>
                             @endif
-                        </a>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        @if ($mobile)
-            <section class="mt-6 border-t border-line pt-4" aria-label="Semua modul">
-                <p class="sidebar-label">SEMUA MODUL</p>
-
-                <div class="mt-2 space-y-1">
-                    @foreach ($sidebarNavigation as $module)
-                        <a
-                            href="{{ $module['url'] }}"
-                            class="sidebar-link {{ $module['active'] ? 'sidebar-link-active' : '' }}"
-                            @if ($module['active']) aria-current="page" @endif
-                        >
-                            @if ($module['active'])
-                                <span class="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand-500" aria-hidden="true"></span>
-                            @endif
-                            <x-icon :name="$module['icon']" class="h-[18px] w-[18px] shrink-0" />
-                            <span>{{ $module['label'] }}</span>
                         </a>
                     @endforeach
                 </div>

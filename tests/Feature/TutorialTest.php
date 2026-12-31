@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Client;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\TutorialService;
@@ -14,22 +13,30 @@ class TutorialTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_incomplete_user_gets_server_rendered_tutorial_on_portal(): void
+    public function test_incomplete_user_gets_a_short_tour_on_the_home_page(): void
     {
         $user = User::factory()->tutorialIncomplete()->create();
 
         $this->actingAs($user)
             ->get(route('dashboard'))
-            ->assertRedirect(route('portal'));
+            ->assertOk()
+            ->assertSee('Tur singkat')
+            ->assertSee('Mulai hari dari sini')
+            ->assertSee('Lewati')
+            ->assertSee('tutorialTour', false)
+            ->assertSee('aria-modal="true"', false);
+
+        $this->assertLessThanOrEqual(6, count(app(TutorialService::class)->steps()));
+    }
+
+    public function test_tour_never_blocks_other_pages(): void
+    {
+        $user = User::factory()->tutorialIncomplete()->create();
 
         $this->actingAs($user)
-            ->get(route('portal'))
+            ->get(route('projects.index'))
             ->assertOk()
-            ->assertSee('Tutorial Awal')
-            ->assertSee('Cari modul dengan cepat')
-            ->assertSee('tutorialTour', false)
-            ->assertSee('aria-modal="true"', false)
-            ->assertSee('data-tour="portal-search"', false);
+            ->assertDontSee('tutorialTour', false);
     }
 
     public function test_completed_user_does_not_get_the_tutorial(): void
@@ -40,7 +47,7 @@ class TutorialTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee('tutorialTour', false)
-            ->assertDontSee('Cari modul dengan cepat');
+            ->assertDontSee('Mulai hari dari sini');
     }
 
     public function test_tutorial_is_absent_from_public_page_and_login(): void
@@ -50,60 +57,62 @@ class TutorialTest extends TestCase
         $this->get(route('public.projects.show', $project->public_token))
             ->assertOk()
             ->assertDontSee('tutorialTour', false)
-            ->assertDontSee('Tutorial Awal');
+            ->assertDontSee('Tur singkat');
 
         $this->get(route('login'))
             ->assertOk()
             ->assertDontSee('tutorialTour', false)
-            ->assertDontSee('Tutorial Awal');
+            ->assertDontSee('Tur singkat');
     }
 
-    public function test_incomplete_user_is_redirected_to_the_saved_step_route(): void
+    public function test_tour_resumes_from_the_saved_step_and_ignores_unknown_ones(): void
     {
-        $client = Client::factory()->create();
-        $user = User::factory()->tutorialIncomplete()->create([
-            'tutorial_step' => 'client-status',
-        ]);
+        $user = User::factory()->tutorialIncomplete()->create(['tutorial_step' => 'quick-create']);
 
         $this->actingAs($user)
             ->get(route('dashboard'))
-            ->assertRedirect(route('clients.show', $client));
+            ->assertOk()
+            ->assertSee('Langkah 3 dari 5');
+
+        // Langkah dari tur versi lama kembali ke awal.
+        $user->forceFill(['tutorial_step' => 'project-team'])->save();
 
         $this->actingAs($user)
-            ->get(route('clients.show', $client))
+            ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Status pipeline')
-            ->assertSee('client-status', false);
+            ->assertSee('Langkah 1 dari 5');
     }
 
-    public function test_progress_saves_the_next_step_and_redirect_url(): void
+    public function test_progress_saves_the_next_step(): void
     {
         $user = User::factory()->tutorialIncomplete()->create();
 
         $this->actingAs($user)
-            ->postJson(route('tutorial.progress'), [
-                'step' => 'portal-search',
-                'direction' => 'next',
-            ])
+            ->postJson(route('tutorial.progress'), ['step' => 'my-work', 'direction' => 'next'])
             ->assertOk()
-            ->assertJsonPath('step.id', 'portal-grid')
-            ->assertJsonPath('url', route('portal'));
+            ->assertJsonPath('step.id', 'modules')
+            ->assertJsonPath('url', route('dashboard'));
 
-        $this->assertSame('portal-grid', $user->fresh()->tutorial_step);
+        $this->assertSame('modules', $user->fresh()->tutorial_step);
 
         $this->actingAs($user)
-            ->postJson(route('tutorial.progress'), [
-                'step' => 'dashboard-followups',
-                'direction' => 'next',
-            ])
+            ->postJson(route('tutorial.progress'), ['step' => 'modules', 'direction' => 'back'])
             ->assertOk()
-            ->assertJsonPath('step.id', 'client-add')
-            ->assertJsonPath('url', route('clients.index'));
-
-        $this->assertSame('client-add', $user->fresh()->tutorial_step);
+            ->assertJsonPath('step.id', 'my-work');
     }
 
-    public function test_progress_and_complete_reject_steps_outside_the_user_role(): void
+    public function test_tour_can_be_skipped_from_any_step(): void
+    {
+        $user = User::factory()->tutorialIncomplete()->create();
+
+        $this->actingAs($user)
+            ->postJson(route('tutorial.complete'), ['step' => 'my-work'])
+            ->assertOk();
+
+        $this->assertNotNull($user->fresh()->tutorial_completed_at);
+    }
+
+    public function test_progress_and_complete_reject_unknown_steps(): void
     {
         $staff = User::factory()->tutorialIncomplete()->create();
 
@@ -121,62 +130,6 @@ class TutorialTest extends TestCase
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors('step');
-    }
-
-    public function test_finance_steps_follow_the_module_and_role_gates(): void
-    {
-        $director = User::factory()->director()->tutorialIncomplete()->create();
-        $project = Project::factory()->create();
-
-        $this->actingAs($director)
-            ->postJson(route('tutorial.progress'), [
-                'step' => 'archive',
-                'direction' => 'next',
-            ])
-            ->assertOk()
-            ->assertJsonPath('step.id', 'finance-summary')
-            ->assertJsonPath('url', route('finance.index'));
-
-        $directorIds = collect(app(TutorialService::class)->stepsFor($director))->pluck('id');
-
-        $this->assertTrue($directorIds->contains('finance-summary'));
-        $this->assertTrue($directorIds->contains('finance-transactions'));
-        $this->assertTrue($directorIds->contains('finance-project-tab'));
-        $this->assertTrue($directorIds->contains('team-calendar'));
-        $this->assertTrue($directorIds->contains('users'));
-
-        $staff = User::factory()->tutorialIncomplete()->create();
-        $staffIds = collect(app(TutorialService::class)->stepsFor($staff))->pluck('id');
-
-        $this->assertFalse($staffIds->contains('finance-summary'));
-        $this->assertFalse($staffIds->contains('finance-transactions'));
-        $this->assertFalse($staffIds->contains('finance-project-tab'));
-
-        $project->members()->attach($staff->id, ['project_role' => 'Anggota']);
-
-        $memberIds = collect(app(TutorialService::class)->stepsFor($staff))->pluck('id');
-
-        $this->assertFalse($memberIds->contains('finance-summary'));
-        $this->assertFalse($memberIds->contains('finance-transactions'));
-        $this->assertTrue($memberIds->contains('finance-project-tab'));
-    }
-
-    public function test_step_configuration_filters_staff_steps(): void
-    {
-        $staff = User::factory()->tutorialIncomplete()->create();
-
-        $ids = collect(app(TutorialService::class)->stepsFor($staff))->pluck('id');
-
-        $this->assertTrue($ids->contains('closing'));
-        $this->assertTrue($ids->contains('kanban-all'));
-        $this->assertTrue($ids->contains('archive'));
-        $this->assertTrue($ids->contains('rail-portal'));
-        $this->assertFalse($ids->contains('app-rail'));
-        $this->assertFalse($ids->contains('finance-summary'));
-        $this->assertFalse($ids->contains('finance-transactions'));
-        $this->assertFalse($ids->contains('finance-project-tab'));
-        $this->assertFalse($ids->contains('team-calendar'));
-        $this->assertFalse($ids->contains('users'));
     }
 
     public function test_completion_persists_and_clears_the_current_step(): void
@@ -205,18 +158,18 @@ class TutorialTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('tutorial.replay'))
-            ->assertRedirect(route('portal'))
+            ->assertRedirect(route('dashboard'))
             ->assertSessionHas('tutorial_replay', true);
 
         $this->actingAs($user)
-            ->get(route('portal'))
+            ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Tutorial Awal')
+            ->assertSee('Tur singkat')
             ->assertSee('Keluar');
 
         $this->actingAs($user)
             ->postJson(route('tutorial.complete'), [
-                'step' => 'portal-search',
+                'step' => 'my-work',
             ])
             ->assertOk()
             ->assertSessionMissing('tutorial_replay');
@@ -229,9 +182,9 @@ class TutorialTest extends TestCase
         $this->actingAs($user)->post(route('tutorial.replay'));
 
         $this->actingAs($user)
-            ->from(route('portal'))
+            ->from(route('dashboard'))
             ->post(route('tutorial.stop'))
-            ->assertRedirect(route('portal'))
+            ->assertRedirect(route('dashboard'))
             ->assertSessionMissing('tutorial_replay')
             ->assertSessionMissing('tutorial_replay_step');
 
@@ -246,7 +199,7 @@ class TutorialTest extends TestCase
         $this->actingAs($director)
             ->get(route('users.index'))
             ->assertOk()
-            ->assertSee('Ulangi tutorial')
+            ->assertSee('Ulangi tur singkat')
             ->assertDontSee('Reset tutorial')
             ->assertDontSee('reset-tutorial', false);
 
@@ -255,23 +208,6 @@ class TutorialTest extends TestCase
             ->assertNotFound();
 
         $this->assertNotNull($staff->fresh()->tutorial_completed_at);
-    }
-
-    public function test_missing_project_target_falls_back_without_blocking_the_tour(): void
-    {
-        $user = User::factory()->tutorialIncomplete()->create([
-            'tutorial_step' => 'project-team',
-        ]);
-
-        $this->actingAs($user)
-            ->get(route('dashboard'))
-            ->assertRedirect(route('projects.index'));
-
-        $this->actingAs($user)
-            ->get(route('projects.index'))
-            ->assertOk()
-            ->assertSee('Tim proyek')
-            ->assertSee('Tambahkan data pertama untuk melihat bagian ini.');
     }
 
     public function test_demo_accounts_start_with_the_tutorial_incomplete(): void
@@ -286,25 +222,16 @@ class TutorialTest extends TestCase
         }
     }
 
-    public function test_every_visible_tutorial_target_exists_for_each_role(): void
+    public function test_every_tour_target_exists_for_each_role(): void
     {
-        $project = Project::factory()->create();
-        Client::factory()->deal()->create();
-        $staff = User::factory()->create();
-        $project->members()->attach($staff->id, ['project_role' => 'Anggota']);
-
-        foreach ([$staff, User::factory()->director()->create()] as $user) {
-            foreach (app(TutorialService::class)->stepsFor($user) as $step) {
-                if (empty($step['target']) || empty($step['url'])) {
-                    continue;
+        foreach ([User::factory()->create(), User::factory()->director()->create()] as $user) {
+            foreach (app(TutorialService::class)->steps() as $step) {
+                foreach (array_filter([$step['target'] ?? null, $step['target_mobile'] ?? null]) as $target) {
+                    $this->actingAs($user)
+                        ->get($step['url'])
+                        ->assertOk()
+                        ->assertSee(trim($target, '[]'), false);
                 }
-
-                $target = str_replace(['[', ']'], '', $step['target']);
-
-                $this->actingAs($user)
-                    ->get($step['url'])
-                    ->assertOk()
-                    ->assertSee($target, false);
             }
         }
     }

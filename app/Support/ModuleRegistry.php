@@ -94,17 +94,11 @@ class ModuleRegistry
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function accountItems(User $user): array
+    public function actions(User $user): array
     {
-        return collect(config('modules.account', []))
+        return collect(config('modules.actions', []))
             ->filter(fn (array $item): bool => $this->allows($user, $item))
-            ->map(function (array $item) use ($user): array {
-                $params = ! empty($item['current_user']) ? [$user] : [];
-
-                $item['url'] = route($item['route'], $params);
-
-                return $item;
-            })
+            ->map(fn (array $item): array => $item + ['url' => route($item['route'], $item['params'] ?? [])])
             ->values()
             ->all();
     }
@@ -122,7 +116,6 @@ class ModuleRegistry
                 'label' => $module['label'],
                 'description' => $module['description'],
                 'icon' => $module['icon'],
-                'tint' => $module['tint'] ?? 'info',
                 'url' => route($module['route']),
                 'active' => $current !== null && $current['key'] === $module['key'],
             ])
@@ -152,7 +145,7 @@ class ModuleRegistry
         $matches = collect($item['active'] ?? [])
             ->contains(fn (string $pattern): bool => Str::is($pattern, $routeName));
 
-        if (! $matches) {
+        if (! $matches || Str::is($item['exclude'] ?? [], $routeName)) {
             return false;
         }
 

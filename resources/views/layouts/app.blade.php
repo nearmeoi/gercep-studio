@@ -1,16 +1,16 @@
 @php
     $initialMode = request()->cookie('gs_mode') === 'dark' ? 'dark' : 'light';
     $initialTheme = $initialMode === 'dark' || request()->cookie('gs_theme') === 'purple' ? 'purple' : 'blue';
-    $isPortal = request()->routeIs('portal');
+    $currentModule = app(\App\Support\ModuleRegistry::class)->current(request());
 
-    $searchMenuGroups = auth()->check() && ! $isPortal
+    $searchMenuGroups = auth()->check()
         ? app(\App\Services\GlobalSearchService::class)->menuGroups(auth()->user())
         : [];
 
     $searchIcons = collect([
         'dashboard', 'users', 'folder', 'calendar', 'user', 'user-plus', 'list', 'bell',
         'check-square', 'flag', 'refresh', 'archive', 'columns', 'wallet', 'upload', 'plus', 'search',
-        'link', 'trending-up',
+        'link', 'trending-up', 'home', 'target', 'building', 'clock', 'shield', 'layers', 'list-checks', 'file-text',
     ])->mapWithKeys(fn (string $name) => [
         $name => view('components.icon', [
             'name' => $name,
@@ -20,9 +20,9 @@
     ])->all();
 
     $favoriteCurrentPath = request()->getRequestUri();
-    $favoriteCurrentLabel = trim((string) \Illuminate\Support\Facades\View::getSection('title')) ?: 'Dashboard';
+    $favoriteCurrentLabel = trim((string) \Illuminate\Support\Facades\View::getSection('title')) ?: 'Beranda';
     $favoriteCurrentIcon = match (true) {
-        request()->routeIs('dashboard') => 'dashboard',
+        request()->routeIs('dashboard') => 'home',
         request()->routeIs('clients.*') => 'users',
         request()->routeIs('relations.*') => 'link',
         request()->routeIs('referrals.*') => 'trending-up',
@@ -51,7 +51,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex,nofollow">
-    <title>@yield('title', 'Dashboard') · {{ config('app.name') }}</title>
+    <title>@yield('title', 'Beranda') · {{ config('app.name') }}</title>
     <script>
         (function () {
             try {
@@ -85,6 +85,7 @@
 </head>
 <body
     class="min-h-screen bg-canvas"
+    data-module="{{ $currentModule['key'] ?? 'home' }}"
     :class="mobileNav ? 'overflow-hidden' : ''"
     x-data="appShell()"
     @open-help.window="help = true"
@@ -107,36 +108,25 @@
         scheduleOpen = false;
     "
 >
-    @unless ($isPortal)
-        <x-app-rail />
-        <x-app-sidebar />
-        <x-global-search />
-        <x-settings-sheet />
-    @endunless
+    <x-app-rail />
+    <x-app-sidebar />
+    <x-global-search />
+    <x-settings-sheet />
 
-    @if ($isPortal)
-        <div class="app-main-wrap min-h-screen">
-            <x-topbar :portal="true" />
+    <div
+        class="app-main-wrap min-h-screen transition-[padding-left] duration-200 lg:pl-[var(--sidebar-offset)]"
+        style="--sidebar-offset: 328px"
+        :style="`--sidebar-offset: ${sidebarCollapsed ? '64px' : '328px'}`"
+    >
+        <x-topbar />
 
-            <main class="app-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-                @yield('content')
-            </main>
-        </div>
-    @else
-        <div
-            class="app-main-wrap min-h-screen transition-[padding-left] duration-200 lg:pl-[var(--sidebar-offset)]"
-            style="--sidebar-offset: 328px"
-            :style="`--sidebar-offset: ${sidebarCollapsed ? '64px' : '328px'}`"
-        >
-            <x-topbar />
-
-            <main class="app-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-                @yield('content')
-            </main>
-        </div>
-    @endif
+        <main class="app-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+            @yield('content')
+        </main>
+    </div>
 
     <x-toast />
+    <x-celebrate />
 
     <div
         x-show="favoriteToast"
@@ -180,7 +170,7 @@
                     <x-icon name="book-open" class="h-5 w-5 shrink-0 text-faint" />
                     <div>
                         <h2 id="help-title" class="text-base font-semibold text-ink">Panduan singkat</h2>
-                        <p class="text-xs text-muted">Dua modul, satu alur kerja.</p>
+                        <p class="text-xs text-muted">Dari lead sampai proyek selesai.</p>
                     </div>
                 </div>
                 <button type="button" class="icon-btn" @click="help = false" aria-label="Tutup panduan">
@@ -191,7 +181,7 @@
             <div class="mt-5 space-y-3">
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="users" class="h-4 w-4 text-faint" /> Client Tracker</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Catat lead, ubah status pipeline, dan simpan follow-up. Tanggal follow-up berikutnya otomatis masuk ke pengingat dashboard.</p>
+                    <p class="mt-1 text-[12px] leading-5 text-muted">Catat lead, ubah status pipeline, dan simpan follow-up. Tanggal follow-up berikutnya otomatis masuk ke pengingat di Beranda.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="folder" class="h-4 w-4 text-faint" /> Project Management</p>
@@ -199,7 +189,7 @@
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="link" class="h-4 w-4 text-faint" /> Relasi &amp; Referral</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi 10% dihitung otomatis dari nilai proyek.</p>
+                    <p class="mt-1 text-[12px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi dihitung otomatis dari nilai kontrak tiap proyek.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
                     <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>
@@ -253,8 +243,25 @@
                 settingsTrigger: null,
                 theme: document.documentElement.getAttribute('data-theme') === 'purple' ? 'purple' : 'blue',
                 mode: document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light',
+                celebrations: true,
+
+                toggleCelebrations() {
+                    this.celebrations = !this.celebrations;
+
+                    try {
+                        localStorage.setItem('gs-celebrate', this.celebrations ? 'on' : 'off');
+                    } catch (error) {
+                        // Pilihan tetap berlaku sampai halaman ditutup.
+                    }
+                },
 
                 init() {
+                    try {
+                        this.celebrations = localStorage.getItem('gs-celebrate') !== 'off';
+                    } catch (error) {
+                        this.celebrations = true;
+                    }
+
                     this.applyAppearance(this.theme, this.mode, false);
 
                     window.addEventListener('storage', (event) => {

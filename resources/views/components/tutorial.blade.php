@@ -1,10 +1,7 @@
 @php
     $tourUser = auth()->user();
     $tourReplay = (bool) session('tutorial_replay', false);
-    $tourActive = $tourReplay || $tourUser->tutorial_completed_at === null;
-    $tourPayload = $tourActive
-        ? app(\App\Services\TutorialService::class)->payloadFor($tourUser, request())
-        : null;
+    $tourPayload = app(\App\Services\TutorialService::class)->payloadFor($tourUser, request());
 @endphp
 
 @if ($tourPayload && ! empty($tourPayload['step']))
@@ -28,7 +25,7 @@
         class="tutorial-root"
         role="dialog"
         aria-modal="true"
-        aria-label="Tutorial Awal"
+        aria-label="Tur singkat"
         @keydown.window="handleKey($event)"
         @keydown.tab="trapFocus($event)"
     >
@@ -54,7 +51,7 @@
             <div class="flex items-center justify-between gap-3">
                 <span class="tutorial-eyebrow">
                     <x-icon name="compass" class="h-3 w-3" />
-                    Tutorial Awal
+                    Tur singkat
                 </span>
                 <span class="tutorial-step-label">
                     Langkah <span x-text="index + 1">{{ $tourIndex + 1 }}</span> dari <span x-text="steps.length">{{ $tourTotal }}</span>
@@ -93,6 +90,10 @@
                                 Keluar
                             </button>
                         </form>
+                    @else
+                        <button type="button" class="btn-ghost btn-sm px-2 text-faint" @click="skip()" :disabled="busy" x-show="!step.final">
+                            Lewati
+                        </button>
                     @endif
                 </div>
 
@@ -133,8 +134,8 @@
             <span class="tutorial-complete-icon">
                 <x-icon name="check" class="h-6 w-6" />
             </span>
-            <h2 class="tutorial-title text-center">Tutorial selesai</h2>
-            <p class="tutorial-body text-center">Anda sudah mengenal alur utama Gercep Studio. Mulai dari klien, lanjutkan ke proyek, lalu bagikan progres.</p>
+            <h2 class="tutorial-title text-center">Siap dipakai!</h2>
+            <p class="tutorial-body text-center">Tur ini bisa diulang kapan saja lewat Pengaturan.</p>
         </section>
     </div>
 
@@ -546,6 +547,8 @@
 
                         if (this.replay) {
                             this.exitReplay();
+                        } else {
+                            this.skip();
                         }
                     } else if (event.key === 'Enter') {
                         const tag = (event.target.tagName || '').toLowerCase();
@@ -669,6 +672,16 @@
                             || target.search !== window.location.search;
                     } catch (error) {
                         return false;
+                    }
+                },
+
+                async skip() {
+                    await this.complete();
+
+                    if (this.finished) {
+                        this.clearTimers();
+                        this.open = false;
+                        this.unlockBody();
                     }
                 },
 

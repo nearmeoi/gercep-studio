@@ -26,6 +26,7 @@ class CalendarService
             ->whereBetween('due_date', [$start->toDateString(), $end->toDateString()])
             ->when($project, fn ($query) => $query->where('project_id', $project->id))
             ->when(! $project && $user, fn ($query) => $query->visibleTo($user))
+            ->when(! $project, fn ($query) => $query->whereHas('project', fn ($projectQuery) => $projectQuery->notArchived()))
             ->orderBy('due_date')
             ->get();
 
@@ -44,6 +45,7 @@ class CalendarService
             ->whereBetween('due_date', [$start->toDateString(), $end->toDateString()])
             ->when($project, fn ($query) => $query->where('project_id', $project->id))
             ->when(! $project && $user, fn ($query) => $query->whereHas('project', fn ($projectQuery) => $projectQuery->visibleTo($user)))
+            ->when(! $project, fn ($query) => $query->whereHas('project', fn ($projectQuery) => $projectQuery->notArchived()))
             ->orderBy('due_date')
             ->get();
 
@@ -59,6 +61,7 @@ class CalendarService
 
         if (! $project) {
             $deadlines = Project::query()
+                ->notArchived()
                 ->when($user, fn ($query) => $query->visibleTo($user))
                 ->whereBetween('deadline', [$start->toDateString(), $end->toDateString()])
                 ->orderBy('deadline')

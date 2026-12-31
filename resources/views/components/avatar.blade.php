@@ -2,7 +2,7 @@
     'user' => null,
     'name' => null,
     'size' => 'h-8 w-8',
-    'text' => 'text-[11px]',
+    'text' => 'text-xs',
 ])
 
 @php

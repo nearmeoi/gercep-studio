@@ -131,7 +131,8 @@ class ClientController extends Controller
         $client->update($data);
 
         return redirect()->route('clients.show', $client)
-            ->with('success', 'Data klien berhasil diperbarui.');
+            ->with('success', 'Data klien berhasil diperbarui.')
+            ->with('celebrate', $client->wasChanged('status') && $client->status === Client::STATUS_DEAL);
     }
 
     public function destroy(Client $client): RedirectResponse

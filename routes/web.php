@@ -14,7 +14,7 @@ use App\Http\Controllers\Finance\FinanceTransactionController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\MilestoneController;
-use App\Http\Controllers\PortalController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectBoardController;
 use App\Http\Controllers\ProjectCalendarController;
 use App\Http\Controllers\ProjectController;
@@ -80,9 +80,15 @@ Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])
 | Internal application
 |--------------------------------------------------------------------------
 */
-Route::middleware(['auth', 'tutorial'])->group(function () {
-    Route::get('/portal', PortalController::class)->name('portal');
+Route::middleware('auth')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+    // Portal sudah menyatu dengan Beranda; tautan dan favorit lama tetap berfungsi.
+    Route::redirect('/portal', '/')->name('portal');
+
+    Route::get('profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::put('profil/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('throttle:10,1')
+        ->name('profile.password');
 
     Route::post('tutorial/progress', [TutorialController::class, 'progress'])
         ->name('tutorial.progress');
@@ -158,8 +164,8 @@ Route::middleware(['auth', 'tutorial'])->group(function () {
         ->name('projects.finance.entries.update');
     Route::delete('projects/{project}/keuangan/transaksi/{entry}', [ProjectFinanceController::class, 'destroyEntry'])
         ->name('projects.finance.entries.destroy');
-    Route::patch('projects/{project}/final', [ProjectController::class, 'toggleFinal'])
-        ->name('projects.final.toggle');
+    Route::patch('projects/{project}/arsipkan', [ProjectController::class, 'toggleArchive'])
+        ->name('projects.archived.toggle');
     Route::get('kalender-tim', [TeamCalendarController::class, 'index'])
         ->name('team.calendar');
     Route::get('projects/{project}/mingguan', [ProjectController::class, 'weekly'])

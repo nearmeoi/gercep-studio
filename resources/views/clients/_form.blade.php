@@ -34,7 +34,7 @@
                 <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Informasi klien</h2>
-                    <p class="text-[11px] text-muted">Data utama dan kontak yang bisa dihubungi.</p>
+                    <p class="text-xs text-muted">Data utama dan kontak yang bisa dihubungi.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -67,7 +67,7 @@
                 <x-icon name="briefcase" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Calon proyek</h2>
-                    <p class="text-[11px] text-muted">Dipakai untuk mengisi form saat klien berstatus Deal.</p>
+                    <p class="text-xs text-muted">Dipakai untuk mengisi form saat klien berstatus Deal.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -90,7 +90,7 @@
                 <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Kebutuhan &amp; catatan</h2>
-                    <p class="text-[11px] text-muted">Konteks penting untuk tim — tidak pernah tampil di halaman publik.</p>
+                    <p class="text-xs text-muted">Konteks penting untuk tim — tidak pernah tampil di halaman publik.</p>
                 </div>
             </div>
             <div class="field-section">
@@ -109,10 +109,10 @@
                         <div>
                             @if ($hasConvertedProject ?? false)
                                 <p class="text-[12px] font-semibold text-ink">Klien ini sudah dikonversi menjadi proyek.</p>
-                                <p class="text-[10.5px] leading-5 text-muted">Buka proyek hasil konversi untuk melihat progres dan detail pekerjaan.</p>
+                                <p class="text-xs leading-5 text-muted">Buka proyek hasil konversi untuk melihat progres dan detail pekerjaan.</p>
                             @else
                                 <p class="text-[12px] font-semibold text-ink">Sudah deal? Lanjutkan ke proyek.</p>
-                                <p class="text-[10.5px] leading-5 text-muted">Nama dan deskripsi proyek akan terisi dari data calon proyek dan bisa diedit sebelum disimpan.</p>
+                                <p class="text-xs leading-5 text-muted">Nama dan deskripsi proyek akan terisi dari data calon proyek dan bisa diedit sebelum disimpan.</p>
                             @endif
                         </div>
                     </div>
@@ -142,7 +142,7 @@
                 <x-icon name="target" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Status &amp; pipeline</h2>
-                    <p class="text-[11px] text-muted">Posisi klien saat ini.</p>
+                    <p class="text-xs text-muted">Posisi klien saat ini.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -178,7 +178,7 @@
                 <x-icon name="sparkles" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Referral &amp; komisi</h2>
-                    <p class="text-[11px] text-muted">Hanya untuk klien dari referral.</p>
+                    <p class="text-xs text-muted">Hanya untuk klien dari referral.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -207,7 +207,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="project_value" class="label">Nilai proyek (Rp)</label>
+                        <label for="project_value" class="label">Perkiraan nilai (Rp)</label>
                         <input id="project_value" name="project_value" type="number" min="0" step="1000" x-model.number="projectValue" value="{{ old('project_value', $client->project_value) }}" class="input @error('project_value') border-danger @enderror" placeholder="45000000">
                         <x-field-error name="project_value" />
                     </div>
@@ -219,10 +219,10 @@
                 </div>
                 <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10.5px] font-semibold text-muted">Komisi dihitung</span>
+                        <span class="text-xs font-semibold text-muted">Perkiraan komisi</span>
                         <span class="text-[13px] font-bold tabular-nums text-ink" x-text="formatRupiah(commissionAmount)">Rp 0</span>
                     </div>
-                    <p class="mt-1 text-[10px] leading-4 text-faint">Rate default 10% dari nilai proyek. Status komisi dapat diperbarui kapan saja.</p>
+                    <p class="mt-1 text-[11px] leading-4 text-faint">Rate default 10%. Setelah proyek punya nilai kontrak, komisi dihitung dari kontrak tersebut.</p>
                 </div>
                 <div>
                     <label for="commission_status" class="label">Status komisi</label>
@@ -236,7 +236,7 @@
             </div>
         </section>
 
-        <p class="flex items-start gap-1.5 px-1 text-[10px] leading-4 text-faint">
+        <p class="flex items-start gap-1.5 px-1 text-[11px] leading-4 text-faint">
             <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
             Data komisi dan catatan internal tidak akan pernah ditampilkan pada tautan publik.
         </p>

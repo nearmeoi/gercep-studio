@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pipeline referral')
+@section('title', 'Komisi referral')
 @section('section', 'Relasi')
 
 @section('content')
@@ -13,14 +13,14 @@
 >
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('portal') }}" class="hover:text-subtle">Gercep Studio</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <a href="{{ route('relations.index') }}" class="hover:text-subtle">Relasi</a>
                 <span>/</span>
-                <span>Pipeline referral</span>
+                <span>Komisi referral</span>
             </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Pipeline referral</h1>
+            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Komisi referral</h1>
             <p class="mt-1 max-w-2xl text-[13px] text-muted">Pantau klien dari referral, nilai proyek, dan status komisi dalam satu tampilan.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -37,24 +37,24 @@
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Jumlah referral</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Jumlah referral</p>
             <p class="mt-1.5 text-[24px] font-semibold tracking-[-0.02em] text-ink">{{ number_format($summary['count'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-[10.5px] text-muted">Klien dari relasi</p>
+            <p class="mt-0.5 text-xs text-muted">Klien dari relasi</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Nilai proyek</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Nilai proyek</p>
             <p class="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-ink">Rp {{ number_format($summary['project_value'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-[10.5px] text-muted">Akumulasi pipeline</p>
+            <p class="mt-0.5 text-xs text-muted">Akumulasi pipeline</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Total komisi</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Total komisi</p>
             <p class="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-ink">Rp {{ number_format($summary['commission'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-[10.5px] text-muted">Dihitung dari rate</p>
+            <p class="mt-0.5 text-xs text-muted">Dari nilai kontrak × rate</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-faint">Belum dibayar</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Belum dibayar</p>
             <p class="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-[#AE2E24]">Rp {{ number_format($summary['unpaid'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-[10.5px] text-muted">Perlu diselesaikan</p>
+            <p class="mt-0.5 text-xs text-muted">Perlu diselesaikan</p>
         </div>
     </div>
 
@@ -102,9 +102,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
             <div class="flex items-center gap-2">
                 <h2 class="text-[13px] font-semibold text-ink">Daftar referral</h2>
-                <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[10px] font-semibold text-muted">{{ $clients->total() }}</span>
+                <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[11px] font-semibold text-muted">{{ $clients->total() }}</span>
             </div>
-            <p class="text-[10.5px] text-faint">Klik Atur komisi untuk memperbarui status dan bukti</p>
+            <p class="text-xs text-faint">Klik Atur komisi untuk memperbarui status dan bukti</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -123,13 +123,13 @@
                     @forelse ($clients as $client)
                         <tr class="table-row align-top">
                             <td class="px-3 py-3.5">
-                                <p class="text-[11.5px] font-semibold text-ink">{{ $client->referral_code }}</p>
-                                <p class="mt-0.5 text-[10px] text-faint">{{ $client->created_at?->translatedFormat('d M Y') }}</p>
+                                <p class="text-xs font-semibold text-ink">{{ $client->referral_code }}</p>
+                                <p class="mt-0.5 text-[11px] text-faint">{{ $client->created_at?->translatedFormat('d M Y') }}</p>
                             </td>
                             <td class="px-3 py-3.5">
                                 <a href="{{ route('clients.show', $client) }}" class="group block">
                                     <p class="max-w-[200px] truncate text-[12.5px] font-semibold text-ink group-hover:text-brand-600">{{ $client->name }}</p>
-                                    <p class="max-w-[200px] truncate text-[10.5px] text-muted">{{ $client->company ?: 'Tanpa perusahaan' }}</p>
+                                    <p class="max-w-[200px] truncate text-xs text-muted">{{ $client->company ?: 'Tanpa perusahaan' }}</p>
                                     <span class="mt-1 inline-flex">
                                         <x-status-badge type="client" :status="$client->status" />
                                     </span>
@@ -138,25 +138,28 @@
                             <td class="hidden px-3 py-3.5 xl:table-cell">
                                 @if ($client->relation)
                                     <a href="{{ route('relations.show', $client->relation) }}" class="group block">
-                                        <p class="max-w-[180px] truncate text-[11.5px] font-semibold text-ink group-hover:text-brand-600">{{ $client->relation->full_name }}</p>
-                                        <p class="max-w-[180px] truncate text-[10px] text-muted">{{ $client->relation->company ?: $client->relation->relation_code }}</p>
+                                        <p class="max-w-[180px] truncate text-xs font-semibold text-ink group-hover:text-brand-600">{{ $client->relation->full_name }}</p>
+                                        <p class="max-w-[180px] truncate text-[11px] text-muted">{{ $client->relation->company ?: $client->relation->relation_code }}</p>
                                     </a>
                                 @else
-                                    <p class="text-[11.5px] font-medium text-subtle">{{ $client->referred_by ?: '-' }}</p>
-                                    <p class="text-[10px] text-faint">Tanpa tautan relasi</p>
+                                    <p class="text-xs font-medium text-subtle">{{ $client->referred_by ?: '-' }}</p>
+                                    <p class="text-[11px] text-faint">Tanpa tautan relasi</p>
                                 @endif
                             </td>
                             <td class="px-3 py-3.5">
-                                <span class="text-[11.5px] font-medium tabular-nums text-subtle">Rp {{ number_format((float) $client->project_value, 0, ',', '.') }}</span>
+                                <span class="text-xs font-medium tabular-nums text-subtle">Rp {{ number_format((float) $client->commissionBase(), 0, ',', '.') }}</span>
                             </td>
                             <td class="px-3 py-3.5">
                                 <div class="flex flex-col items-start gap-1">
-                                    <p class="text-[11.5px] font-semibold tabular-nums text-ink">Rp {{ number_format((float) $client->commissionAmount(), 0, ',', '.') }}</p>
-                                    <p class="text-[10px] text-faint">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</p>
+                                    <p class="text-xs font-semibold tabular-nums text-ink">Rp {{ number_format((float) $client->commissionAmount(), 0, ',', '.') }}</p>
+                                    <p class="text-[11px] text-faint">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</p>
                                     <x-status-badge type="commission" :status="$client->commission_status" />
-                                    <span class="text-[10px] text-faint">{{ $client->commission_paid_date?->translatedFormat('d M Y') ?? 'Belum dibayar' }}</span>
+                                    @if ($client->commission_paid_amount !== null && $client->commissionOutstanding() > 0)
+                                        <span class="badge badge-red">Kurang bayar Rp {{ number_format($client->commissionOutstanding(), 0, ',', '.') }}</span>
+                                    @endif
+                                    <span class="text-[11px] text-faint">{{ $client->commission_paid_date?->translatedFormat('d M Y') ?? 'Belum dibayar' }}</span>
                                     @if ($client->commission_proof_path)
-                                        <a href="{{ route('referrals.proof', $client) }}" class="inline-flex items-center gap-1 text-[10px] font-semibold text-brand-600 hover:text-brand-700">
+                                        <a href="{{ route('referrals.proof', $client) }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700">
                                             <x-icon name="download" class="h-3 w-3" />
                                             Bukti
                                         </a>
@@ -195,7 +198,7 @@
                                         <x-field-error name="commission_paid_date" />
                                     </div>
                                     <div class="xl:col-span-2">
-                                        <label for="project_value_{{ $client->id }}" class="label">Nilai proyek</label>
+                                        <label for="project_value_{{ $client->id }}" class="label">Perkiraan nilai</label>
                                         <input id="project_value_{{ $client->id }}" name="project_value" type="number" min="0" step="1000" value="{{ $client->project_value }}" class="input @error('project_value') border-danger @enderror">
                                         <x-field-error name="project_value" />
                                     </div>
@@ -206,7 +209,7 @@
                                     </div>
                                     <div class="xl:col-span-2">
                                         <label for="commission_proof_{{ $client->id }}" class="label">Bukti komisi</label>
-                                        <input id="commission_proof_{{ $client->id }}" name="commission_proof" type="file" accept=".jpg,.jpeg,.png,.pdf" class="input py-2 text-[11px] @error('commission_proof') border-danger @enderror">
+                                        <input id="commission_proof_{{ $client->id }}" name="commission_proof" type="file" accept=".jpg,.jpeg,.png,.pdf" class="input py-2 text-xs @error('commission_proof') border-danger @enderror">
                                         <x-field-error name="commission_proof" />
                                         @if ($client->commission_proof_path)
                                             <p class="help-text">Bukti lama akan diganti.</p>

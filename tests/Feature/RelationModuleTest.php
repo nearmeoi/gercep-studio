@@ -22,7 +22,7 @@ class RelationModuleTest extends TestCase
             ->get(route('relations.index'))
             ->assertOk()
             ->assertSee('Database relasi')
-            ->assertSee('Pipeline referral');
+            ->assertSee('Komisi referral');
 
         $this->actingAs($staff)
             ->get(route('relations.create'))
@@ -192,22 +192,16 @@ class RelationModuleTest extends TestCase
         ]);
     }
 
-    public function test_relation_is_visible_in_portal_sidebar_and_global_search(): void
+    public function test_relation_is_visible_in_sidebar_and_global_search(): void
     {
         $staff = User::factory()->create();
         $relation = Relation::factory()->create(['full_name' => 'Rama Wijaya']);
 
         $this->actingAs($staff)
-            ->get(route('portal'))
-            ->assertOk()
-            ->assertSee('Relasi')
-            ->assertSee('1 relasi');
-
-        $this->actingAs($staff)
             ->get(route('relations.index'))
             ->assertOk()
             ->assertSee('Tambah relasi')
-            ->assertSee('Impor relasi');
+            ->assertSee('Impor');
 
         $response = $this->actingAs($staff)
             ->getJson(route('search', ['q' => 'Rama Wijaya']))

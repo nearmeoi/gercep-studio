@@ -30,7 +30,7 @@
 
             <div class="my-5 flex items-center gap-3">
                 <span class="h-px flex-1 bg-line"></span>
-                <span class="text-[10.5px] font-medium text-faint">atau</span>
+                <span class="text-xs font-medium text-faint">atau</span>
                 <span class="h-px flex-1 bg-line"></span>
             </div>
 
@@ -93,7 +93,7 @@
             </form>
         </div>
 
-        <p class="mt-6 text-center text-[11px] font-medium text-faint">GercepTech 2026</p>
+        <p class="mt-6 text-center text-xs font-medium text-faint">GercepTech 2026</p>
 
         <div
             x-show="soon"
@@ -107,7 +107,7 @@
             </span>
             <div class="flex-1">
                 <p class="text-[12.5px] font-semibold text-ink">Login Google belum tersedia</p>
-                <p class="mt-0.5 text-[11px] leading-5 text-muted">Silakan masuk menggunakan Kode Karyawan.</p>
+                <p class="mt-0.5 text-xs leading-5 text-muted">Silakan masuk menggunakan Kode Karyawan.</p>
             </div>
             <button type="button" class="rounded p-1 text-faint hover:bg-[#F1F2F4]" @click="soon = false" aria-label="Tutup">
                 <x-icon name="x" class="h-3.5 w-3.5" />

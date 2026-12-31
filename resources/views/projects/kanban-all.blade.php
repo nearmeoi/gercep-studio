@@ -6,7 +6,7 @@
 @section('content')
 <div class="space-y-5">
     <div>
-        <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
+        <div class="flex items-center gap-2 text-xs font-medium text-faint">
             <a href="{{ route('projects.index') }}" class="hover:text-subtle">Proyek</a>
             <span>/</span>
             <span>Kanban lintas proyek</span>
@@ -56,7 +56,7 @@
             @if (request()->hasAny(['q', 'project_id', 'mine']))
                 <a href="{{ route('projects.kanban.all') }}" class="btn-secondary btn-sm">Reset</a>
             @endif
-            <p class="text-[11px] text-faint">Filter hanya menyaring tampilan; hak akses tetap mengikuti kebijakan proyek dan tugas.</p>
+            <p class="text-xs text-faint">Filter hanya menyaring tampilan; hak akses tetap mengikuti kebijakan proyek dan tugas.</p>
         </div>
     </form>
 
@@ -67,7 +67,7 @@
             </span>
             <div>
                 <p class="text-[12.5px] font-semibold text-ink" data-kanban-total>{{ $taskCount }} tugas di papan ini</p>
-                <p class="mt-0.5 text-[11px] text-muted" data-kanban-progress>{{ $taskCount === 0 ? 0 : round(($doneCount / $taskCount) * 100) }}% progres · {{ $doneCount }} selesai</p>
+                <p class="mt-0.5 text-xs text-muted" data-kanban-progress>{{ $taskCount === 0 ? 0 : round(($doneCount / $taskCount) * 100) }}% progres · {{ $doneCount }} selesai</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -80,7 +80,7 @@
 
     <x-kanban-board :lanes="$lanes" scope="all" :show-project="true" empty-message="Tidak ada tugas pada filter ini." />
 
-    <p class="flex items-start gap-1.5 text-[10px] leading-4 text-faint">
+    <p class="flex items-start gap-1.5 text-[11px] leading-4 text-faint">
         <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
         Setiap perubahan status tetap melewati TaskPolicy dan memperbarui progres proyek asal. Filter tidak mengubah batas akses.
     </p>

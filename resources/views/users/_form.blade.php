@@ -9,7 +9,7 @@
                 <x-icon name="user" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Identitas akun</h2>
-                    <p class="text-[11px] text-muted">Data dasar untuk login dan profil tim.</p>
+                    <p class="text-xs text-muted">Data dasar untuk login dan profil tim.</p>
                 </div>
             </div>
             <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -39,7 +39,7 @@
                     <x-icon name="key" class="h-4 w-4 shrink-0 text-faint" />
                     <div>
                         <h2 class="card-title">Password awal</h2>
-                        <p class="text-[11px] text-muted">Sampaikan password ini secara aman kepada pengguna.</p>
+                        <p class="text-xs text-muted">Sampaikan password ini secara aman kepada pengguna.</p>
                     </div>
                 </div>
                 <div class="field-section grid gap-4 sm:grid-cols-2">
@@ -63,7 +63,7 @@
                 <x-icon name="shield" class="h-4 w-4 shrink-0 text-faint" />
                 <div>
                     <h2 class="card-title">Akses</h2>
-                    <p class="text-[11px] text-muted">Role dan status akun.</p>
+                    <p class="text-xs text-muted">Role dan status akun.</p>
                 </div>
             </div>
             <div class="field-section space-y-4">
@@ -88,11 +88,11 @@
                     <input type="checkbox" name="is_active" value="1" class="mt-0.5 h-4 w-4 rounded border-[#C1C7D0] text-brand-500 focus:ring-brand-300" @checked(old('is_active', $user->is_active))>
                     <span>
                         <span class="block text-[12px] font-semibold text-ink">Akun aktif</span>
-                        <span class="mt-0.5 block text-[10.5px] leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login dengan kode karyawan maupun Google.</span>
+                        <span class="mt-0.5 block text-xs leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login dengan kode karyawan maupun Google.</span>
                     </span>
                 </label>
                 @if ($isEdit && $user->id === auth()->id())
-                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-[10px] leading-4 text-muted">
+                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-[11px] leading-4 text-muted">
                         <x-icon name="alert-circle" class="mt-px h-3 w-3 shrink-0 text-warning" />
                         Anda tidak dapat menonaktifkan akun sendiri atau menurunkan role sendiri.
                     </p>

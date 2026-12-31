@@ -7,7 +7,7 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
                 <a href="{{ route('users.index') }}" class="hover:text-subtle">Pengguna</a>
                 <span>/</span>
                 <span>{{ $user->employee_code }}</span>
@@ -37,7 +37,7 @@
             <x-icon name="key" class="h-4 w-4 shrink-0 text-faint" />
             <div>
                 <h2 class="card-title">Reset password</h2>
-                <p class="text-[11px] text-muted">Password lama langsung tidak berlaku setelah disimpan.</p>
+                <p class="text-xs text-muted">Password lama langsung tidak berlaku setelah disimpan.</p>
             </div>
         </div>
         <form method="POST" action="{{ route('users.reset-password', $user) }}" class="field-section">
@@ -54,7 +54,7 @@
                 </div>
             </div>
             <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p class="flex items-start gap-1.5 text-[10px] leading-4 text-faint">
+                <p class="flex items-start gap-1.5 text-[11px] leading-4 text-faint">
                     <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
                     Sesi login aktif pengguna akan dihapus jika menggunakan session database.
                 </p>

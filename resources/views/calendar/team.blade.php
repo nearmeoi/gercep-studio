@@ -15,8 +15,8 @@
 @section('content')
 <div class="space-y-5">
     <div>
-        <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-            <a href="{{ route('dashboard') }}" class="hover:text-subtle">Dashboard</a>
+        <div class="flex items-center gap-2 text-xs font-medium text-faint">
+            <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
             <span>/</span>
             <span>Kalender tim</span>
         </div>
@@ -44,7 +44,7 @@
     <div class="card overflow-hidden" data-tour="team-calendar">
         <div class="grid grid-cols-7 border-b border-line bg-surface-muted">
             @foreach (['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] as $day)
-                <div class="px-2 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.06em] text-faint">{{ $day }}</div>
+                <div class="px-2 py-2.5 text-center text-[11px] font-bold uppercase tracking-[0.06em] text-faint">{{ $day }}</div>
             @endforeach
         </div>
 
@@ -53,17 +53,17 @@
                 @php $dayEvents = $eventsByDate->get($date->toDateString(), collect()); @endphp
                 <div class="min-h-[116px] border-b border-r border-line-soft p-2 {{ $date->month !== $month->month ? 'bg-surface-muted/60' : 'bg-white' }} {{ $date->isToday() ? 'ring-1 ring-inset ring-brand-300' : '' }}">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full text-[10.5px] font-semibold {{ $date->isToday() ? 'bg-brand-500 text-white' : ($date->month !== $month->month ? 'text-faint' : 'text-subtle') }}">{{ $date->day }}</span>
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold {{ $date->isToday() ? 'bg-brand-500 text-white' : ($date->month !== $month->month ? 'text-faint' : 'text-subtle') }}">{{ $date->day }}</span>
                         @if ($dayEvents->isNotEmpty())
                             <span class="h-1.5 w-1.5 rounded-full bg-brand-500"></span>
                         @endif
                     </div>
                     <div class="mt-1.5 space-y-1">
                         @foreach ($dayEvents->take(3) as $event)
-                            <a href="{{ $event['url'] }}" class="block truncate rounded px-1.5 py-1 text-[9.5px] font-medium leading-4 {{ $event['type'] === 'milestone' ? 'bg-amber-50 text-amber-800' : ($event['type'] === 'deadline' ? 'bg-rose-50 text-rose-700' : 'bg-brand-50 text-brand-700') }}" title="{{ $event['title'] }} · {{ $event['subtitle'] }}">{{ $event['title'] }}</a>
+                            <a href="{{ $event['url'] }}" class="block truncate rounded px-1.5 py-1 text-[11px] font-medium leading-4 {{ $event['type'] === 'milestone' ? 'bg-amber-50 text-amber-800' : ($event['type'] === 'deadline' ? 'bg-rose-50 text-rose-700' : 'bg-brand-50 text-brand-700') }}" title="{{ $event['title'] }} · {{ $event['subtitle'] }}">{{ $event['title'] }}</a>
                         @endforeach
                         @if ($dayEvents->count() > 3)
-                            <p class="px-1 text-[9px] font-semibold text-faint">+{{ $dayEvents->count() - 3 }} lagi</p>
+                            <p class="px-1 text-[11px] font-semibold text-faint">+{{ $dayEvents->count() - 3 }} lagi</p>
                         @endif
                     </div>
                 </div>
@@ -75,22 +75,22 @@
         <div class="card flex items-center gap-3 p-4">
             <span class="h-2.5 w-2.5 rounded-full bg-brand-500"></span>
             <div>
-                <p class="text-[11.5px] font-semibold text-ink">Tenggat tugas</p>
-                <p class="text-[10px] text-muted">{{ $events->where('type', 'task')->count() }} item bulan ini</p>
+                <p class="text-xs font-semibold text-ink">Tenggat tugas</p>
+                <p class="text-[11px] text-muted">{{ $events->where('type', 'task')->count() }} item bulan ini</p>
             </div>
         </div>
         <div class="card flex items-center gap-3 p-4">
             <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
             <div>
-                <p class="text-[11.5px] font-semibold text-ink">Milestone</p>
-                <p class="text-[10px] text-muted">{{ $events->where('type', 'milestone')->count() }} item bulan ini</p>
+                <p class="text-xs font-semibold text-ink">Milestone</p>
+                <p class="text-[11px] text-muted">{{ $events->where('type', 'milestone')->count() }} item bulan ini</p>
             </div>
         </div>
         <div class="card flex items-center gap-3 p-4">
             <span class="h-2.5 w-2.5 rounded-full bg-rose-400"></span>
             <div>
-                <p class="text-[11.5px] font-semibold text-ink">Deadline proyek</p>
-                <p class="text-[10px] text-muted">{{ $events->where('type', 'deadline')->count() }} item bulan ini</p>
+                <p class="text-xs font-semibold text-ink">Deadline proyek</p>
+                <p class="text-[11px] text-muted">{{ $events->where('type', 'deadline')->count() }} item bulan ini</p>
             </div>
         </div>
     </div>

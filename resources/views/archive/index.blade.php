@@ -7,8 +7,8 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('portal') }}" class="hover:text-subtle">Gercep Studio</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <span>Arsip</span>
             </div>
@@ -69,7 +69,7 @@
                 <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
                     <div>
                         <h2 class="text-[13px] font-semibold text-ink">Dokumen terbaru</h2>
-                        <p class="mt-0.5 text-[11px] text-muted">Klik unduh untuk mengambil berkas dari penyimpanan privat.</p>
+                        <p class="mt-0.5 text-xs text-muted">Klik unduh untuk mengambil berkas dari penyimpanan privat.</p>
                     </div>
                     <span class="badge badge-gray">{{ $documents->count() }} tampil</span>
                 </div>
@@ -83,21 +83,21 @@
                                 </span>
                                 <div class="min-w-0">
                                     <p class="truncate text-[13px] font-semibold text-ink">{{ $document->title }}</p>
-                                    <p class="mt-0.5 truncate text-[11.5px] text-muted">{{ $document->original_name }}</p>
+                                    <p class="mt-0.5 truncate text-xs text-muted">{{ $document->original_name }}</p>
                                     <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
                                         <a href="{{ route('projects.show', $document->project_id) }}" class="badge badge-gray hover:text-ink">
                                             <x-icon name="folder" class="h-2.5 w-2.5" />
                                             {{ $document->project?->name ?? 'Proyek' }}
                                         </a>
                                         <span class="badge badge-gray">{{ $document->category_label }}</span>
-                                        <span class="text-[10px] text-faint">{{ $document->size_label }} · {{ $document->created_at->translatedFormat('d M Y') }}</span>
+                                        <span class="text-[11px] text-faint">{{ $document->size_label }} · {{ $document->created_at->translatedFormat('d M Y') }}</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="flex shrink-0 items-center gap-2 sm:pl-3">
                                 @if ($document->uploader)
-                                    <span class="hidden text-[10px] text-faint sm:inline">{{ $document->uploader->name }}</span>
+                                    <span class="hidden text-[11px] text-faint sm:inline">{{ $document->uploader->name }}</span>
                                 @endif
                                 <a href="{{ route('projects.archive.download', [$document->project_id, $document]) }}" class="btn-secondary btn-sm">
                                     <x-icon name="download" class="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <h2 class="text-[13px] font-semibold text-ink">Unggah dokumen</h2>
-                            <p class="mt-0.5 text-[11px] leading-4 text-muted">Berkas disimpan di disk privat dan hanya dapat diunduh lewat aplikasi.</p>
+                            <p class="mt-0.5 text-xs leading-4 text-muted">Berkas disimpan di disk privat dan hanya dapat diunduh lewat aplikasi.</p>
                         </div>
                         <a href="{{ route('archive.index') }}" class="icon-btn -mr-1 -mt-1" aria-label="Tutup form unggah">
                             <x-icon name="x" class="h-4 w-4" />
@@ -142,13 +142,13 @@
                     </div>
 
                     @if ($errors->any())
-                        <div class="mt-4 rounded-lg border border-[#FFD5D2] bg-danger-soft px-3 py-2.5 text-[11.5px] font-medium text-[#AE2E24]">
+                        <div class="mt-4 rounded-lg border border-[#FFD5D2] bg-danger-soft px-3 py-2.5 text-xs font-medium text-[#AE2E24]">
                             Periksa kembali data dokumen yang diunggah.
                         </div>
                     @endif
 
                     @if ($projects->isEmpty())
-                        <p class="mt-4 rounded-lg bg-surface-muted px-3 py-2.5 text-[11.5px] text-muted">Belum ada proyek yang dapat Anda akses. Buat proyek terlebih dahulu sebelum mengunggah dokumen.</p>
+                        <p class="mt-4 rounded-lg bg-surface-muted px-3 py-2.5 text-xs text-muted">Belum ada proyek yang dapat Anda akses. Buat proyek terlebih dahulu sebelum mengunggah dokumen.</p>
                     @else
                         <form method="POST" action="{{ route('archive.store') }}" enctype="multipart/form-data" class="mt-4 space-y-3.5">
                             @csrf
@@ -183,7 +183,7 @@
 
                             <div>
                                 <label for="document-file" class="label">Berkas</label>
-                                <input id="document-file" type="file" name="file" class="input py-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-surface-hover file:px-2.5 file:py-1.5 file:text-[11.5px] file:font-semibold file:text-subtle" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" required>
+                                <input id="document-file" type="file" name="file" class="input py-1.5 file:mr-3 file:rounded-md file:border-0 file:bg-surface-hover file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-subtle" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp" required>
                                 <p class="help-text">PDF, Word, Excel, atau gambar. Maksimal 10 MB.</p>
                                 @error('file') <p class="error-text">{{ $message }}</p> @enderror
                             </div>
@@ -201,7 +201,7 @@
                         <x-icon name="upload" class="h-5 w-5" />
                     </span>
                     <h2 class="mt-3 text-[13px] font-semibold text-ink">Tambah dokumen baru</h2>
-                    <p class="mt-1 text-[11.5px] leading-5 text-muted">Unggah dokumen ke proyek yang Anda kelola. Setiap berkas tersimpan privat dan tercatat di arsip proyek.</p>
+                    <p class="mt-1 text-xs leading-5 text-muted">Unggah dokumen ke proyek yang Anda kelola. Setiap berkas tersimpan privat dan tercatat di arsip proyek.</p>
                     <a href="{{ route('archive.index', ['upload' => 1]) }}" class="btn-primary btn-sm mt-3">
                         <x-icon name="plus" class="h-3.5 w-3.5" />
                         Buka form unggah
@@ -216,7 +216,7 @@
                         <a href="{{ route('archive.index', ['category' => $value]) }}" class="badge badge-gray transition hover:text-ink">{{ $label }}</a>
                     @endforeach
                 </div>
-                <p class="mt-3 flex items-start gap-1.5 text-[10px] leading-4 text-faint">
+                <p class="mt-3 flex items-start gap-1.5 text-[11px] leading-4 text-faint">
                     <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
                     Akses dokumen mengikuti kebijakan proyek yang berlaku. Tautan publik tidak pernah menampilkan arsip internal.
                 </p>

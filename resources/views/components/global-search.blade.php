@@ -26,7 +26,7 @@
                 autocomplete="off"
                 @keydown.enter.prevent="openFirstSearchResult()"
             >
-            <button type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] text-[11px] font-bold text-[#475569] lg:h-auto lg:w-auto lg:px-2 lg:py-1" @click="closeGlobalSearch()" aria-label="Tutup pencarian">
+            <button type="button" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E2E8F0] text-xs font-bold text-[#475569] lg:h-auto lg:w-auto lg:px-2 lg:py-1" @click="closeGlobalSearch()" aria-label="Tutup pencarian">
                 <span class="hidden lg:inline">Esc</span>
                 <x-icon name="x" class="h-4 w-4 lg:hidden" />
             </button>
@@ -38,8 +38,8 @@
             <template x-for="group in searchGroups" :key="group.key">
                 <section class="mb-1 last:mb-0">
                     <div class="flex items-center justify-between px-3 pb-1 pt-2">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#64748B]" x-text="group.label"></p>
-                        <span class="text-[10px] font-semibold tabular-nums text-[#94A3B8]" x-text="group.items.length"></span>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B]" x-text="group.label"></p>
+                        <span class="text-[11px] font-semibold tabular-nums text-[#94A3B8]" x-text="group.items.length"></span>
                     </div>
 
                     <template x-for="item in group.items" :key="item.key">
@@ -54,7 +54,7 @@
                                 <span class="block truncate text-[13.5px] font-semibold text-[#1E293B]" x-text="item.label"></span>
                                 <span class="mt-0.5 block truncate text-[12.5px] font-medium text-[#475569]" x-text="item.meta"></span>
                             </span>
-                            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#475569]" x-text="item.badge"></span>
+                            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-xs font-bold uppercase tracking-[0.04em] text-[#475569]" x-text="item.badge"></span>
                         </a>
                     </template>
                 </section>
@@ -75,8 +75,8 @@
         </div>
 
         <div class="flex items-center justify-between gap-3 border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5">
-            <p class="hidden text-[11.5px] font-medium text-[#475569] sm:block">Menu, proyek, klien, tugas, dan orang.</p>
-            <p class="ml-auto text-[11.5px] font-medium text-[#475569]">
+            <p class="hidden text-xs font-medium text-[#475569] sm:block">Menu, proyek, klien, tugas, dan orang.</p>
+            <p class="ml-auto text-xs font-medium text-[#475569]">
                 <span class="hidden lg:inline">Enter untuk buka · Esc untuk menutup</span>
                 <span class="lg:hidden">Ketuk hasil untuk membuka</span>
             </p>

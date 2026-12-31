@@ -104,7 +104,7 @@ class GlobalSearchService
                 $haystack = mb_strtolower($item['label'].' '.$item['meta'].' '.$item['badge']);
 
                 return str_contains($haystack, $needle);
-            });
+            })->sortBy(fn (array $item): int => str_contains(mb_strtolower($item['label']), $needle) ? 0 : 1);
         }
 
         return $this->makeGroup('menu', 'Menu & fungsi', $items->values()->all());
@@ -144,14 +144,14 @@ class GlobalSearchService
             }
         }
 
-        foreach ($registry->accountItems($user) as $account) {
+        foreach ($registry->actions($user) as $action) {
             $items[] = $this->item(
-                'account-'.Str::slug($account['label']),
-                $account['label'],
-                $account['description'],
-                'Akun',
-                $account['url'],
-                $account['icon'],
+                'action-'.Str::slug($action['label']),
+                $action['label'],
+                'Fungsi cepat',
+                'Fungsi',
+                $action['url'],
+                $action['icon'],
             );
         }
 

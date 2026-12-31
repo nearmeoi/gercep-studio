@@ -32,7 +32,7 @@ class GlobalSearchTest extends TestCase
 
         $labels = collect($response->json('groups.0.items'))->pluck('label');
 
-        $this->assertTrue($labels->contains('Dashboard'));
+        $this->assertTrue($labels->contains('Beranda'));
         $this->assertTrue($labels->contains('Klien baru'));
         $this->assertTrue($labels->contains('Proyek baru'));
         $this->assertFalse($labels->contains('Pengguna'));
@@ -50,7 +50,7 @@ class GlobalSearchTest extends TestCase
 
         $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Keuangan'));
         $this->assertTrue($items->contains(fn (array $item): bool => str_contains($item['url'], '/keuangan')));
-        $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Kanban lintas proyek'));
+        $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Papan tugas'));
         $this->assertTrue($items->contains(fn (array $item): bool => $item['label'] === 'Unggah dokumen'));
     }
 

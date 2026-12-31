@@ -22,6 +22,6 @@
         <div class="progress-fill {{ $toneClass }}" style="width: {{ $width }}%"></div>
     </div>
     @if ($showLabel)
-        <span class="w-9 shrink-0 text-right text-[11px] font-semibold tabular-nums text-subtle">{{ $width }}%</span>
+        <span class="w-9 shrink-0 text-right text-xs font-semibold tabular-nums text-subtle">{{ $width }}%</span>
     @endif
 </div>

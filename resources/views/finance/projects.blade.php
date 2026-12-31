@@ -10,8 +10,8 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('portal') }}" class="hover:text-subtle">Gercep Studio</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <a href="{{ route('finance.index') }}" class="hover:text-subtle">Keuangan</a>
                 <span>/</span>
@@ -51,7 +51,7 @@
         <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
             <div>
                 <h2 class="card-title">Ringkasan proyek</h2>
-                <p class="mt-0.5 text-[11px] text-muted">{{ $projects->total() }} proyek dalam cakupan filter.</p>
+                <p class="mt-0.5 text-xs text-muted">{{ $projects->total() }} proyek dalam cakupan filter.</p>
             </div>
             <span class="badge"><x-icon name="folder" class="h-3 w-3" />{{ $projects->count() }} tampil</span>
         </div>
@@ -78,7 +78,7 @@
                             <tr class="table-row">
                                 <td class="px-4 py-3">
                                     <div class="flex items-start gap-2.5">
-                                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-[10px] font-bold text-subtle">
+                                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-[11px] font-bold text-subtle">
                                             {{ strtoupper(mb_substr($project->name, 0, 2)) }}
                                         </span>
                                         <div class="min-w-0">
@@ -86,15 +86,15 @@
                                                 <a href="{{ route('projects.finance', $project) }}" class="truncate text-[12.5px] font-semibold text-ink hover:text-brand-600">{{ $project->name }}</a>
                                                 <x-status-badge type="project" :status="$project->status" />
                                                 @if ($project->client?->isReferral())
-                                                    <span class="badge bg-[var(--warning-soft)] text-[var(--warning-text)]">Referral</span>
+                                                    <span class="badge badge-purple">Referral</span>
                                                 @endif
                                             </div>
-                                            <p class="mt-0.5 truncate text-[10.5px] text-muted">{{ $project->client?->company ?: $project->client?->name ?? 'Tanpa klien' }}</p>
+                                            <p class="mt-0.5 truncate text-xs text-muted">{{ $project->client?->company ?: $project->client?->name ?? 'Tanpa klien' }}</p>
                                             <div class="mt-1.5 flex items-center gap-2">
                                                 <div class="progress-track h-1 w-24">
                                                     <div class="progress-fill" style="width: {{ $row['paid_percent'] }}%"></div>
                                                 </div>
-                                                <span class="text-[9.5px] font-medium tabular-nums text-faint">{{ $row['paid_percent'] }}% masuk</span>
+                                                <span class="text-[11px] font-medium tabular-nums text-faint">{{ $row['paid_percent'] }}% masuk</span>
                                             </div>
                                         </div>
                                     </div>

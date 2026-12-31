@@ -11,7 +11,7 @@
 @section('content')
 <div class="space-y-5">
     <div>
-        <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
+        <div class="flex items-center gap-2 text-xs font-medium text-faint">
             <a href="{{ route('clients.index') }}" class="hover:text-subtle">Klien</a>
             <span>/</span>
             <span class="max-w-[240px] truncate">{{ $client->name }}</span>
@@ -88,7 +88,7 @@
                         <x-icon name="briefcase" class="h-4 w-4 shrink-0 text-faint" />
                         <div>
                             <h2 class="card-title">Calon proyek</h2>
-                            <p class="text-[11px] text-muted">Data awal untuk konversi menjadi proyek.</p>
+                            <p class="text-xs text-muted">Data awal untuk konversi menjadi proyek.</p>
                         </div>
                     </div>
                     <span class="badge badge-gray">Internal</span>
@@ -111,21 +111,21 @@
                             @if ($hasConvertedProject)
                                 <span class="badge badge-green">Sudah dikonversi</span>
                                 @if ($client->convertedProject)
-                                    <a href="{{ route('projects.show', $client->convertedProject) }}" class="text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">Buka proyek hasil konversi</a>
+                                    <a href="{{ route('projects.show', $client->convertedProject) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Buka proyek hasil konversi</a>
                                 @endif
                             @elseif ($client->status === \App\Models\Client::STATUS_DEAL)
-                                <span class="text-[11px] text-muted">Klien sudah Deal dan siap dijadikan proyek.</span>
-                                <a href="{{ route('clients.projects.create', $client) }}" class="text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">Jadikan Proyek</a>
+                                <span class="text-xs text-muted">Klien sudah Deal dan siap dijadikan proyek.</span>
+                                <a href="{{ route('clients.projects.create', $client) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Jadikan Proyek</a>
                             @else
-                                <span class="text-[11px] text-muted">Data ini akan dipakai saat status klien menjadi Deal.</span>
+                                <span class="text-xs text-muted">Data ini akan dipakai saat status klien menjadi Deal.</span>
                             @endif
-                            <a href="{{ route('clients.edit', $client) }}" class="ml-auto text-[11px] font-semibold text-brand-600 hover:text-brand-700">Edit</a>
+                            <a href="{{ route('clients.edit', $client) }}" class="ml-auto text-xs font-semibold text-brand-600 hover:text-brand-700">Edit</a>
                         </div>
                     @else
                         <div class="flex flex-col gap-3 rounded-lg border border-dashed border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="text-[12px] font-semibold text-ink">Belum ada calon proyek.</p>
-                                <p class="mt-0.5 text-[11px] leading-5 text-muted">Isi nama dan deskripsi agar form proyek otomatis terisi saat klien Deal.</p>
+                                <p class="mt-0.5 text-xs leading-5 text-muted">Isi nama dan deskripsi agar form proyek otomatis terisi saat klien Deal.</p>
                             </div>
                             <a href="{{ route('clients.edit', $client) }}" class="btn-secondary btn-sm self-start sm:self-auto">
                                 <x-icon name="pencil" class="h-3.5 w-3.5" />
@@ -142,7 +142,7 @@
                         <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
                         <div>
                             <h2 class="card-title">Kebutuhan &amp; catatan</h2>
-                            <p class="text-[11px] text-muted">Konteks internal untuk tim.</p>
+                            <p class="text-xs text-muted">Konteks internal untuk tim.</p>
                         </div>
                     </div>
                     <span class="badge badge-gray"><x-icon name="lock" class="h-3 w-3" />Internal</span>
@@ -162,7 +162,7 @@
                         <x-icon name="message" class="h-4 w-4 shrink-0 text-faint" />
                         <div>
                             <h2 class="card-title">Riwayat follow-up</h2>
-                            <p class="text-[11px] text-muted">{{ $client->followUps->count() }} catatan · terbaru di atas.</p>
+                            <p class="text-xs text-muted">{{ $client->followUps->count() }} catatan · terbaru di atas.</p>
                         </div>
                     </div>
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">
@@ -219,7 +219,7 @@
                             @foreach ($client->followUps as $followUp)
                                 <li class="relative">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <p class="text-[11.5px] font-semibold text-ink">{{ $followUp->follow_up_date->translatedFormat('d F Y') }}</p>
+                                        <p class="text-xs font-semibold text-ink">{{ $followUp->follow_up_date->translatedFormat('d F Y') }}</p>
                                         <x-status-badge type="client" :status="$followUp->status" />
                                         @if ($loop->first && $followUp->next_follow_up_date)
                                             <span class="badge {{ $followUp->next_follow_up_date->lt(today()) && ! in_array($followUp->status, \App\Models\Client::CLOSED_STATUSES, true) ? 'badge-red' : 'badge-gray' }}">
@@ -229,7 +229,7 @@
                                         @endif
                                     </div>
                                     <p class="mt-1.5 whitespace-pre-line text-[12.5px] leading-6 text-subtle">{{ $followUp->note }}</p>
-                                    <p class="mt-1.5 text-[10px] text-faint">
+                                    <p class="mt-1.5 text-[11px] text-faint">
                                         Dicatat oleh {{ $followUp->user?->name ?? 'Sistem' }} · {{ $followUp->created_at->translatedFormat('d M Y, H:i') }}
                                     </p>
                                 </li>
@@ -245,7 +245,7 @@
                         <x-icon name="folder" class="h-4 w-4 shrink-0 text-faint" />
                         <div>
                             <h2 class="card-title">Proyek terhubung</h2>
-                            <p class="text-[11px] text-muted">Riwayat pekerjaan untuk klien ini.</p>
+                            <p class="text-xs text-muted">Riwayat pekerjaan untuk klien ini.</p>
                         </div>
                     </div>
                     <span class="badge badge-gray">{{ $client->projects->count() }} proyek</span>
@@ -263,7 +263,7 @@
                     <div class="divide-y divide-line-soft">
                         @foreach ($client->projects as $project)
                             <a href="{{ route('projects.show', $project) }}" class="flex items-start gap-3 px-5 py-4 transition hover:bg-[#FAFBFC]">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-[11px] font-bold text-subtle">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover text-xs font-bold text-subtle">
                                     {{ strtoupper(mb_substr($project->name, 0, 2)) }}
                                 </span>
                                 <div class="min-w-0 flex-1">
@@ -276,9 +276,9 @@
                                     </div>
                                     <div class="mt-2 flex items-center gap-3">
                                         <x-progress-bar :value="$project->progress_percent" class="flex-1" />
-                                        <span class="w-8 text-right text-[10.5px] font-semibold tabular-nums text-subtle">{{ $project->progress_percent }}%</span>
+                                        <span class="w-8 text-right text-xs font-semibold tabular-nums text-subtle">{{ $project->progress_percent }}%</span>
                                     </div>
-                                    <p class="mt-1.5 text-[10.5px] text-faint">{{ $project->done_tasks_count }}/{{ $project->tasks_count }} tugas selesai · {{ $project->deadline?->translatedFormat('d M Y') ?? 'tanpa deadline' }}</p>
+                                    <p class="mt-1.5 text-xs text-faint">{{ $project->done_tasks_count }}/{{ $project->tasks_count }} tugas selesai · {{ $project->deadline?->translatedFormat('d M Y') ?? 'tanpa deadline' }}</p>
                                 </div>
                                 <x-icon name="chevron-right" class="mt-2 h-4 w-4 shrink-0 text-faint" />
                             </a>
@@ -292,24 +292,24 @@
             <section class="card">
                 <div class="border-b border-line-soft px-5 py-4">
                     <h2 class="card-title">Kontak &amp; jadwal</h2>
-                    <p class="mt-0.5 text-[11px] text-muted">Hanya untuk tim internal.</p>
+                    <p class="mt-0.5 text-xs text-muted">Hanya untuk tim internal.</p>
                 </div>
                 <div class="space-y-3 px-5 py-4">
                     @if ($whatsappUrl)
                         <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-line-strong hover:bg-surface-muted">
                             <x-icon name="message" class="h-4 w-4 shrink-0 text-faint" />
                             <div class="min-w-0">
-                                <p class="text-[10px] font-medium text-faint">WhatsApp</p>
+                                <p class="text-[11px] font-medium text-faint">WhatsApp</p>
                                 <p class="truncate text-[12px] font-semibold text-ink">{{ $client->whatsapp }}</p>
                             </div>
-                            <span class="ml-auto shrink-0 text-[10px] font-semibold text-[#216E4E]">Hubungi WA</span>
+                            <span class="ml-auto shrink-0 text-[11px] font-semibold text-[#216E4E]">Hubungi WA</span>
                             <x-icon name="external-link" class="h-3.5 w-3.5 text-faint" />
                         </a>
                     @else
                         <div class="flex items-center gap-2.5 rounded-lg border border-dashed border-line p-2.5">
                             <x-icon name="message" class="h-4 w-4 shrink-0 text-faint" />
                             <div class="min-w-0">
-                                <p class="text-[10px] font-medium text-faint">WhatsApp</p>
+                                <p class="text-[11px] font-medium text-faint">WhatsApp</p>
                                 <p class="truncate text-[12px] font-medium text-muted">Nomor belum diisi</p>
                             </div>
                         </div>
@@ -318,7 +318,7 @@
                         <a href="mailto:{{ $client->email }}" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-line-strong hover:bg-surface-muted">
                             <x-icon name="mail" class="h-4 w-4 shrink-0 text-faint" />
                             <div class="min-w-0">
-                                <p class="text-[10px] font-medium text-faint">Email</p>
+                                <p class="text-[11px] font-medium text-faint">Email</p>
                                 <p class="truncate text-[12px] font-semibold text-ink">{{ $client->email }}</p>
                             </div>
                             <x-icon name="external-link" class="ml-auto h-3.5 w-3.5 text-faint" />
@@ -326,7 +326,7 @@
                     @endif
                     <div class="rounded-lg bg-[#FAFBFC] p-3">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-medium text-faint">Follow-up berikutnya</span>
+                            <span class="text-[11px] font-medium text-faint">Follow-up berikutnya</span>
                             @if ($client->isOverdue())
                                 <span class="badge badge-red">Terlambat</span>
                             @endif
@@ -342,7 +342,7 @@
             <section class="card">
                 <div class="border-b border-line-soft px-5 py-4">
                     <h2 class="card-title">Pipeline</h2>
-                    <p class="mt-0.5 text-[11px] text-muted">Posisi klien saat ini.</p>
+                    <p class="mt-0.5 text-xs text-muted">Posisi klien saat ini.</p>
                 </div>
                 <div class="px-5 py-4">
                     <ol class="space-y-0.5">
@@ -356,7 +356,7 @@
                                 </span>
                                 <span class="text-[12px] {{ $isCurrent ? 'font-semibold text-ink' : 'font-medium text-muted' }}">{{ $label }}</span>
                                 @if ($isCurrent)
-                                    <span class="ml-auto text-[9.5px] font-bold uppercase tracking-[0.06em] text-faint">Saat ini</span>
+                                    <span class="ml-auto text-[11px] font-bold uppercase tracking-[0.06em] text-faint">Saat ini</span>
                                 @endif
                             </li>
                         @endforeach
@@ -370,54 +370,57 @@
                         <x-icon name="sparkles" class="h-4 w-4 shrink-0 text-faint" />
                         <div class="flex-1">
                             <h2 class="card-title">Komisi referral</h2>
-                            <p class="text-[11px] text-muted">Dihitung dari nilai proyek.</p>
+                            <p class="text-xs text-muted">{{ $client->contractTotal() > 0 ? 'Dihitung dari nilai kontrak proyek.' : 'Perkiraan, sampai proyek punya nilai kontrak.' }}</p>
                         </div>
                         <x-status-badge type="commission" :status="$client->commission_status" />
                     </div>
                     <div class="space-y-3 px-5 py-4">
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[11px] text-muted">Kode referral</span>
-                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->referral_code ?: '-' }}</span>
+                            <span class="text-xs text-muted">Kode referral</span>
+                            <span class="text-right text-xs font-semibold text-ink">{{ $client->referral_code ?: '-' }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[11px] text-muted">Penerima</span>
-                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->commission_eligible_to ?: '-' }}</span>
+                            <span class="text-xs text-muted">Penerima</span>
+                            <span class="text-right text-xs font-semibold text-ink">{{ $client->commission_eligible_to ?: '-' }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[11px] text-muted">Perujuk</span>
+                            <span class="text-xs text-muted">Perujuk</span>
                             @if ($client->relation)
-                                <a href="{{ route('relations.show', $client->relation) }}" class="text-right text-[11.5px] font-semibold text-brand-600 hover:text-brand-700">
+                                <a href="{{ route('relations.show', $client->relation) }}" class="text-right text-xs font-semibold text-brand-600 hover:text-brand-700">
                                     {{ $client->relation->full_name }}
                                 </a>
                             @else
-                                <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->referred_by ?: '-' }}</span>
+                                <span class="text-right text-xs font-semibold text-ink">{{ $client->referred_by ?: '-' }}</span>
                             @endif
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[11px] text-muted">Nilai proyek</span>
-                            <span class="text-right text-[11.5px] font-semibold tabular-nums text-ink">Rp {{ number_format((float) $client->project_value, 0, ',', '.') }}</span>
+                            <span class="text-xs text-muted">Nilai proyek</span>
+                            <span class="text-right text-xs font-semibold tabular-nums text-ink">Rp {{ number_format((float) $client->commissionBase(), 0, ',', '.') }}</span>
                         </div>
                         <div class="flex items-center justify-between gap-3">
-                            <span class="text-[11px] text-muted">Rate komisi</span>
-                            <span class="text-right text-[11.5px] font-semibold text-ink">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</span>
+                            <span class="text-xs text-muted">Rate komisi</span>
+                            <span class="text-right text-xs font-semibold text-ink">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</span>
                         </div>
                         @if ($client->commission_paid_date)
                             <div class="flex items-center justify-between gap-3">
-                                <span class="text-[11px] text-muted">Dibayar pada</span>
-                                <span class="text-right text-[11.5px] font-semibold text-ink">{{ $client->commission_paid_date->translatedFormat('d M Y') }}</span>
+                                <span class="text-xs text-muted">Dibayar pada</span>
+                                <span class="text-right text-xs font-semibold text-ink">{{ $client->commission_paid_date->translatedFormat('d M Y') }}</span>
                             </div>
                         @endif
                         @if ($client->commission_proof_path)
-                            <a href="{{ route('referrals.proof', $client) }}" class="flex items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-[10.5px] font-semibold text-subtle transition hover:border-line-strong hover:bg-surface-muted">
+                            <a href="{{ route('referrals.proof', $client) }}" class="flex items-center justify-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-subtle transition hover:border-line-strong hover:bg-surface-muted">
                                 <x-icon name="download" class="h-3.5 w-3.5" />
                                 Unduh bukti komisi
                             </a>
                         @endif
                         <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10.5px] font-semibold text-muted">Total komisi</span>
+                                <span class="text-xs font-semibold text-muted">Total komisi</span>
                                 <span class="text-[16px] font-bold tabular-nums text-ink">Rp {{ number_format((float) $client->commissionAmount(), 0, ',', '.') }}</span>
                             </div>
+                            @if ($client->commission_paid_amount !== null && $client->commissionOutstanding() > 0)
+                                <p class="mt-1 text-right text-xs font-semibold text-[#AE2E24]">Kurang bayar Rp {{ number_format($client->commissionOutstanding(), 0, ',', '.') }}</p>
+                            @endif
                         </div>
                     </div>
                 </section>
@@ -427,7 +430,7 @@
                 <div class="border-b border-line-soft px-5 py-4">
                     <h2 class="card-title">Detail</h2>
                 </div>
-                <dl class="space-y-3 px-5 py-4 text-[11.5px]">
+                <dl class="space-y-3 px-5 py-4 text-xs">
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-muted">Dibuat oleh</dt>
                         <dd class="font-medium text-ink">{{ $client->creator?->name ?? '—' }}</dd>

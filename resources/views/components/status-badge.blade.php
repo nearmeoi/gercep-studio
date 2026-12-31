@@ -17,6 +17,7 @@
         'task' => [
             'belum' => 'badge-gray',
             'berjalan' => 'badge-blue',
+            'ditinjau' => 'badge-purple',
             'done' => 'badge-green',
             'terhambat' => 'badge-red',
         ],
@@ -38,7 +39,7 @@
     $labels = [
         'client' => ['baru' => 'Baru', 'dihubungi' => 'Dihubungi', 'negosiasi' => 'Negosiasi', 'deal' => 'Deal', 'gagal' => 'Gagal'],
         'project' => ['berjalan' => 'Berjalan', 'selesai' => 'Selesai', 'tertunda' => 'Tertunda'],
-        'task' => ['belum' => 'Belum', 'berjalan' => 'Berjalan', 'done' => 'Done', 'terhambat' => 'Terhambat'],
+        'task' => ['belum' => 'Belum', 'berjalan' => 'Berjalan', 'ditinjau' => 'Ditinjau', 'done' => 'Done', 'terhambat' => 'Terhambat'],
         'commission' => ['belum_dibayar' => 'Belum Dibayar', 'sudah_dibayar' => 'Sudah Dibayar'],
         'source' => ['direct' => 'Direct', 'referral' => 'Referral'],
         'role' => ['superadmin' => 'Superadmin', 'director' => 'Direktur / Admin', 'staff' => 'Staff'],

@@ -260,17 +260,4 @@ class ProjectVisibilityTest extends TestCase
             ->assertDontSee($hidden->name);
     }
 
-    public function test_tutorial_project_target_uses_only_followed_projects(): void
-    {
-        $staff = User::factory()->tutorialIncomplete()->create([
-            'tutorial_step' => 'project-team',
-        ]);
-        Project::factory()->create(['name' => 'Proyek Pertama Tersembunyi']);
-        $visible = Project::factory()->create(['name' => 'Proyek Kedua Terlihat']);
-        $visible->members()->attach($staff);
-
-        $this->actingAs($staff)
-            ->get(route('dashboard'))
-            ->assertRedirect(route('projects.team', $visible));
-    }
 }

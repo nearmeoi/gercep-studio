@@ -82,7 +82,7 @@ class RelationController extends Controller
 
         $relation->load([
             'interactionLogs.user',
-            'clients' => fn ($query) => $query->with('latestFollowUp')->latest('updated_at')->latest('id'),
+            'clients' => fn ($query) => $query->with('latestFollowUp')->withSum('projects', 'nilai_kontrak')->latest('updated_at')->latest('id'),
         ]);
 
         $referrals = $relation->clients

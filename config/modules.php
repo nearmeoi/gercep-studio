@@ -8,23 +8,23 @@ return [
     | Registry Modul Gercep Studio
     |--------------------------------------------------------------------------
     |
-    | Satu sumber kebenaran untuk kartu portal, sidebar kontekstual,
-    | pencarian global, dan langkah tutorial. Modul yang belum siap ditandai
+    | Satu sumber kebenaran untuk rel modul, sidebar kontekstual, tombol
+    | "Buat", dan pencarian global. Untuk menambah modul baru: tambahkan satu
+    | entri di sini, definisikan gate-nya di AppServiceProvider, lalu pilih
+    | warna di app.css (blok MODULE ACCENTS). Modul yang belum siap ditandai
     | enabled => false sehingga tidak muncul di antarmuka mana pun.
     |
     */
     'modules' => [
-        'dashboard' => [
-            'key' => 'dashboard',
-            'label' => 'Dashboard',
-            'description' => 'Ringkasan pipeline, follow-up, dan progres proyek.',
-            'icon' => 'dashboard',
-            'image' => 'images/portal/dashboard.jpg',
+        'home' => [
+            'key' => 'home',
+            'label' => 'Beranda',
+            'description' => 'Pekerjaan saya, hal yang perlu perhatian, dan ringkasan tim.',
+            'icon' => 'home',
             'route' => 'dashboard',
             'gate' => 'module.dashboard',
             'enabled' => true,
-            'tint' => 'info',
-            'routes' => ['dashboard'],
+            'routes' => ['dashboard', 'profile.*'],
             'sidebar' => [
                 [
                     'label' => 'Ringkasan',
@@ -33,39 +33,36 @@ return [
                     'active' => ['dashboard'],
                 ],
                 [
-                    'label' => 'Klien',
-                    'route' => 'clients.index',
-                    'icon' => 'users',
-                    'active' => ['clients.*'],
-                    'badge' => 'overdue',
+                    'label' => 'Tugas saya',
+                    'route' => 'projects.kanban.all',
+                    'params' => ['mine' => 1],
+                    'icon' => 'check-square',
+                    'active' => [],
                 ],
                 [
-                    'label' => 'Proyek',
-                    'route' => 'projects.index',
-                    'icon' => 'folder',
-                    'active' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*'],
-                    'badge' => 'projects',
+                    'label' => 'Profil saya',
+                    'route' => 'profile.show',
+                    'icon' => 'user',
+                    'active' => ['profile.*'],
                 ],
             ],
         ],
 
-        'clients' => [
-            'key' => 'clients',
-            'label' => 'Klien',
-            'description' => 'Catat lead, follow-up, dan status pipeline klien.',
-            'icon' => 'users',
-            'image' => 'images/portal/klien.jpg',
+        'sales' => [
+            'key' => 'sales',
+            'label' => 'Penjualan',
+            'description' => 'Klien, follow-up, relasi, dan komisi referral.',
+            'icon' => 'target',
             'route' => 'clients.index',
             'gate' => 'module.clients',
             'enabled' => true,
-            'tint' => 'teal',
-            'routes' => ['clients.*'],
+            'routes' => ['clients.*', 'relations.*', 'referrals.*'],
             'sidebar' => [
                 [
                     'label' => 'Daftar klien',
                     'route' => 'clients.index',
                     'icon' => 'users',
-                    'active' => ['clients.index', 'clients.show', 'clients.edit', 'clients.projects.*', 'clients.follow-ups.*'],
+                    'active' => ['clients.*'],
                     'exclude_query' => ['overdue'],
                     'badge' => 'clients',
                 ],
@@ -73,59 +70,27 @@ return [
                     'label' => 'Follow-up terlambat',
                     'route' => 'clients.index',
                     'params' => ['overdue' => 1],
-                    'icon' => 'bell',
+                    'icon' => 'clock',
                     'active' => ['clients.index'],
                     'query' => ['overdue'],
                     'badge' => 'overdue',
+                    'urgent' => true,
                 ],
                 [
-                    'label' => 'Klien baru',
-                    'route' => 'clients.create',
-                    'icon' => 'user-plus',
-                    'active' => ['clients.create', 'clients.projects.create'],
-                ],
-            ],
-        ],
-
-        'relations' => [
-            'key' => 'relations',
-            'label' => 'Relasi',
-            'description' => 'Kelola jaringan kontak, interaksi, dan pipeline referral.',
-            'icon' => 'link',
-            'route' => 'relations.index',
-            'gate' => 'module.relations',
-            'enabled' => true,
-            'tint' => 'teal',
-            'routes' => ['relations.*', 'referrals.*'],
-            'sidebar' => [
-                [
-                    'label' => 'Database relasi',
+                    'label' => 'Relasi',
                     'route' => 'relations.index',
-                    'icon' => 'users',
-                    'active' => ['relations.index', 'relations.show', 'relations.edit'],
-                    'exclude_query' => ['import'],
+                    'icon' => 'link',
+                    'gate' => 'module.relations',
+                    'active' => ['relations.*'],
                     'badge' => 'relations',
                 ],
                 [
-                    'label' => 'Pipeline referral',
+                    'label' => 'Komisi referral',
                     'route' => 'referrals.index',
                     'icon' => 'trending-up',
+                    'gate' => 'module.relations',
                     'active' => ['referrals.*'],
                     'badge' => 'referrals',
-                ],
-                [
-                    'label' => 'Tambah relasi',
-                    'route' => 'relations.create',
-                    'icon' => 'user-plus',
-                    'active' => ['relations.create'],
-                ],
-                [
-                    'label' => 'Impor relasi',
-                    'route' => 'relations.index',
-                    'params' => ['import' => 1],
-                    'icon' => 'upload',
-                    'active' => ['relations.index'],
-                    'query' => ['import'],
                 ],
             ],
         ],
@@ -133,29 +98,23 @@ return [
         'projects' => [
             'key' => 'projects',
             'label' => 'Proyek',
-            'description' => 'Kelola proyek, tugas, tim, dan papan Kanban.',
+            'description' => 'Proyek, papan tugas, kalender, dan dokumen.',
             'icon' => 'folder',
-            'image' => 'images/portal/proyek.jpg',
             'route' => 'projects.index',
             'gate' => 'module.projects',
             'enabled' => true,
-            'tint' => 'purple',
-            'routes' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*', 'team.calendar'],
+            'routes' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*', 'team.calendar', 'archive.*'],
             'sidebar' => [
                 [
                     'label' => 'Daftar proyek',
                     'route' => 'projects.index',
                     'icon' => 'folder',
-                    'active' => [
-                        'projects.index', 'projects.show', 'projects.create', 'projects.edit',
-                        'projects.weekly', 'projects.report', 'projects.calendar', 'projects.kanban',
-                        'projects.team', 'projects.team.*', 'projects.archive', 'projects.archive.*', 'projects.finance',
-                        'projects.finance.*', 'projects.tasks.*', 'tasks.*', 'milestones.*', 'revisions.*',
-                    ],
+                    'active' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*'],
+                    'exclude' => ['projects.kanban.all'],
                     'badge' => 'projects',
                 ],
                 [
-                    'label' => 'Kanban lintas proyek',
+                    'label' => 'Papan tugas',
                     'route' => 'projects.kanban.all',
                     'icon' => 'columns',
                     'active' => ['projects.kanban.all'],
@@ -169,41 +128,12 @@ return [
                     'tour' => 'team-calendar-nav',
                 ],
                 [
-                    'label' => 'Proyek baru',
-                    'route' => 'projects.create',
-                    'icon' => 'plus',
-                    'active' => ['projects.create'],
-                ],
-            ],
-        ],
-
-        'archive' => [
-            'key' => 'archive',
-            'label' => 'Arsip',
-            'description' => 'Semua dokumen proyek dalam satu arsip terpusat.',
-            'icon' => 'archive',
-            'image' => 'images/portal/arsip.jpg',
-            'route' => 'archive.index',
-            'gate' => 'module.archive',
-            'enabled' => true,
-            'tint' => 'warning',
-            'routes' => ['archive.*'],
-            'sidebar' => [
-                [
-                    'label' => 'Semua dokumen',
+                    'label' => 'Dokumen',
                     'route' => 'archive.index',
                     'icon' => 'archive',
-                    'active' => ['archive.index'],
-                    'exclude_query' => ['upload'],
+                    'gate' => 'module.archive',
+                    'active' => ['archive.*'],
                     'badge' => 'documents',
-                ],
-                [
-                    'label' => 'Unggah dokumen',
-                    'route' => 'archive.index',
-                    'params' => ['upload' => 1],
-                    'icon' => 'upload',
-                    'active' => ['archive.index'],
-                    'query' => ['upload'],
                 ],
             ],
         ],
@@ -213,11 +143,9 @@ return [
             'label' => 'Keuangan',
             'description' => 'Ringkasan, transaksi, cadangan, dan kategori keuangan.',
             'icon' => 'wallet',
-            'image' => 'images/portal/keuangan.jpg',
             'route' => 'finance.index',
             'gate' => 'module.finance',
             'enabled' => true,
-            'tint' => 'danger',
             'routes' => ['finance.*'],
             'sidebar' => [
                 [
@@ -253,45 +181,34 @@ return [
             ],
         ],
 
-        'users' => [
-            'key' => 'users',
-            'label' => 'Pengguna',
-            'description' => 'Kelola akun, role, dan akses anggota tim.',
-            'icon' => 'user',
-            'image' => 'images/portal/pengguna.jpg',
+        'company' => [
+            'key' => 'company',
+            'label' => 'Perusahaan',
+            'description' => 'Akun, role, dan akses anggota tim.',
+            'icon' => 'building',
             'route' => 'users.index',
             'gate' => 'module.users',
             'enabled' => true,
-            'tint' => 'success',
             'routes' => ['users.*'],
             'sidebar' => [
                 [
-                    'label' => 'Daftar Pengguna',
+                    'label' => 'Pengguna',
                     'route' => 'users.index',
-                    'params' => ['daftar' => 1],
-                    'icon' => 'list',
-                    'active' => ['users.index'],
-                    'query' => ['daftar'],
+                    'icon' => 'users',
+                    'active' => ['users.*'],
                     'badge' => 'users',
-                ],
-                [
-                    'label' => 'Tambah Pengguna',
-                    'route' => 'users.create',
-                    'icon' => 'user-plus',
-                    'active' => ['users.create'],
                 ],
             ],
         ],
     ],
 
-    'account' => [
-        [
-            'label' => 'Profil saya',
-            'description' => 'Ubah data dan reset password sendiri.',
-            'route' => 'users.edit',
-            'icon' => 'settings',
-            'gate' => 'module.users',
-            'current_user' => true,
-        ],
+    // Isi tombol "Buat" dan fungsi cepat di pencarian global.
+    'actions' => [
+        ['label' => 'Klien baru', 'route' => 'clients.create', 'icon' => 'users', 'gate' => 'module.clients'],
+        ['label' => 'Relasi baru', 'route' => 'relations.create', 'icon' => 'link', 'gate' => 'module.relations'],
+        ['label' => 'Proyek baru', 'route' => 'projects.create', 'icon' => 'folder', 'gate' => 'module.projects'],
+        ['label' => 'Unggah dokumen', 'route' => 'archive.index', 'params' => ['upload' => 1], 'icon' => 'upload', 'gate' => 'module.archive'],
+        ['label' => 'Transaksi baru', 'route' => 'finance.transactions.create', 'icon' => 'wallet', 'gate' => 'manage-finance'],
+        ['label' => 'Pengguna baru', 'route' => 'users.create', 'icon' => 'user-plus', 'gate' => 'module.users'],
     ],
 ];

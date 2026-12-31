@@ -69,6 +69,7 @@ class Client extends Model
         'commission_rate',
         'commission_status',
         'commission_paid_date',
+        'commission_paid_amount',
         'commission_proof_path',
         'project_value',
         'next_follow_up_date',
@@ -82,6 +83,7 @@ class Client extends Model
             'project_value' => 'decimal:2',
             'next_follow_up_date' => 'date',
             'commission_paid_date' => 'date',
+            'commission_paid_amount' => 'integer',
         ];
     }
 
@@ -90,6 +92,10 @@ class Client extends Model
         static::saving(function (Client $client): void {
             if ($client->source === self::SOURCE_REFERRAL && empty($client->referral_code)) {
                 $client->referral_code = static::generateReferralCode();
+            }
+
+            if ($client->isDirty(['commission_status', 'source'])) {
+                $client->syncCommissionPaidAmount();
             }
         });
     }
@@ -236,13 +242,59 @@ class Client extends Model
         return $number ? 'https://wa.me/'.$number : null;
     }
 
+    /** Total nilai kontrak seluruh proyek klien, termasuk yang diarsipkan. */
+    public function contractTotal(): int
+    {
+        if (! $this->exists) {
+            return 0;
+        }
+
+        // Diisi oleh withSum('projects', 'nilai_kontrak') pada halaman daftar.
+        if (array_key_exists('projects_sum_nilai_kontrak', $this->attributes)) {
+            return (int) $this->attributes['projects_sum_nilai_kontrak'];
+        }
+
+        return (int) $this->projects()->sum('nilai_kontrak');
+    }
+
+    /**
+     * Dasar komisi: jumlah nilai kontrak proyek. Selama belum ada proyek
+     * bernilai kontrak, perkiraan nilai proyek pada data klien yang dipakai.
+     */
+    public function commissionBase(): ?float
+    {
+        $contracts = $this->contractTotal();
+
+        if ($contracts > 0) {
+            return (float) $contracts;
+        }
+
+        return $this->project_value === null ? null : (float) $this->project_value;
+    }
+
     public function commissionAmount(): ?float
     {
-        if (! $this->isReferral() || $this->project_value === null || $this->commission_rate === null) {
+        if (! $this->isReferral() || $this->commission_rate === null) {
             return null;
         }
 
-        return round((float) $this->project_value * ((float) $this->commission_rate / 100), 2);
+        $base = $this->commissionBase();
+
+        return $base === null ? null : round($base * ((float) $this->commission_rate / 100), 2);
+    }
+
+    /** Sisa komisi, misalnya karena ada proyek baru setelah pembayaran terakhir. */
+    public function commissionOutstanding(): int
+    {
+        return max(0, (int) round((float) $this->commissionAmount()) - (int) $this->commission_paid_amount);
+    }
+
+    /** Catat nominal yang dilunasi saat ini; kosongkan bila belum dibayar. */
+    public function syncCommissionPaidAmount(): void
+    {
+        $this->commission_paid_amount = $this->isReferral() && $this->commission_status === self::COMMISSION_SUDAH
+            ? (int) round((float) $this->commissionAmount())
+            : null;
     }
 
     public function initials(): string

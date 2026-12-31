@@ -7,8 +7,8 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('portal') }}" class="hover:text-subtle">Gercep Studio</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <a href="{{ route('finance.index') }}" class="hover:text-subtle">Keuangan</a>
                 <span>/</span>
@@ -28,7 +28,7 @@
             <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                 <div>
                     <h2 class="card-title">Daftar kategori</h2>
-                    <p class="mt-0.5 text-[11px] text-muted">{{ $categories->count() }} kategori tersedia.</p>
+                    <p class="mt-0.5 text-xs text-muted">{{ $categories->count() }} kategori tersedia.</p>
                 </div>
                 <span class="badge"><x-icon name="layers" class="h-3 w-3" />Kategori</span>
             </div>
@@ -45,7 +45,7 @@
                                         <p class="text-[13px] font-semibold text-ink">{{ $category->name }}</p>
                                         <span class="badge">{{ $category->kind_label }}</span>
                                     </div>
-                                    <p class="mt-1 text-[10.5px] text-muted">
+                                    <p class="mt-1 text-xs text-muted">
                                         {{ number_format($category->entries_count, 0, ',', '.') }} transaksi
                                         <span class="text-faint">·</span>
                                         Total {{ \App\Support\Rupiah::format($category->entries_sum_nominal ?? 0) }}
@@ -93,7 +93,7 @@
 
         <section class="card p-5 xl:col-span-4">
             <h2 class="card-title">Tambah kategori</h2>
-            <p class="mt-0.5 text-[11px] text-muted">Kategori baru langsung tersedia saat mencatat transaksi.</p>
+            <p class="mt-0.5 text-xs text-muted">Kategori baru langsung tersedia saat mencatat transaksi.</p>
 
             <form method="POST" action="{{ route('finance.categories.store') }}" class="mt-4 space-y-4">
                 @csrf
@@ -122,7 +122,7 @@
 
             <div class="mt-5 flex items-start gap-2 rounded-lg bg-surface-muted p-3">
                 <x-icon name="lock" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint" />
-                <p class="text-[10.5px] leading-4 text-muted">Kategori yang sudah dipakai transaksi dikunci dari penghapusan agar riwayat keuangan tidak kehilangan konteks.</p>
+                <p class="text-xs leading-4 text-muted">Kategori yang sudah dipakai transaksi dikunci dari penghapusan agar riwayat keuangan tidak kehilangan konteks.</p>
             </div>
         </section>
     </div>

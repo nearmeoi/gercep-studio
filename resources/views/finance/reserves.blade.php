@@ -10,8 +10,8 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('portal') }}" class="hover:text-subtle">Gercep Studio</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <a href="{{ route('finance.index') }}" class="hover:text-subtle">Keuangan</a>
                 <span>/</span>
@@ -28,19 +28,19 @@
 
     <div class="grid gap-3 sm:grid-cols-3">
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">Total cadangan</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Total cadangan</p>
             <p class="mt-2 text-[20px] font-semibold leading-none tabular-nums text-ink">{{ \App\Support\Rupiah::format($totals['all']) }}</p>
-            <p class="mt-1.5 text-[10px] text-faint">{{ $totals['count'] }} alokasi tercatat</p>
+            <p class="mt-1.5 text-[11px] text-faint">{{ $totals['count'] }} alokasi tercatat</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">Cadangan garansi</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Cadangan garansi</p>
             <p class="mt-2 text-[20px] font-semibold leading-none tabular-nums text-[var(--warning-text)]">{{ \App\Support\Rupiah::format($totals['garansi']) }}</p>
-            <p class="mt-1.5 text-[10px] text-faint">Untuk perbaikan pasca serah terima</p>
+            <p class="mt-1.5 text-[11px] text-faint">Untuk perbaikan pasca serah terima</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10px] font-bold uppercase tracking-[0.08em] text-muted">Cadangan pajak</p>
+            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Cadangan pajak</p>
             <p class="mt-2 text-[20px] font-semibold leading-none tabular-nums text-[var(--danger-text)]">{{ \App\Support\Rupiah::format($totals['pajak']) }}</p>
-            <p class="mt-1.5 text-[10px] text-faint">Kewajiban pajak yang perlu disisihkan</p>
+            <p class="mt-1.5 text-[11px] text-faint">Kewajiban pajak yang perlu disisihkan</p>
         </div>
     </div>
 
@@ -49,7 +49,7 @@
             <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                 <div>
                     <h2 class="card-title">Daftar cadangan</h2>
-                    <p class="mt-0.5 text-[11px] text-muted">Alokasi yang sudah tercatat per proyek.</p>
+                    <p class="mt-0.5 text-xs text-muted">Alokasi yang sudah tercatat per proyek.</p>
                 </div>
                 <span class="badge"><x-icon name="shield" class="h-3 w-3" />{{ $entries->count() }} alokasi</span>
             </div>
@@ -73,19 +73,19 @@
                                 <tr class="table-row align-top">
                                     <td class="px-4 py-3">
                                         <p class="text-[12.5px] font-semibold text-ink">{{ $entry->label }}</p>
-                                        <p class="mt-0.5 text-[10.5px] text-muted">{{ $entry->category?->name ?? 'Tanpa kategori' }} · {{ $entry->entry_date?->translatedFormat('d M Y') }}</p>
+                                        <p class="mt-0.5 text-xs text-muted">{{ $entry->category?->name ?? 'Tanpa kategori' }} · {{ $entry->entry_date?->translatedFormat('d M Y') }}</p>
                                         @if ($entry->notes)
-                                            <p class="mt-1 max-w-xs text-[10.5px] leading-4 text-faint">{{ $entry->notes }}</p>
+                                            <p class="mt-1 max-w-xs text-xs leading-4 text-faint">{{ $entry->notes }}</p>
                                         @endif
                                     </td>
-                                    <td class="px-4 py-3 text-[11.5px] text-muted">
+                                    <td class="px-4 py-3 text-xs text-muted">
                                         @if ($entry->project)
                                             <a href="{{ route('projects.finance', $entry->project) }}" class="font-medium text-subtle hover:text-brand-600">{{ $entry->project->name }}</a>
                                         @else
                                             —
                                         @endif
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-right text-[11.5px] font-medium tabular-nums text-muted">
+                                    <td class="whitespace-nowrap px-4 py-3 text-right text-xs font-medium tabular-nums text-muted">
                                         {{ $entry->percentage !== null ? rtrim(rtrim(number_format((float) $entry->percentage, 2, ',', '.'), '0'), ',').'%' : '—' }}
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-right text-[12px] font-semibold tabular-nums text-[var(--warning-text)]">{{ \App\Support\Rupiah::format($entry->nominal) }}</td>
@@ -110,7 +110,7 @@
 
         <section class="card p-5 xl:col-span-5">
             <h2 class="card-title">Tambah cadangan</h2>
-            <p class="mt-0.5 text-[11px] text-muted">Nilai kontrak proyek menjadi dasar perhitungan persentase.</p>
+            <p class="mt-0.5 text-xs text-muted">Nilai kontrak proyek menjadi dasar perhitungan persentase.</p>
 
             <form
                 method="POST"
@@ -191,7 +191,7 @@
                 <div x-show="mode === 'persen'" x-cloak>
                     <label for="percentage" class="label">Persentase (%)</label>
                     <input id="percentage" name="percentage" type="number" min="0" max="100" step="0.01" class="input tabular-nums" x-model="percentage" placeholder="5">
-                    <p class="mt-1.5 rounded-lg bg-surface-muted px-3 py-2 text-[11px] text-muted">
+                    <p class="mt-1.5 rounded-lg bg-surface-muted px-3 py-2 text-xs text-muted">
                         Nominal hasil: <span class="font-semibold text-ink" x-text="formattedComputed"></span>
                     </p>
                     <x-field-error name="percentage" />

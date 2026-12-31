@@ -300,8 +300,8 @@ class FinanceModuleTest extends TestCase
             ->get(route('projects.finance', $project))
             ->assertOk()
             ->assertSee('Komisi referral')
-            ->assertSee('Rp 1.000.000')
-            ->assertSee('Rp 19.000.000');
+            ->assertSee('Rp 2.000.000')
+            ->assertSee('Rp 18.000.000');
 
         $this->assertSame($before, FinanceEntry::query()->count());
     }

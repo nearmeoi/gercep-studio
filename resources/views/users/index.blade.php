@@ -7,8 +7,8 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
-                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Dashboard</a>
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
+                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
                 <span>/</span>
                 <span>Pengguna</span>
             </div>
@@ -23,31 +23,31 @@
 
     <div class="grid grid-cols-2 gap-3 {{ auth()->user()->isSuperadmin() ? 'md:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4' }}">
         <div class="card p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Total akun</p>
+            <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Total akun</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['total'] }}</p>
-            <p class="mt-1.5 text-[10.5px] text-faint">terdaftar di sistem</p>
+            <p class="mt-1.5 text-xs text-faint">terdaftar di sistem</p>
         </div>
         @if (auth()->user()->isSuperadmin())
             <div class="card p-4">
-                <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Superadmin</p>
+                <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Superadmin</p>
                 <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['superadmins'] }}</p>
-                <p class="mt-1.5 text-[10.5px] text-faint">akses tertinggi</p>
+                <p class="mt-1.5 text-xs text-faint">akses tertinggi</p>
             </div>
         @endif
         <div class="card p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Direktur / Admin</p>
+            <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Direktur / Admin</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['directors'] }}</p>
-            <p class="mt-1.5 text-[10.5px] text-faint">akses penuh</p>
+            <p class="mt-1.5 text-xs text-faint">akses penuh</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Staff</p>
+            <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Staff</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums text-ink">{{ $stats['staff'] }}</p>
-            <p class="mt-1.5 text-[10.5px] text-faint">kelola klien &amp; proyek</p>
+            <p class="mt-1.5 text-xs text-faint">kelola klien &amp; proyek</p>
         </div>
         <div class="card p-4">
-            <p class="text-[10.5px] font-bold uppercase tracking-[0.08em] text-muted">Nonaktif</p>
+            <p class="text-xs font-bold uppercase tracking-[0.08em] text-muted">Nonaktif</p>
             <p class="mt-2 text-[24px] font-semibold leading-none tabular-nums {{ $stats['inactive'] > 0 ? 'text-[#AE2E24]' : 'text-ink' }}">{{ $stats['inactive'] }}</p>
-            <p class="mt-1.5 text-[10.5px] text-faint">tidak dapat login</p>
+            <p class="mt-1.5 text-xs text-faint">tidak dapat login</p>
         </div>
     </div>
 
@@ -55,9 +55,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
             <div class="flex items-center gap-2">
                 <h2 class="text-[13px] font-semibold text-ink">Daftar akun</h2>
-                <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[10px] font-semibold text-muted">{{ $users->total() }}</span>
+                <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[11px] font-semibold text-muted">{{ $users->total() }}</span>
             </div>
-            <p class="flex items-center gap-1.5 text-[10.5px] text-faint">
+            <p class="flex items-center gap-1.5 text-xs text-faint">
                 <x-icon name="id-card" class="h-3.5 w-3.5" />
                 Login menggunakan Kode Karyawan
             </p>
@@ -79,7 +79,7 @@
                     @foreach ($users as $user)
                         <tr class="table-row {{ $user->id === auth()->id() ? 'bg-surface-muted' : '' }}">
                             <td class="px-5 py-3.5">
-                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F1F2F4] px-2 py-1 text-[11px] font-semibold text-subtle">
+                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F1F2F4] px-2 py-1 text-xs font-semibold text-subtle">
                                     {{ $user->employee_code }}
                                 </span>
                             </td>
@@ -90,10 +90,10 @@
                                         <p class="flex items-center gap-1.5 text-[12.5px] font-semibold text-ink">
                                             {{ $user->name }}
                                             @if ($user->id === auth()->id())
-                                                <span class="rounded bg-surface-hover px-1 text-[9px] font-bold uppercase tracking-[0.06em] text-faint">Anda</span>
+                                                <span class="rounded bg-surface-hover px-1 text-[11px] font-bold uppercase tracking-[0.06em] text-faint">Anda</span>
                                             @endif
                                         </p>
-                                        <p class="truncate text-[10.5px] text-muted">{{ $user->email }}</p>
+                                        <p class="truncate text-xs text-muted">{{ $user->email }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -106,7 +106,7 @@
                                 @endif
                             </td>
                             <td class="hidden px-5 py-3.5 xl:table-cell">
-                                <span class="text-[11px] text-muted">{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? 'Belum pernah login' }}</span>
+                                <span class="text-xs text-muted">{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? 'Belum pernah login' }}</span>
                             </td>
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center justify-end gap-1.5">

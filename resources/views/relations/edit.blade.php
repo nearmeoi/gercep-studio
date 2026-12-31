@@ -7,7 +7,7 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-[11px] font-medium text-faint">
+            <div class="flex items-center gap-2 text-xs font-medium text-faint">
                 <a href="{{ route('relations.index') }}" class="hover:text-subtle">Relasi</a>
                 <span>/</span>
                 <a href="{{ route('relations.show', $relation) }}" class="hover:text-subtle">{{ $relation->relation_code }}</a>
