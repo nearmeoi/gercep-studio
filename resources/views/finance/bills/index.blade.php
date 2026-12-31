@@ -9,7 +9,6 @@
         <a href="{{ route('finance.bills.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" />Catat tagihan</a>
     </x-page-header>
 
-    @include('finance.bills._tabs')
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <x-stat label="Belum dibayar" :value="\App\Support\Rupiah::format($stats['unpaid'])" :hint="$stats['unpaid_count'].' tagihan'" icon="receipt" />

@@ -31,13 +31,13 @@
                 @foreach ($quotes as $quote)
                     <a href="{{ route('quotes.show', $quote) }}" class="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-muted">
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-[13px] font-semibold text-ink group-hover:text-brand-600">{{ $quote->title }}</p>
+                            <p class="truncate text-[13.5px] font-semibold text-ink group-hover:text-brand-600">{{ $quote->title }}</p>
                             <p class="mt-0.5 truncate text-xs text-muted">{{ $quote->number }} · {{ $quote->client->company ?: $quote->client->name }}</p>
                             <p class="mt-1.5 sm:hidden"><x-status-badge type="quote" :status="$quote->status" /></p>
                         </div>
                         <span class="hidden sm:block"><x-status-badge type="quote" :status="$quote->status" /></span>
                         <div class="shrink-0 text-right sm:w-36">
-                            <p class="text-[13px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($quote->total) }}</p>
+                            <p class="text-[13.5px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($quote->total) }}</p>
                             <p class="mt-0.5 text-xs {{ $quote->isExpired() ? 'font-semibold text-[var(--warning-text)]' : 'text-muted' }}">{{ $quote->isExpired() ? 'Masa berlaku habis' : $quote->issue_date->translatedFormat('d M Y') }}</p>
                         </div>
                     </a>

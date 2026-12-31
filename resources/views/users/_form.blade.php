@@ -88,12 +88,12 @@
                 <label class="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line p-3 transition hover:bg-[#FAFBFC]">
                     <input type="checkbox" name="is_active" value="1" class="mt-0.5 h-4 w-4 rounded border-[#C1C7D0] text-brand-500 focus:ring-brand-300" @checked(old('is_active', $user->is_active))>
                     <span>
-                        <span class="block text-[12px] font-semibold text-ink">Akun aktif</span>
+                        <span class="block text-[13px] font-semibold text-ink">Akun aktif</span>
                         <span class="mt-0.5 block text-xs leading-4 text-muted">Jika dimatikan, pengguna tidak dapat login dengan kode karyawan maupun Google.</span>
                     </span>
                 </label>
                 @if ($isEdit && $user->id === auth()->id())
-                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-[11px] leading-4 text-muted">
+                    <p class="flex items-start gap-1.5 rounded-lg border border-line-soft bg-surface-muted p-2.5 text-xs leading-4 text-muted">
                         <x-icon name="alert-circle" class="mt-px h-3 w-3 shrink-0 text-warning" />
                         Anda tidak dapat menonaktifkan akun sendiri atau menurunkan role sendiri.
                     </p>

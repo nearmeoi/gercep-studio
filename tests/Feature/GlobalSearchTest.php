@@ -36,7 +36,7 @@ class GlobalSearchTest extends TestCase
         $this->assertTrue($labels->contains('Klien baru'));
         $this->assertTrue($labels->contains('Proyek baru'));
         $this->assertFalse($labels->contains('Pengguna'));
-        $this->assertFalse($labels->contains('Kalender Tim'));
+        $this->assertFalse($labels->contains('Kalender tim'));
         $this->assertFalse($labels->contains('Keuangan'));
     }
 
@@ -166,7 +166,7 @@ class GlobalSearchTest extends TestCase
         $menu = collect($response->json('groups'))->firstWhere('key', 'menu');
 
         $this->assertNotNull($menu);
-        $this->assertSame('Kalender Tim', $menu['items'][0]['label']);
+        $this->assertSame('Kalender tim', $menu['items'][0]['label']);
         $this->assertSame(route('team.calendar'), $menu['items'][0]['url']);
     }
 

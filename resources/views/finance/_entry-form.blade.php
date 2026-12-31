@@ -62,7 +62,7 @@
         @if ($lockProject && $lockedProject)
             <div class="sm:col-span-2">
                 <span class="label">Proyek</span>
-                <div class="flex items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[13px] font-medium text-subtle">
+                <div class="flex items-center gap-2 rounded-lg border border-line bg-surface-muted px-3 py-2 text-[13.5px] font-medium text-subtle">
                     <x-icon name="folder" class="h-4 w-4 text-faint" />
                     {{ $lockedProject->name }}
                 </div>

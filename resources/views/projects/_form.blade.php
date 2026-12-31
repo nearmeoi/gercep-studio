@@ -26,7 +26,7 @@
                         <div class="flex items-center gap-2.5 rounded-lg border border-line bg-surface-muted p-3">
                             <x-avatar :user="null" :name="$conversionClient->name" size="h-8 w-8" text="text-[10px]" />
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-[12.5px] font-semibold text-ink">{{ $conversionClient->name }}</p>
+                                <p class="truncate text-[13.5px] font-semibold text-ink">{{ $conversionClient->name }}</p>
                                 <p class="truncate text-xs text-muted">{{ $conversionClient->company ?: 'Tanpa perusahaan' }}</p>
                             </div>
                             <x-status-badge type="client" :status="$conversionClient->status" />
@@ -139,7 +139,7 @@
         </section>
 
         @if ($isEdit)
-            <p class="px-1 text-[11px] leading-4 text-faint">Progres dihitung otomatis dari status tugas.</p>
+            <p class="px-1 text-xs leading-4 text-faint">Progres dihitung otomatis dari status tugas.</p>
         @endif
     </div>
 </div>

@@ -52,13 +52,16 @@ export default {
                 sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
             },
             boxShadow: {
-                card: '0 1px 2px rgba(9, 30, 66, 0.06), 0 0 0 1px rgba(9, 30, 66, 0.03)',
-                pop: '0 12px 32px rgba(9, 30, 66, 0.16), 0 0 0 1px rgba(9, 30, 66, 0.05)',
+                card: 'var(--card-shadow)',
+                pop: 'var(--pop-shadow)',
                 focus: '0 0 0 3px var(--focus-ring)',
             },
             borderRadius: {
-                xl: '10px',
-                '2xl': '14px',
+                xl: '12px',
+                '2xl': '18px',
+            },
+            transitionTimingFunction: {
+                spring: 'cubic-bezier(.3, 1.4, .5, 1)',
             },
             keyframes: {
                 'fade-up': {

@@ -38,8 +38,8 @@
             <template x-for="group in searchGroups" :key="group.key">
                 <section class="mb-1 last:mb-0">
                     <div class="flex items-center justify-between px-3 pb-1 pt-2">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#64748B]" x-text="group.label"></p>
-                        <span class="text-[11px] font-semibold tabular-nums text-[#94A3B8]" x-text="group.items.length"></span>
+                        <p class="text-xs font-medium text-[#64748B]" x-text="group.label"></p>
+                        <span class="text-xs font-semibold tabular-nums text-[#94A3B8]" x-text="group.items.length"></span>
                     </div>
 
                     <template x-for="item in group.items" :key="item.key">
@@ -52,15 +52,15 @@
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#475569]" x-html="searchIcons[item.icon] || searchIcons.search"></span>
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-[13.5px] font-semibold text-[#1E293B]" x-text="item.label"></span>
-                                <span class="mt-0.5 block truncate text-[12.5px] font-medium text-[#475569]" x-text="item.meta"></span>
+                                <span class="mt-0.5 block truncate text-[13.5px] font-medium text-[#475569]" x-text="item.meta"></span>
                             </span>
-                            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-xs font-bold uppercase tracking-[0.04em] text-[#475569]" x-text="item.badge"></span>
+                            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-xs font-medium text-[#475569]" x-text="item.badge"></span>
                         </a>
                     </template>
                 </section>
             </template>
 
-            <div x-show="searchLoading" x-cloak class="flex items-center gap-3 px-3 py-5 text-[13px] font-medium text-[#475569]">
+            <div x-show="searchLoading" x-cloak class="flex items-center gap-3 px-3 py-5 text-[13.5px] font-medium text-[#475569]">
                 <span class="h-4 w-4 animate-spin rounded-full border-2 border-[#CBD5E1] border-t-[#475569]" aria-hidden="true"></span>
                 Mencari...
             </div>

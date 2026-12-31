@@ -35,7 +35,7 @@
                     <x-icon name="alert-triangle" class="h-6 w-6" />
                 </div>
                 <h3 id="confirm-title" class="mt-4 text-base font-semibold text-ink">{{ $title }}</h3>
-                <p class="mt-1.5 text-[13px] leading-6 text-muted">{{ $description }}</p>
+                <p class="mt-1.5 text-[13.5px] leading-6 text-muted">{{ $description }}</p>
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="button" class="btn-secondary" @click="open = false">Batal</button>
                     <form method="POST" action="{{ $action }}">

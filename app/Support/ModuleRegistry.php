@@ -70,25 +70,69 @@ class ModuleRegistry
     }
 
     /**
+     * Baris sidebar milik satu modul. Baris yang punya tab membuka tab pertama
+     * yang boleh diakses.
+     *
      * @return array<int, array<string, mixed>>
      */
     public function sidebarItems(array $module, User $user, Request $request): array
     {
-        $routeName = $request->route()?->getName();
+        $resolve = function (array $item) use ($request): array {
+            $item['params'] ??= [];
+            $item['url'] = route($item['route'], $item['params']);
+            $item['active'] = $this->isItemActive($item, $request->route()?->getName(), $request);
+
+            return $item;
+        };
 
         return collect($module['sidebar'] ?? [])
             ->filter(fn (array $item): bool => $this->allows($user, $item))
-            ->map(function (array $item) use ($routeName, $request): array {
-                $params = $item['params'] ?? [];
+            ->map(function (array $item) use ($user, $resolve): ?array {
+                if (empty($item['tabs'])) {
+                    return $resolve($item) + ['tabs' => []];
+                }
 
-                $item['params'] = $params;
-                $item['url'] = route($item['route'], $params);
-                $item['active'] = $this->isItemActive($item, $routeName, $request);
+                $tabs = collect($item['tabs'])
+                    ->filter(fn (array $tab): bool => $this->allows($user, $tab))
+                    ->map($resolve)
+                    ->values();
 
-                return $item;
+                return $tabs->isEmpty() ? null : [
+                    'route' => $tabs[0]['route'],
+                    'params' => $tabs[0]['params'],
+                    'url' => $tabs[0]['url'],
+                    'active' => $tabs->contains('active', true),
+                    'tabs' => $tabs->all(),
+                ] + $item;
             })
+            ->filter()
             ->values()
             ->all();
+    }
+
+    /**
+     * Semua halaman modul tanpa pengelompokan, untuk pencarian global.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function pages(array $module, User $user, Request $request): array
+    {
+        return collect($this->sidebarItems($module, $user, $request))
+            ->flatMap(fn (array $item): array => $item['tabs'] ?: [$item])
+            ->all();
+    }
+
+    /**
+     * Tab halaman serumpun. Hanya muncul di halaman daftarnya, bukan di detail.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function tabs(User $user, Request $request): array
+    {
+        $module = $this->current($request);
+        $tabs = collect($module ? $this->sidebarItems($module, $user, $request) : [])->firstWhere('active', true)['tabs'] ?? [];
+
+        return count($tabs) > 1 && in_array($request->route()?->getName(), array_column($tabs, 'route'), true) ? $tabs : [];
     }
 
     /**

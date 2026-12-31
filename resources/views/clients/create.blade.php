@@ -7,13 +7,9 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('clients.index') }}" class="hover:text-subtle">Klien</a>
-                <span>/</span>
-                <span>Baru</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Tambah klien</h1>
-            <p class="mt-1 text-[13px] text-muted">Catat lead atau klien baru, lalu jadwalkan follow-up pertama.</p>
+            <x-back :href="route('clients.index')" label="Klien" />
+            <h1 class="page-title">Tambah klien</h1>
+            <p class="mt-1 text-[13.5px] text-muted">Catat lead atau klien baru, lalu jadwalkan follow-up pertama.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('clients.index') }}" class="btn-secondary">Batal</a>

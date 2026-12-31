@@ -27,7 +27,7 @@
                 <input type="text" class="input col-span-3 sm:col-span-1" :name="`items[${index}][description]`" x-model="row.description" maxlength="255" required placeholder="{{ $placeholder }}" :aria-label="`Uraian baris ${index + 1}`">
                 <input type="number" class="input tabular-nums" :name="`items[${index}][quantity]`" x-model="row.quantity" min="0.01" step="0.01" required :aria-label="`Jumlah baris ${index + 1}`">
                 <input type="number" class="input tabular-nums" :name="`items[${index}][price]`" x-model="row.price" min="0" step="1" required :aria-label="`Harga satuan baris ${index + 1}`">
-                <span class="order-last col-span-3 text-right text-[13px] font-semibold tabular-nums text-ink sm:order-none sm:col-span-1" x-text="rupiah(subtotal(row))"></span>
+                <span class="order-last col-span-3 text-right text-[13.5px] font-semibold tabular-nums text-ink sm:order-none sm:col-span-1" x-text="rupiah(subtotal(row))"></span>
                 <button type="button" class="icon-btn h-8 w-8" @click="rows.splice(index, 1)" :disabled="rows.length === 1" :class="rows.length === 1 && 'invisible'" aria-label="Hapus baris">
                     <x-icon name="x" class="h-3.5 w-3.5" />
                 </button>

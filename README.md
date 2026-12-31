@@ -72,14 +72,14 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - **Pengguna** dan **Pengaturan perusahaan** untuk admin.
 
 ### Pencarian global
-- Tombol **Cari cepat** di topbar atau pintasan `Ctrl K` / `⌘ K`.
+- Kotak **Cari** di menu kiri (ikon kaca pembesar di ponsel) atau pintasan `Ctrl K` / `⌘ K`.
 - Mengindeks menu dan aksi aplikasi, proyek, klien, relasi, penawaran, tagihan, inventaris, kontrak, tugas, tahap, revisi, dokumen, dan pengguna sesuai hak akses.
 - Hasil pengguna dan menu manajemen akses hanya muncul untuk Direktur/Admin; Direktur tidak dapat menemukan akun Superadmin.
 - Pencarian dijalankan di server dengan debounce, dibatasi per menit, dan URL hasil tetap mengikuti policy akses aplikasi.
 
 ### Favorit halaman
-- Klik ikon **bintang** di topbar untuk menyimpan halaman yang sedang dibuka; bintang terisi menandakan halaman sudah difavoritkan.
-- Favorit tampil di bagian **Favorit** paling atas sidebar kiri dan drawer mobile, sehingga halaman yang sering dibuka bisa diakses satu klik tanpa mencari.
+- Ketuk nama Anda di kiri bawah (di ponsel lewat **Menu**), lalu pilih **simpan ke favorit** untuk menyimpan halaman yang sedang dibuka.
+- Favorit tampil di bagian **Favorit** menu kiri dan menu ponsel, sehingga halaman yang sering dibuka bisa diakses satu klik tanpa mencari.
 - Hapus favorit lewat ikon **×** pada baris favorit. Favorit bersifat per akun, maksimal 20 halaman.
 - Hanya alamat internal aplikasi yang diterima; URL eksternal ditolak.
 
@@ -454,7 +454,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 193 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 195 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 
@@ -468,7 +468,7 @@ Mencakup 193 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventa
 8. Kirim revisi dari formulir publik, lalu buka halaman proyek internal — revisi baru tampil. Ubah status dan isi catatan respons; pastikan catatan tersebut tidak muncul di halaman publik.
 9. Nonaktifkan tautan — halaman publik langsung 404 dan pengiriman revisi ditolak.
 10. Login sebagai staff (`KRY-001`) — menu **Pengguna** tidak muncul dan akses langsung ke `/users` menghasilkan 403.
-11. Buka halaman proyek, klik ikon **bintang** di topbar — halaman muncul di bagian **Favorit** sidebar. Klik favorit tersebut untuk kembali ke halaman tanpa mencari, lalu hapus lewat ikon **×**.
+11. Buka halaman proyek, ketuk nama Anda lalu simpan ke favorit — halaman muncul di bagian **Favorit** sidebar. Klik favorit tersebut untuk kembali ke halaman tanpa mencari, lalu hapus lewat ikon **×**.
 
 ---
 

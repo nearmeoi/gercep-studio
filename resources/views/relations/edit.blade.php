@@ -7,15 +7,9 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('relations.index') }}" class="hover:text-subtle">Relasi</a>
-                <span>/</span>
-                <a href="{{ route('relations.show', $relation) }}" class="hover:text-subtle">{{ $relation->relation_code }}</a>
-                <span>/</span>
-                <span>Edit</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Edit relasi</h1>
-            <p class="mt-1 text-[13px] text-muted">Perbarui data kontak dan status hubungan dengan {{ $relation->full_name }}.</p>
+            <x-back :href="route('relations.show', $relation)" :label="$relation->relation_code" />
+            <h1 class="page-title">Edit relasi</h1>
+            <p class="mt-1 text-[13.5px] text-muted">Perbarui data kontak dan status hubungan dengan {{ $relation->full_name }}.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('relations.show', $relation) }}" class="btn-secondary">Batal</a>

@@ -10,7 +10,7 @@
     @if ($errors->any())
         <div class="card border-l-4 border-l-danger p-4">
             @foreach ($errors->all() as $message)
-                <p class="text-[13px] font-medium text-[var(--danger-text)]">{{ $message }}</p>
+                <p class="text-[13.5px] font-medium text-[var(--danger-text)]">{{ $message }}</p>
             @endforeach
         </div>
     @endif
@@ -27,9 +27,9 @@
                     @php $canDecide = $claim->canBeDecidedBy(auth()->user()); @endphp
                     <div class="px-5 py-4" x-data="{ panel: null }">
                         <div class="flex items-start gap-3">
-                            <x-avatar :user="$claim->user" size="h-9 w-9" text="text-[11px]" />
+                            <x-avatar :user="$claim->user" size="h-9 w-9" text="text-xs" />
                             <div class="min-w-0 flex-1">
-                                <p class="text-[13px] font-semibold text-ink">{{ $claim->title }}</p>
+                                <p class="text-[13.5px] font-semibold text-ink">{{ $claim->title }}</p>
                                 <p class="mt-0.5 text-xs text-muted">{{ $claim->user->name }} · {{ $claim->expense_date->translatedFormat('d M Y') }} · {{ $claim->project?->name ?? 'Biaya umum' }}</p>
                                 @if ($claim->notes)
                                     <p class="mt-1.5 whitespace-pre-line text-xs leading-5 text-subtle">{{ $claim->notes }}</p>

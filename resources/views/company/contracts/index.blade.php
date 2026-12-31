@@ -21,7 +21,7 @@
                 @foreach ($contracts as $contract)
                     <a href="{{ route('contracts.show', $contract) }}" class="group flex items-center gap-4 px-5 py-3.5 transition hover:bg-surface-muted">
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-[13px] font-semibold text-ink group-hover:text-brand-600">{{ $contract->title }}</p>
+                            <p class="truncate text-[13.5px] font-semibold text-ink group-hover:text-brand-600">{{ $contract->title }}</p>
                             <p class="mt-0.5 truncate text-xs text-muted">{{ $contract->party_name }} · {{ \App\Models\Contract::PARTY_TYPES[$contract->party_type] }}</p>
                         </div>
                         <div class="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">

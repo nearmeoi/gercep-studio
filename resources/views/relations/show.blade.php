@@ -15,19 +15,15 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('relations.index') }}" class="hover:text-subtle">Relasi</a>
-                <span>/</span>
-                <span>{{ $relation->relation_code }}</span>
-            </div>
+            <x-back :href="route('relations.index')" label="Relasi" />
             <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">{{ $relation->full_name }}</h1>
+                <h1 class="page-title">{{ $relation->full_name }}</h1>
                 @if ($relation->nickname)
                     <span class="badge badge-gray">{{ $relation->nickname }}</span>
                 @endif
                 <span class="badge {{ $followupClasses[$relation->followup_status] ?? 'badge-gray' }}">{{ $relation->followup_status }}</span>
             </div>
-            <p class="mt-1 text-[13px] text-muted">
+            <p class="mt-1 text-[13.5px] text-muted">
                 {{ $relation->position ? $relation->position.' di ' : '' }}{{ $relation->company ?: 'Tanpa perusahaan' }}
                 <span class="text-faint">·</span>
                 {{ $relation->relation_category }}
@@ -74,8 +70,8 @@
                 </div>
                 <div class="grid gap-4 px-5 py-4 sm:grid-cols-2">
                     <div class="rounded-lg border border-line p-3">
-                        <p class="text-[11px] font-medium text-faint">WhatsApp</p>
-                        <p class="mt-0.5 text-[12.5px] font-semibold text-ink">{{ $relation->whatsapp_number ?: 'Belum diisi' }}</p>
+                        <p class="text-xs font-medium text-faint">WhatsApp</p>
+                        <p class="mt-0.5 text-[13.5px] font-semibold text-ink">{{ $relation->whatsapp_number ?: 'Belum diisi' }}</p>
                         @if ($relation->whatsapp_url)
                             <a href="{{ $relation->whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#216E4E] hover:underline">
                                 <x-icon name="message" class="h-3 w-3" />
@@ -84,20 +80,20 @@
                         @endif
                     </div>
                     <div class="rounded-lg border border-line p-3">
-                        <p class="text-[11px] font-medium text-faint">Email / LinkedIn</p>
-                        <p class="mt-0.5 break-words text-[12.5px] font-semibold text-ink">{{ $relation->email_linkedin ?: 'Belum diisi' }}</p>
+                        <p class="text-xs font-medium text-faint">Email / LinkedIn</p>
+                        <p class="mt-0.5 break-words text-[13.5px] font-semibold text-ink">{{ $relation->email_linkedin ?: 'Belum diisi' }}</p>
                     </div>
                     <div class="rounded-lg border border-line p-3">
-                        <p class="text-[11px] font-medium text-faint">Sumber kenal</p>
-                        <p class="mt-0.5 text-[12.5px] font-semibold text-ink">{{ $relation->introduction_source }}</p>
+                        <p class="text-xs font-medium text-faint">Sumber kenal</p>
+                        <p class="mt-0.5 text-[13.5px] font-semibold text-ink">{{ $relation->introduction_source }}</p>
                     </div>
                     <div class="rounded-lg border border-line p-3">
-                        <p class="text-[11px] font-medium text-faint">Tingkat kedekatan</p>
-                        <p class="mt-0.5 text-[12.5px] font-semibold text-ink">{{ $relation->closeness_level }}</p>
+                        <p class="text-xs font-medium text-faint">Tingkat kedekatan</p>
+                        <p class="mt-0.5 text-[13.5px] font-semibold text-ink">{{ $relation->closeness_level }}</p>
                     </div>
                     <div class="rounded-lg border border-line p-3 sm:col-span-2">
-                        <p class="text-[11px] font-medium text-faint">Industri / keahlian</p>
-                        <p class="mt-0.5 text-[12.5px] font-semibold text-ink">{{ $relation->industry_expertise ?: 'Belum diisi' }}</p>
+                        <p class="text-xs font-medium text-faint">Industri / keahlian</p>
+                        <p class="mt-0.5 text-[13.5px] font-semibold text-ink">{{ $relation->industry_expertise ?: 'Belum diisi' }}</p>
                     </div>
                 </div>
             </section>
@@ -112,12 +108,12 @@
                 </div>
                 <div class="space-y-4 px-5 py-4">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Kebutuhan teridentifikasi</p>
-                        <p class="mt-1 whitespace-pre-line text-[12px] leading-6 text-subtle">{{ $relation->identified_needs ?: 'Belum ada catatan kebutuhan.' }}</p>
+                        <p class="text-xs font-medium text-faint">Kebutuhan teridentifikasi</p>
+                        <p class="mt-1 whitespace-pre-line text-[13px] leading-6 text-subtle">{{ $relation->identified_needs ?: 'Belum ada catatan kebutuhan.' }}</p>
                     </div>
                     <div class="border-t border-line-soft pt-4">
-                        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Catatan personal</p>
-                        <p class="mt-1 whitespace-pre-line text-[12px] leading-6 text-subtle">{{ $relation->personal_notes ?: 'Belum ada catatan personal.' }}</p>
+                        <p class="text-xs font-medium text-faint">Catatan personal</p>
+                        <p class="mt-1 whitespace-pre-line text-[13px] leading-6 text-subtle">{{ $relation->personal_notes ?: 'Belum ada catatan personal.' }}</p>
                     </div>
                 </div>
             </section>
@@ -125,8 +121,8 @@
             <section class="card overflow-hidden">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-[13px] font-semibold text-ink">Referral dari relasi ini</h2>
-                        <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[11px] font-semibold text-muted">{{ $referrals->count() }}</span>
+                        <h2 class="text-[13.5px] font-semibold text-ink">Referral dari relasi ini</h2>
+                        <span class="rounded-full bg-[#F1F2F4] px-1.5 text-xs font-semibold text-muted">{{ $referrals->count() }}</span>
                     </div>
                     @can('module.referrals')
                         <a href="{{ route('referrals.index', ['relation_id' => $relation->id]) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Buka pipeline</a>
@@ -155,7 +151,7 @@
                                     <tr class="table-row">
                                         <td class="px-5 py-3.5">
                                             <a href="{{ route('clients.show', $referral) }}" class="group block">
-                                                <p class="text-[12.5px] font-semibold text-ink group-hover:text-brand-600">{{ $referral->name }}</p>
+                                                <p class="text-[13.5px] font-semibold text-ink group-hover:text-brand-600">{{ $referral->name }}</p>
                                                 <p class="text-xs text-muted">{{ $referral->referral_code }} · {{ $referral->company ?: 'Tanpa perusahaan' }}</p>
                                             </a>
                                         </td>
@@ -201,11 +197,11 @@
                 <div class="space-y-3 px-5 py-4">
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-xs text-muted">Jumlah referral</span>
-                        <span class="text-[12px] font-semibold text-ink">{{ $referrals->count() }}</span>
+                        <span class="text-[13px] font-semibold text-ink">{{ $referrals->count() }}</span>
                     </div>
                     <div class="flex items-center justify-between gap-3">
                         <span class="text-xs text-muted">Interaksi tercatat</span>
-                        <span class="text-[12px] font-semibold text-ink">{{ $relation->interactionLogs->count() }}</span>
+                        <span class="text-[13px] font-semibold text-ink">{{ $relation->interactionLogs->count() }}</span>
                     </div>
                     @can('module.referrals')
                     <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
@@ -295,10 +291,10 @@
                             <li class="px-5 py-3.5">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="badge badge-gray">{{ $log->interaction_type }}</span>
-                                    <span class="text-[11px] font-medium text-faint">{{ $log->interaction_date->translatedFormat('d M Y') }}</span>
+                                    <span class="text-xs font-medium text-faint">{{ $log->interaction_date->translatedFormat('d M Y') }}</span>
                                 </div>
                                 <p class="mt-1.5 whitespace-pre-line text-xs leading-5 text-subtle">{{ $log->summary }}</p>
-                                <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint">
+                                <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-faint">
                                     <span>{{ $log->user?->name ?? 'Sistem' }}</span>
                                     @if ($log->next_followup_date)
                                         <span>·</span>

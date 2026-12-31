@@ -9,7 +9,7 @@
         <x-avatar :user="$user" size="h-14 w-14" text="text-base" />
         <div class="min-w-0">
             <h1 class="truncate text-[24px] font-semibold tracking-[-0.03em] text-ink">{{ $user->name }}</h1>
-            <p class="mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+            <p class="mt-1 flex flex-wrap items-center gap-2 text-[13.5px] text-muted">
                 {{ $user->employee_code }}
                 <x-status-badge type="role" :status="$user->role" />
             </p>
@@ -21,7 +21,7 @@
             <h2 class="card-title">Data akun</h2>
             <p class="mt-0.5 text-xs text-muted">Hubungi admin bila nama atau email perlu diubah.</p>
         </div>
-        <dl class="grid gap-4 px-5 py-4 text-[13px] sm:grid-cols-2">
+        <dl class="grid gap-4 px-5 py-4 text-[13.5px] sm:grid-cols-2">
             <div>
                 <dt class="text-xs text-muted">Nama</dt>
                 <dd class="mt-0.5 font-medium text-ink">{{ $user->name }}</dd>
@@ -42,7 +42,7 @@
             <div class="divide-y divide-line-soft">
                 @foreach ($payslips as $slip)
                     <a href="{{ route('payslips.show', $slip) }}" class="flex items-center justify-between gap-3 px-5 py-3 transition hover:bg-surface-muted">
-                        <span class="text-[13px] font-semibold text-ink">{{ $slip->run->period_label }}</span>
+                        <span class="text-[13.5px] font-semibold text-ink">{{ $slip->run->period_label }}</span>
                         <span class="inline-flex items-center gap-2 text-xs text-muted">Dibayar {{ $slip->run->paid_date->translatedFormat('d M Y') }}<x-icon name="chevron-right" class="h-3.5 w-3.5 text-faint" /></span>
                     </a>
                 @endforeach

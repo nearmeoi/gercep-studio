@@ -11,102 +11,48 @@
     class="space-y-5"
     x-data="{ openId: {{ old('client_id') ? (int) old('client_id') : 'null' }} }"
 >
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="flex items-center justify-between gap-3">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
-                <span>/</span>
-                <a href="{{ route('relations.index') }}" class="hover:text-subtle">Relasi</a>
-                <span>/</span>
-                <span>Komisi referral</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Komisi referral</h1>
-            <p class="mt-1 max-w-2xl text-[13px] text-muted">Pantau klien dari referral, nilai proyek, dan status komisi dalam satu tampilan.</p>
+            <x-back :href="route('relations.index')" label="Relasi" />
+            <h1 class="page-title">Komisi referral</h1>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('referrals.export', $exportParams) }}" class="btn-secondary">
-                <x-icon name="download" class="h-3.5 w-3.5" />
-                Ekspor CSV
-            </a>
+        <div class="flex shrink-0 items-center gap-1.5">
             <a href="{{ route('clients.create', ['source' => 'referral']) }}" class="btn-primary">
                 <x-icon name="user-plus" class="h-4 w-4" />
                 Tambah referral
             </a>
+            <x-more-menu>
+                <a href="{{ route('referrals.export', $exportParams) }}" class="menu-item"><x-icon name="download" class="h-4 w-4 text-faint" />Ekspor CSV</a>
+            </x-more-menu>
         </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Jumlah referral</p>
-            <p class="mt-1.5 text-[24px] font-semibold tracking-[-0.02em] text-ink">{{ number_format($summary['count'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-muted">Klien dari relasi</p>
-        </div>
-        <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Nilai proyek</p>
-            <p class="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-ink">Rp {{ number_format($summary['project_value'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-muted">Akumulasi pipeline</p>
-        </div>
-        <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Total komisi</p>
-            <p class="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-ink">Rp {{ number_format($summary['commission'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-muted">Dari nilai kontrak × rate</p>
-        </div>
-        <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-faint">Belum dibayar</p>
-            <p class="mt-1.5 text-[20px] font-semibold tracking-[-0.02em] text-[#AE2E24]">Rp {{ number_format($summary['unpaid'], 0, ',', '.') }}</p>
-            <p class="mt-0.5 text-xs text-muted">Perlu diselesaikan</p>
-        </div>
+    <div class="grid grid-cols-2 gap-3">
+        <x-stat label="Total komisi" :value="\App\Support\Rupiah::format($summary['commission'])" :hint="'Dari '.$summary['count'].' klien referral'" />
+        <x-stat label="Belum dibayar" :value="\App\Support\Rupiah::format($summary['unpaid'])" :tone="$summary['unpaid'] > 0 ? 'amber' : null" />
     </div>
 
-    <div class="card p-3">
-        <form method="GET" action="{{ route('referrals.index') }}" class="flex flex-col gap-2 xl:flex-row xl:items-center">
-            <div class="relative min-w-0 flex-1">
-                <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-faint">
-                    <x-icon name="search" class="h-4 w-4" />
-                </span>
-                <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Cari kode referral, klien, atau perujuk..." class="input pl-9">
-            </div>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 xl:w-auto">
-                <select name="relation_id" class="select xl:w-52">
-                    <option value="">Semua relasi</option>
-                    @foreach ($relations as $relation)
-                        <option value="{{ $relation->id }}" @selected($filters['relation_id'] === $relation->id)>{{ $relation->full_name }}{{ $relation->company ? ' · '.$relation->company : '' }}</option>
-                    @endforeach
-                </select>
-                <select name="status" class="select xl:w-36">
-                    <option value="">Semua status</option>
-                    @foreach (\App\Models\Client::STATUSES as $key => $label)
-                        <option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <select name="commission_status" class="select xl:w-44">
-                    <option value="">Semua komisi</option>
-                    @foreach (\App\Models\Client::COMMISSION_STATUSES as $key => $label)
-                        <option value="{{ $key }}" @selected($filters['commission_status'] === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="submit" class="btn-secondary">
-                    <x-icon name="filter" class="h-3.5 w-3.5" />
-                    Terapkan
-                </button>
-                @if ($filters['q'] !== '' || $filters['status'] || $filters['commission_status'] || $filters['relation_id'])
-                    <a href="{{ route('referrals.index') }}" class="btn-ghost btn-sm">Reset</a>
-                @endif
-            </div>
-        </form>
-    </div>
-
+    <x-filter-bar :action="route('referrals.index')" :value="$filters['q']" placeholder="Cari kode, klien, atau perujuk" :fields="['relation_id', 'status', 'commission_status']">
+        <select name="relation_id" class="select" aria-label="Relasi">
+            <option value="">Semua relasi</option>
+            @foreach ($relations as $relation)
+                <option value="{{ $relation->id }}" @selected($filters['relation_id'] === $relation->id)>{{ $relation->full_name }}{{ $relation->company ? ' · '.$relation->company : '' }}</option>
+            @endforeach
+        </select>
+        <select name="status" class="select" aria-label="Status klien">
+            <option value="">Semua status</option>
+            @foreach (\App\Models\Client::STATUSES as $key => $label)
+                <option value="{{ $key }}" @selected($filters['status'] === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <select name="commission_status" class="select" aria-label="Status komisi">
+            <option value="">Semua komisi</option>
+            @foreach (\App\Models\Client::COMMISSION_STATUSES as $key => $label)
+                <option value="{{ $key }}" @selected($filters['commission_status'] === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </x-filter-bar>
     <div class="card overflow-hidden">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-5 py-3.5">
-            <div class="flex items-center gap-2">
-                <h2 class="text-[13px] font-semibold text-ink">Daftar referral</h2>
-                <span class="rounded-full bg-[#F1F2F4] px-1.5 text-[11px] font-semibold text-muted">{{ $clients->total() }}</span>
-            </div>
-            <p class="text-xs text-faint">Klik Atur komisi untuk memperbarui status dan bukti</p>
-        </div>
-
         <div class="overflow-x-auto">
             <table class="w-full min-w-[640px] text-left">
                 <thead class="table-head">
@@ -124,11 +70,11 @@
                         <tr class="table-row align-top">
                             <td class="px-3 py-3.5">
                                 <p class="text-xs font-semibold text-ink">{{ $client->referral_code }}</p>
-                                <p class="mt-0.5 text-[11px] text-faint">{{ $client->created_at?->translatedFormat('d M Y') }}</p>
+                                <p class="mt-0.5 text-xs text-faint">{{ $client->created_at?->translatedFormat('d M Y') }}</p>
                             </td>
                             <td class="px-3 py-3.5">
                                 <a href="{{ route('clients.show', $client) }}" class="group block">
-                                    <p class="max-w-[200px] truncate text-[12.5px] font-semibold text-ink group-hover:text-brand-600">{{ $client->name }}</p>
+                                    <p class="max-w-[200px] truncate text-[13.5px] font-semibold text-ink group-hover:text-brand-600">{{ $client->name }}</p>
                                     <p class="max-w-[200px] truncate text-xs text-muted">{{ $client->company ?: 'Tanpa perusahaan' }}</p>
                                     <span class="mt-1 inline-flex">
                                         <x-status-badge type="client" :status="$client->status" />
@@ -139,11 +85,11 @@
                                 @if ($client->relation)
                                     <a href="{{ route('relations.show', $client->relation) }}" class="group block">
                                         <p class="max-w-[180px] truncate text-xs font-semibold text-ink group-hover:text-brand-600">{{ $client->relation->full_name }}</p>
-                                        <p class="max-w-[180px] truncate text-[11px] text-muted">{{ $client->relation->company ?: $client->relation->relation_code }}</p>
+                                        <p class="max-w-[180px] truncate text-xs text-muted">{{ $client->relation->company ?: $client->relation->relation_code }}</p>
                                     </a>
                                 @else
                                     <p class="text-xs font-medium text-subtle">{{ $client->referred_by ?: '-' }}</p>
-                                    <p class="text-[11px] text-faint">Tanpa tautan relasi</p>
+                                    <p class="text-xs text-faint">Tanpa tautan relasi</p>
                                 @endif
                             </td>
                             <td class="px-3 py-3.5">
@@ -152,14 +98,14 @@
                             <td class="px-3 py-3.5">
                                 <div class="flex flex-col items-start gap-1">
                                     <p class="text-xs font-semibold tabular-nums text-ink">Rp {{ number_format((float) $client->commissionAmount(), 0, ',', '.') }}</p>
-                                    <p class="text-[11px] text-faint">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</p>
+                                    <p class="text-xs text-faint">{{ rtrim(rtrim(number_format((float) $client->commission_rate, 2, ',', '.'), '0'), ',') }}%</p>
                                     <x-status-badge type="commission" :status="$client->commission_status" />
                                     @if ($client->commission_paid_amount !== null && $client->commissionOutstanding() > 0)
                                         <span class="badge badge-red">Kurang bayar Rp {{ number_format($client->commissionOutstanding(), 0, ',', '.') }}</span>
                                     @endif
-                                    <span class="text-[11px] text-faint">{{ $client->commission_paid_date?->translatedFormat('d M Y') ?? 'Belum dibayar' }}</span>
+                                    <span class="text-xs text-faint">{{ $client->commission_paid_date?->translatedFormat('d M Y') ?? 'Belum dibayar' }}</span>
                                     @if ($client->commission_proof_path)
-                                        <a href="{{ route('referrals.proof', $client) }}" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700">
+                                        <a href="{{ route('referrals.proof', $client) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
                                             <x-icon name="download" class="h-3 w-3" />
                                             Bukti
                                         </a>

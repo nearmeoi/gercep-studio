@@ -135,7 +135,7 @@
                 <x-icon name="check" class="h-6 w-6" />
             </span>
             <h2 class="tutorial-title text-center">Siap dipakai!</h2>
-            <p class="tutorial-body text-center">Tur ini bisa diulang kapan saja lewat Pengaturan.</p>
+            <p class="tutorial-body text-center">Tur ini bisa diulang kapan saja dengan mengetuk nama Anda.</p>
         </section>
     </div>
 
@@ -334,7 +334,7 @@
 
                 isFixedTarget(element) {
                     return Boolean(element.closest(
-                        '.app-rail, .app-sidebar, .app-sidebar-mobile, .app-topbar, .notif-panel, .app-help, .settings-sheet-panel'
+                        '.bottom-nav, .app-sidebar, .app-sidebar-mobile, .app-topbar, .notif-panel, .app-help, .settings-sheet-panel'
                     ));
                 },
 

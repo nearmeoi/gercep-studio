@@ -41,7 +41,7 @@
                 <div class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_170px]">
                     <div class="min-w-0">
                         <div class="flex items-baseline justify-between gap-3">
-                            <p class="truncate text-[13px] font-semibold text-ink">{{ $row['category']->name }}</p>
+                            <p class="truncate text-[13.5px] font-semibold text-ink">{{ $row['category']->name }}</p>
                             <p class="shrink-0 text-xs tabular-nums {{ $over ? 'font-semibold text-[var(--danger-text)]' : 'text-muted' }}">
                                 {{ \App\Support\Rupiah::format($row['actual']) }}{{ $percent !== null ? ' · '.$percent.'%' : '' }}
                             </p>

@@ -106,7 +106,7 @@
                 <x-icon name="google" class="h-4 w-4" />
             </span>
             <div class="flex-1">
-                <p class="text-[12.5px] font-semibold text-ink">Login Google belum tersedia</p>
+                <p class="text-[13.5px] font-semibold text-ink">Login Google belum tersedia</p>
                 <p class="mt-0.5 text-xs leading-5 text-muted">Silakan masuk menggunakan Kode Karyawan.</p>
             </div>
             <button type="button" class="rounded p-1 text-faint hover:bg-[#F1F2F4]" @click="soon = false" aria-label="Tutup">

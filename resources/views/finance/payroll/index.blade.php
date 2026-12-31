@@ -31,11 +31,11 @@
                     @foreach ($runs as $run)
                         <a href="{{ route('finance.payroll.show', $run) }}" class="flex items-center gap-3 px-5 py-3.5 transition hover:bg-surface-muted">
                             <div class="min-w-0 flex-1">
-                                <p class="text-[13px] font-semibold text-ink">{{ $run->period_label }}</p>
+                                <p class="text-[13.5px] font-semibold text-ink">{{ $run->period_label }}</p>
                                 <p class="mt-0.5 text-xs text-muted">{{ $run->items_count }} anggota</p>
                             </div>
                             <x-status-badge type="payroll" :status="$run->status" />
-                            <p class="shrink-0 text-[13px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($run->items_sum_net) }}</p>
+                            <p class="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($run->items_sum_net) }}</p>
                         </a>
                     @endforeach
                 </div>
@@ -56,7 +56,7 @@
                 <div class="divide-y divide-line-soft">
                     @foreach ($users as $user)
                         <div class="grid items-center gap-2.5 px-5 py-3 sm:grid-cols-[minmax(0,1fr)_130px_130px_minmax(0,1fr)]">
-                            <p class="truncate text-[13px] font-semibold text-ink">{{ $user->name }}</p>
+                            <p class="truncate text-[13.5px] font-semibold text-ink">{{ $user->name }}</p>
                             <div>
                                 <label class="help-text mt-0" for="base-{{ $user->id }}">Gaji pokok</label>
                                 <input id="base-{{ $user->id }}" type="number" min="0" step="1" name="salaries[{{ $user->id }}][base_salary]" value="{{ old('salaries.'.$user->id.'.base_salary', $user->salary?->base_salary ?: '') }}" class="input tabular-nums" placeholder="0">

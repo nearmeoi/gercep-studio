@@ -8,8 +8,9 @@ return [
     | Registry Modul Gercep Studio
     |--------------------------------------------------------------------------
     |
-    | Satu sumber kebenaran untuk rel modul, sidebar kontekstual, tombol
-    | "Buat", dan pencarian global. Untuk menambah modul baru: tambahkan satu
+    | Satu sumber kebenaran untuk sidebar, bilah bawah ponsel, tombol
+    | "Buat", dan pencarian global. Beberapa halaman yang serumpun digabung
+    | lewat 'tabs': satu baris di sidebar, sisanya jadi tab di halamannya. Untuk menambah modul baru: tambahkan satu
     | entri di sini, definisikan gate-nya di AppServiceProvider, lalu pilih
     | warna di app.css (blok MODULE ACCENTS). Modul yang belum siap ditandai
     | enabled => false sehingga tidak muncul di antarmuka mana pun.
@@ -27,29 +28,23 @@ return [
             'routes' => ['dashboard', 'profile.*', 'claims.*', 'payslips.*'],
             'sidebar' => [
                 [
-                    'label' => 'Ringkasan',
+                    'label' => 'Hari ini',
                     'route' => 'dashboard',
-                    'icon' => 'dashboard',
+                    'icon' => 'home',
                     'active' => ['dashboard'],
                 ],
                 [
                     'label' => 'Tugas saya',
                     'route' => 'projects.kanban.all',
-                    'params' => ['mine' => 1],
                     'icon' => 'check-square',
                     'active' => [],
+                    'params' => ['mine' => 1],
                 ],
                 [
                     'label' => 'Pengajuan biaya',
                     'route' => 'claims.index',
                     'icon' => 'receipt',
                     'active' => ['claims.*'],
-                ],
-                [
-                    'label' => 'Profil saya',
-                    'route' => 'profile.show',
-                    'icon' => 'user',
-                    'active' => ['profile.*'],
                 ],
             ],
         ],
@@ -65,22 +60,26 @@ return [
             'routes' => ['clients.*', 'quotes.*', 'relations.*', 'referrals.*'],
             'sidebar' => [
                 [
-                    'label' => 'Daftar klien',
-                    'route' => 'clients.index',
+                    'label' => 'Klien',
                     'icon' => 'users',
-                    'active' => ['clients.*'],
-                    'exclude_query' => ['overdue'],
-                    'badge' => 'clients',
-                ],
-                [
-                    'label' => 'Follow-up terlambat',
-                    'route' => 'clients.index',
-                    'params' => ['overdue' => 1],
-                    'icon' => 'clock',
-                    'active' => ['clients.index'],
-                    'query' => ['overdue'],
                     'badge' => 'overdue',
-                    'urgent' => true,
+                    'tabs' => [
+                        [
+                            'label' => 'Daftar klien',
+                            'route' => 'clients.index',
+                            'icon' => 'users',
+                            'active' => ['clients.*'],
+                            'exclude_query' => ['overdue'],
+                        ],
+                        [
+                            'label' => 'Follow-up terlambat',
+                            'route' => 'clients.index',
+                            'icon' => 'clock',
+                            'active' => ['clients.index'],
+                            'params' => ['overdue' => 1],
+                            'query' => ['overdue'],
+                        ],
+                    ],
                 ],
                 [
                     'label' => 'Penawaran',
@@ -90,19 +89,23 @@ return [
                 ],
                 [
                     'label' => 'Relasi',
-                    'route' => 'relations.index',
                     'icon' => 'link',
-                    'gate' => 'module.relations',
-                    'active' => ['relations.*'],
-                    'badge' => 'relations',
-                ],
-                [
-                    'label' => 'Komisi referral',
-                    'route' => 'referrals.index',
-                    'icon' => 'trending-up',
-                    'gate' => 'module.referrals',
-                    'active' => ['referrals.*'],
-                    'badge' => 'referrals',
+                    'tabs' => [
+                        [
+                            'label' => 'Daftar relasi',
+                            'route' => 'relations.index',
+                            'icon' => 'link',
+                            'active' => ['relations.*'],
+                            'gate' => 'module.relations',
+                        ],
+                        [
+                            'label' => 'Komisi referral',
+                            'route' => 'referrals.index',
+                            'icon' => 'trending-up',
+                            'active' => ['referrals.*'],
+                            'gate' => 'module.referrals',
+                        ],
+                    ],
                 ],
             ],
         ],
@@ -123,29 +126,33 @@ return [
                     'icon' => 'folder',
                     'active' => ['projects.*', 'tasks.*', 'milestones.*', 'revisions.*'],
                     'exclude' => ['projects.kanban.all'],
-                    'badge' => 'projects',
                 ],
                 [
                     'label' => 'Papan tugas',
-                    'route' => 'projects.kanban.all',
                     'icon' => 'columns',
-                    'active' => ['projects.kanban.all'],
-                ],
-                [
-                    'label' => 'Kalender Tim',
-                    'route' => 'team.calendar',
-                    'icon' => 'calendar',
-                    'active' => ['team.calendar'],
-                    'roles' => [User::ROLE_DIRECTOR, User::ROLE_SUPERADMIN],
-                    'tour' => 'team-calendar-nav',
+                    'tabs' => [
+                        [
+                            'label' => 'Papan tugas',
+                            'route' => 'projects.kanban.all',
+                            'icon' => 'columns',
+                            'active' => ['projects.kanban.all'],
+                        ],
+                        [
+                            'label' => 'Kalender tim',
+                            'route' => 'team.calendar',
+                            'icon' => 'calendar',
+                            'active' => ['team.calendar'],
+                            'roles' => [User::ROLE_DIRECTOR, User::ROLE_SUPERADMIN],
+                            'tour' => 'team-calendar-nav',
+                        ],
+                    ],
                 ],
                 [
                     'label' => 'Dokumen',
                     'route' => 'archive.index',
                     'icon' => 'archive',
-                    'gate' => 'module.archive',
                     'active' => ['archive.*'],
-                    'badge' => 'documents',
+                    'gate' => 'module.archive',
                 ],
             ],
         ],
@@ -167,72 +174,100 @@ return [
                     'active' => ['finance.index'],
                 ],
                 [
-                    'label' => 'Rekening & kas',
-                    'route' => 'finance.accounts.index',
-                    'icon' => 'landmark',
-                    'active' => ['finance.accounts.*'],
-                ],
-                [
-                    'label' => 'Tagihan klien',
+                    'label' => 'Uang masuk',
                     'route' => 'finance.invoices.index',
                     'icon' => 'receipt',
                     'active' => ['finance.invoices.*'],
-                    'section' => 'Uang masuk & keluar',
                 ],
                 [
-                    'label' => 'Tagihan vendor',
-                    'route' => 'finance.bills.index',
-                    'icon' => 'repeat',
-                    'active' => ['finance.bills.*', 'finance.recurring.*'],
-                ],
-                [
-                    'label' => 'Pengajuan biaya',
-                    'route' => 'finance.claims.index',
-                    'icon' => 'clipboard',
-                    'active' => ['finance.claims.*'],
-                ],
-                [
-                    'label' => 'Penggajian',
-                    'route' => 'finance.payroll.index',
+                    'label' => 'Uang keluar',
                     'icon' => 'banknote',
-                    'active' => ['finance.payroll.*'],
+                    'tabs' => [
+                        [
+                            'label' => 'Tagihan vendor',
+                            'route' => 'finance.bills.index',
+                            'icon' => 'receipt',
+                            'active' => ['finance.bills.*'],
+                        ],
+                        [
+                            'label' => 'Biaya rutin',
+                            'route' => 'finance.recurring.index',
+                            'icon' => 'repeat',
+                            'active' => ['finance.recurring.*'],
+                        ],
+                        [
+                            'label' => 'Pengajuan tim',
+                            'route' => 'finance.claims.index',
+                            'icon' => 'clipboard',
+                            'active' => ['finance.claims.*'],
+                        ],
+                        [
+                            'label' => 'Penggajian',
+                            'route' => 'finance.payroll.index',
+                            'icon' => 'banknote',
+                            'active' => ['finance.payroll.*'],
+                        ],
+                    ],
                 ],
                 [
                     'label' => 'Transaksi',
-                    'route' => 'finance.transactions.index',
                     'icon' => 'list-checks',
-                    'active' => ['finance.transactions.*'],
+                    'tabs' => [
+                        [
+                            'label' => 'Transaksi',
+                            'route' => 'finance.transactions.index',
+                            'icon' => 'list-checks',
+                            'active' => ['finance.transactions.*'],
+                        ],
+                        [
+                            'label' => 'Rekening & kas',
+                            'route' => 'finance.accounts.index',
+                            'icon' => 'landmark',
+                            'active' => ['finance.accounts.*'],
+                        ],
+                        [
+                            'label' => 'Cadangan',
+                            'route' => 'finance.reserves.index',
+                            'icon' => 'shield',
+                            'active' => ['finance.reserves.*'],
+                        ],
+                        [
+                            'label' => 'Kategori',
+                            'route' => 'finance.categories.index',
+                            'icon' => 'layers',
+                            'active' => ['finance.categories.*'],
+                        ],
+                    ],
                 ],
                 [
                     'label' => 'Laporan',
-                    'route' => 'finance.reports.profit-loss',
-                    'section' => 'Analisis',
                     'icon' => 'chart',
-                    'active' => ['finance.reports.*'],
-                ],
-                [
-                    'label' => 'Anggaran',
-                    'route' => 'finance.budget',
-                    'icon' => 'target',
-                    'active' => ['finance.budget'],
-                ],
-                [
-                    'label' => 'Per proyek',
-                    'route' => 'finance.projects',
-                    'icon' => 'folder',
-                    'active' => ['finance.projects'],
-                ],
-                [
-                    'label' => 'Cadangan',
-                    'route' => 'finance.reserves.index',
-                    'icon' => 'shield',
-                    'active' => ['finance.reserves.*'],
-                ],
-                [
-                    'label' => 'Kategori',
-                    'route' => 'finance.categories.index',
-                    'icon' => 'layers',
-                    'active' => ['finance.categories.*'],
+                    'tabs' => [
+                        [
+                            'label' => 'Laba rugi',
+                            'route' => 'finance.reports.profit-loss',
+                            'icon' => 'chart',
+                            'active' => ['finance.reports.profit-loss'],
+                        ],
+                        [
+                            'label' => 'Arus kas',
+                            'route' => 'finance.reports.cash-flow',
+                            'icon' => 'landmark',
+                            'active' => ['finance.reports.cash-flow'],
+                        ],
+                        [
+                            'label' => 'Per proyek',
+                            'route' => 'finance.projects',
+                            'icon' => 'folder',
+                            'active' => ['finance.projects'],
+                        ],
+                        [
+                            'label' => 'Anggaran',
+                            'route' => 'finance.budget',
+                            'icon' => 'target',
+                            'active' => ['finance.budget'],
+                        ],
+                    ],
                 ],
             ],
         ],
@@ -248,16 +283,22 @@ return [
             'routes' => ['attendances.*', 'leaves.*', 'assets.*', 'contracts.*', 'users.*', 'company.*'],
             'sidebar' => [
                 [
-                    'label' => 'Absensi',
-                    'route' => 'attendances.index',
+                    'label' => 'Kehadiran',
                     'icon' => 'clock',
-                    'active' => ['attendances.*'],
-                ],
-                [
-                    'label' => 'Cuti & izin',
-                    'route' => 'leaves.index',
-                    'icon' => 'sun',
-                    'active' => ['leaves.*'],
+                    'tabs' => [
+                        [
+                            'label' => 'Absensi',
+                            'route' => 'attendances.index',
+                            'icon' => 'clock',
+                            'active' => ['attendances.*'],
+                        ],
+                        [
+                            'label' => 'Cuti & izin',
+                            'route' => 'leaves.index',
+                            'icon' => 'sun',
+                            'active' => ['leaves.*'],
+                        ],
+                    ],
                 ],
                 [
                     'label' => 'Inventaris',
@@ -269,24 +310,28 @@ return [
                     'label' => 'Kontrak',
                     'route' => 'contracts.index',
                     'icon' => 'file-text',
-                    'gate' => 'manage-contracts',
                     'active' => ['contracts.*'],
+                    'gate' => 'manage-contracts',
                 ],
                 [
-                    'label' => 'Pengguna',
-                    'section' => 'Admin',
-                    'gate' => 'module.users',
-                    'route' => 'users.index',
-                    'icon' => 'users',
-                    'active' => ['users.*'],
-                    'badge' => 'users',
-                ],
-                [
-                    'label' => 'Pengaturan',
-                    'route' => 'company.settings',
+                    'label' => 'Tim & pengaturan',
                     'icon' => 'settings',
-                    'gate' => 'manage-company',
-                    'active' => ['company.settings'],
+                    'tabs' => [
+                        [
+                            'label' => 'Pengguna',
+                            'route' => 'users.index',
+                            'icon' => 'users',
+                            'active' => ['users.*'],
+                            'gate' => 'module.users',
+                        ],
+                        [
+                            'label' => 'Pengaturan perusahaan',
+                            'route' => 'company.settings',
+                            'icon' => 'settings',
+                            'active' => ['company.settings'],
+                            'gate' => 'manage-company',
+                        ],
+                    ],
                 ],
             ],
         ],

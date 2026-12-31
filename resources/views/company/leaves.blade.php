@@ -15,9 +15,9 @@
                 @foreach ($pending->concat($upcoming) as $leave)
                     <div class="px-5 py-4" x-data="{ rejecting: false }">
                         <div class="flex flex-wrap items-center gap-3">
-                            <x-avatar :user="$leave->user" size="h-9 w-9" text="text-[11px]" />
+                            <x-avatar :user="$leave->user" size="h-9 w-9" text="text-xs" />
                             <div class="min-w-0 flex-1">
-                                <p class="text-[13px] font-semibold text-ink">{{ $leave->user->name }} · {{ \App\Models\LeaveRequest::TYPES[$leave->type] }} {{ $leave->days }} hari</p>
+                                <p class="text-[13.5px] font-semibold text-ink">{{ $leave->user->name }} · {{ \App\Models\LeaveRequest::TYPES[$leave->type] }} {{ $leave->days }} hari</p>
                                 <p class="mt-0.5 text-xs leading-5 text-muted">{{ $leave->period_label }} · {{ $leave->reason }}</p>
                             </div>
                             <div class="flex w-full items-center gap-2 pl-12 sm:w-auto sm:pl-0">
@@ -50,7 +50,7 @@
     <div class="grid items-start gap-4 lg:grid-cols-12">
         <section class="card p-5 lg:order-last lg:col-span-5">
             <p class="text-xs font-semibold text-muted">Sisa jatah cuti {{ today()->year }}</p>
-            <p class="mt-1 text-[24px] font-bold tabular-nums text-ink">{{ $remaining }} <span class="text-[13px] font-medium text-muted">dari {{ $quota }} hari</span></p>
+            <p class="mt-1 text-[24px] font-bold tabular-nums text-ink">{{ $remaining }} <span class="text-[13.5px] font-medium text-muted">dari {{ $quota }} hari</span></p>
             <form method="POST" action="{{ route('leaves.store') }}" class="mt-5 flex flex-col gap-3.5 border-t border-line-soft pt-5">
                 @csrf
                 <div>
@@ -92,7 +92,7 @@
                         <div class="px-5 py-3.5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-[13px] font-semibold text-ink">{{ \App\Models\LeaveRequest::TYPES[$leave->type] }} {{ $leave->days }} hari</p>
+                                    <p class="text-[13.5px] font-semibold text-ink">{{ \App\Models\LeaveRequest::TYPES[$leave->type] }} {{ $leave->days }} hari</p>
                                     <p class="mt-0.5 text-xs text-muted">{{ $leave->period_label }}</p>
                                 </div>
                                 <x-status-badge type="leave" :status="$leave->status" />

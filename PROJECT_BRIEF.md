@@ -75,7 +75,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Tautan proyek di detail klien dan hitungan proyek klien juga mengikuti visibilitas staff; proyek yang tidak diikuti tidak ditampilkan.
 
 ### Keuangan
-- Modul `/keuangan` dikelompokkan di sidebar: Ringkasan dan Rekening; uang masuk & keluar (Tagihan klien, Tagihan vendor, Pengajuan biaya, Penggajian, Transaksi); analisis (Laporan, Anggaran, Per proyek, Cadangan, Kategori).
+- Modul `/keuangan` punya lima menu: Ringkasan, Uang masuk, Uang keluar (vendor, biaya rutin, pengajuan tim, penggajian), Transaksi (rekening, cadangan, kategori), Laporan (laba rugi, arus kas, per proyek, anggaran).
 - Semua pembayaran (tagihan, vendor, pengajuan, gaji, komisi) menjadi `finance_entries` yang terkunci ke sumbernya. Status sumber dihitung dari entri itu; jangan menyimpan status bayar terpisah.
 - Saldo rekening selalu dihitung (`FinanceAccount::withBalance`), tidak disimpan. Laporan berbasis kas.
 - Entri keuangan memiliki tipe `masuk`, `keluar`, atau `alokasi`; field: kategori, label, nominal, tanggal, catatan, dan `user_id` opsional untuk gaji anggota. Cadangan bisa diinput sebagai persen dari nilai kontrak atau nominal langsung.
@@ -124,16 +124,16 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
   - Server merender atribut awal dari cookie; skrip anti-flash menerapkan localStorage sebelum paint.
   - Cookie tema dikecualikan dari enkripsi di `bootstrap/app.php` agar bisa dibaca server.
 - Palet ungu: primary `#6D3FD6`, hover `#5B2FBD`, active `#4A239E`; rail `#3B2180 → #2A1765`; hero `#382178 → #5B2FBD → #6D3FD6`; dark canvas `#120D20`, surface `#1A142B`.
-- KPI memakai tile solid dengan glyph putih; notifikasi dan kalender berupa popover minimal 320px.
-- Popover notifikasi, kalender, dan pengaturan memakai satu posisi dinamis: menempel pada tombol pemicu, menjaga jarak 16px dari tepi viewport, dan memakai scroll internal bila layar terlalu pendek.
+- Kartu angka tanpa ikon hias; warna hanya untuk arti (hijau masuk, merah terlambat/keluar, kuning alokasi).
 
 ### Shell yang harus dipertahankan
-- Rail kiri 64px berisi modul (Beranda, Penjualan, Proyek, Keuangan, Perusahaan) dan utilitas. Tiap modul punya warna aksen di blok MODULE ACCENTS `app.css`.
-- Sidebar kontekstual 264px.
-- Topbar 64px.
-- Satu drawer mobile di bawah 1024px.
-- Satu sumber aksi submit/cancel di header.
-- Notifikasi tetap minimal, tanpa panel ganda.
+- **Satu navigasi saja:** menu kiri 248px di desktop. Hanya modul aktif yang terbuka; halaman sekerabat menjadi tab di atas isi (`tabs` di `config/modules.php`). Tidak ada rail atau topbar di desktop.
+- Di bawah 1024px: topbar tipis (cari, tambah, lonceng), menu bawah untuk modul, dan satu drawer dari tombol Menu.
+- **Satu tombol utama per halaman.** Aksi jarang (ekspor, impor, ubah, hapus, cetak) masuk menu ⋯ (`x-more-menu`); aksi baris muncul saat baris disorot; saringan memakai `x-filter-bar`.
+- Akun, tema, favorit, panduan, dan keluar ada di satu panel di balik nama pengguna.
+- **Menyenangkan lewat respons, bukan hiasan:** centang tugas langsung bereaksi dan bisa dibatalkan, angka bergerak, halaman berpindah halus (`public/js/feel.js` + blok gerak di `app.css`). Hormati `prefers-reduced-motion`. Tanpa maskot, emoji, atau confetti.
+- Teks label memakai huruf biasa, bukan kapital semua. Isi maksimal 1180px.
+- Satu sumber aksi submit/cancel per form. Notifikasi tetap minimal.
 
 ---
 
@@ -163,12 +163,12 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `resources/views/finance/` — halaman Ringkasan, Transaksi, Per proyek, Cadangan, Kategori, dan form entri.
 - `resources/views/components/finance/` — kartu ringkasan, badge tipe, tabel entri, panel proyek, form entri bersama.
 - `resources/views/projects/finance.blade.php` — wrapper tab keuangan proyek.
-- `config/modules.php` — satu sumber untuk rel, sidebar, tombol Buat, dan pencarian; modul baru cukup ditambah di sini.
+- `config/modules.php` — satu sumber untuk menu, tab, tombol tambah, dan pencarian; modul baru cukup ditambah di sini.
 - `config/tutorial.php` — lima langkah tur singkat.
 - `resources/views/layouts/app.blade.php` — shell, anti-flash tema, Alpine `appShell()`.
-- `resources/views/components/settings-panel.blade.php` — pengaturan tema desktop.
-- `resources/views/components/settings-sheet.blade.php` — pengaturan tema mobile.
-- `resources/views/components/app-rail.blade.php` — rail, notifikasi, kalender, pengaturan.
+- `resources/views/components/sidebar-content.blade.php`, `bottom-nav.blade.php`, `section-tabs.blade.php` — navigasi.
+- `resources/views/components/settings-sheet.blade.php`, `settings-panel.blade.php` — panel akun dan tema.
+- `public/js/feel.js` — centang tugas, batalkan, angka bergerak, saringan otomatis, cegah kirim ganda.
 - `resources/css/app.css` — token tema, komponen, override dark mode.
 - `tailwind.config.js` — mapping warna brand/semantik.
 - `tests/Feature/FinanceModuleTest.php` — akses, masking, CRUD, CSV, cadangan, mocking referral, publik, dan migrasi.
@@ -184,7 +184,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **193 test lulus**.
+- `php artisan test`: **195 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.
@@ -243,4 +243,4 @@ Preview statis lama sudah dihapus. Jangan mengarahkan tunnel ke aplikasi Laravel
 
 ## 9. Ringkasan satu paragraf
 
-Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai shell 64px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 156 test (1048 assertion) lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan. Deployment disiapkan lewat Docker/Render/Oracle, Cloudflare R2 untuk file privat, dan dokumentasi di `DEPLOYMENT.md`.
+Gercep Studio adalah aplikasi internal Laravel 12 + Blade + Alpine + Tailwind untuk mengelola klien, relasi, proyek, tugas, follow-up, komisi referral, laporan mingguan, dan keuangan proyek, dengan halaman progres publik berbagi token. Modul Relasi & Referral menambahkan database jaringan, log interaksi, kode relasi/referral otomatis, pipeline komisi dari klien referral, CSV impor/ekspor, bukti bayar privat, dan slip cetak, tanpa menduplikasi logika komisi atau keuangan. Paket B menambahkan modul `/keuangan` (Ringkasan, Transaksi, Per proyek, Cadangan, Kategori) dan tab keuangan proyek bersama: entri `masuk`/`keluar`/`alokasi` dalam integer rupiah, cadangan persen/nominal, CSV export, migrasi non-destruktif dari `project_finances`, serta akses berbasis `isFinanceTeam()` dan keanggotaan proyek. Paket C membatasi staff ke proyek yang dikelola atau diikuti, sementara Superadmin/Direktur/Admin tetap melihat semua; scope yang sama dipakai di daftar proyek, tugas, dashboard, Kanban, arsip, kalender, pencarian, badge portal/navigasi, detail klien, dan tutorial. Tampilan memakai satu menu kiri 248px, tema Biru default, varian Ungu, dan mode gelap “Ungu hitam”. Verifikasi terakhir: 195 test lulus, `npm run build` sukses, dan QA visual modul Relasi & Referral tanpa temuan. Deployment disiapkan lewat Docker/Render/Oracle, Cloudflare R2 untuk file privat, dan dokumentasi di `DEPLOYMENT.md`.

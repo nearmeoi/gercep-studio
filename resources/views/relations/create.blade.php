@@ -7,13 +7,9 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('relations.index') }}" class="hover:text-subtle">Relasi</a>
-                <span>/</span>
-                <span>Baru</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Tambah relasi</h1>
-            <p class="mt-1 text-[13px] text-muted">Catat kontak baru, konteks perkenalan, dan jadwal follow-up berikutnya.</p>
+            <x-back :href="route('relations.index')" label="Relasi" />
+            <h1 class="page-title">Tambah relasi</h1>
+            <p class="mt-1 text-[13.5px] text-muted">Catat kontak baru, konteks perkenalan, dan jadwal follow-up berikutnya.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('relations.index') }}" class="btn-secondary">Batal</a>

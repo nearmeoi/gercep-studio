@@ -153,7 +153,7 @@
                     <p class="help-text">Tanggal ini muncul di pengingat dashboard saat sudah lewat.</p>
                 </div>
                 <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
-                    <p class="flex items-start gap-1.5 text-[11px] leading-4 text-faint">
+                    <p class="flex items-start gap-1.5 text-xs leading-4 text-faint">
                         <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
                         Data relasi bersifat internal. Gunakan tombol Sapa via WhatsApp untuk membuka percakapan dengan pesan yang sopan.
                     </p>
@@ -166,7 +166,7 @@
                 <div class="flex items-center justify-between gap-3">
                     <div>
                         <p class="text-xs font-semibold text-ink">Kode relasi</p>
-                        <p class="mt-0.5 text-[11px] text-muted">Dibuat otomatis saat relasi disimpan.</p>
+                        <p class="mt-0.5 text-xs text-muted">Dibuat otomatis saat relasi disimpan.</p>
                     </div>
                     <span class="badge badge-gray">{{ $relation->relation_code }}</span>
                 </div>

@@ -37,7 +37,7 @@
         })();
     </script>
     <link rel="preload" href="{{ asset('fonts/PlusJakartaSans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
     @stack('head')
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
 </head>

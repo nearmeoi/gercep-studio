@@ -29,10 +29,9 @@
                     @if ($showProject)
                         <th class="{{ $columnClass }} px-4 py-2.5">Proyek</th>
                     @endif
-                    <th class="{{ $columnClass }} px-4 py-2.5">Jenis</th>
                     <th class="px-4 py-2.5 text-right">Nominal</th>
                     @if ($canManage)
-                        <th class="sticky-action px-2 py-2.5 text-right md:px-4">Aksi</th>
+                        <th class="sticky-action hidden px-4 py-2.5 text-right md:table-cell"><span class="sr-only">Aksi</span></th>
                     @endif
                 </tr>
             </thead>
@@ -41,6 +40,14 @@
                     @php
                         $source = $canManage ? $entry->source() : null;
                         $visible = $entry->nominalVisibleTo($viewer);
+                        $meta = collect([
+                            $entry->category_name,
+                            $entry->account?->name,
+                            $entry->isSalary() ? ($entry->user?->name ?? 'Anggota') : null,
+                            $entry->percentage !== null
+                                ? rtrim(rtrim(number_format((float) $entry->percentage, 2, ',', '.'), '0'), ',').'% kontrak'
+                                : null,
+                        ])->filter()->implode(' · ');
                         $nominalClass = $entry->isIncome()
                             ? 'text-[var(--success-text)]'
                             : ($entry->isAllocation() ? 'text-[var(--warning-text)]' : 'text-[var(--danger-text)]');
@@ -50,24 +57,13 @@
                             {{ $entry->entry_date?->translatedFormat('d M Y') }}
                         </td>
                         <td class="px-4 py-3">
-                            <p class="text-[12.5px] font-semibold leading-5 text-ink">{{ $entry->label }}</p>
-                            <p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
-                                <span class="md:hidden">{{ $entry->entry_date?->translatedFormat('d M Y') }}</span>
-                                <span><span class="text-faint md:hidden">· </span>{{ $entry->category_name }}</span>
-                                @if ($entry->account)
-                                    <span>· {{ $entry->account->name }}</span>
-                                @endif
-                                @if ($entry->isSalary())
-                                    <span class="text-faint">·</span>
-                                    <span class="inline-flex items-center gap-1">
-                                        <x-icon name="user" class="h-3 w-3 text-faint" />
-                                        {{ $entry->user?->name ?? 'Anggota' }}
-                                    </span>
-                                @endif
-                                @if ($entry->percentage !== null)
-                                    <span class="text-faint">·</span>
-                                    <span>{{ rtrim(rtrim(number_format((float) $entry->percentage, 2, ',', '.'), '0'), ',') }}% kontrak</span>
-                                @endif
+                            @if ($canManage)
+                                <a href="{{ $source['url'] ?? route('finance.transactions.edit', $entry) }}" class="text-[13.5px] font-semibold leading-5 text-ink hover:text-brand-600">{{ $entry->label }}</a>
+                            @else
+                                <p class="text-[13.5px] font-semibold leading-5 text-ink">{{ $entry->label }}</p>
+                            @endif
+                            <p class="mt-0.5 text-xs leading-5 text-muted">
+                                <span class="md:hidden">{{ $entry->entry_date?->translatedFormat('d M Y') }} · </span>{{ $meta }}
                             </p>
                             @if ($showProject && $entry->project)
                                 <p class="mt-0.5 text-xs text-muted {{ $inlineClass }}">{{ $entry->project->name }}</p>
@@ -83,14 +79,11 @@
                                         {{ $entry->project->name }}
                                     </a>
                                 @else
-                                    <span class="badge">Non-proyek</span>
+                                    <span class="text-faint">Non-proyek</span>
                                 @endif
                             </td>
                         @endif
-                        <td class="{{ $columnClass }} px-4 py-3">
-                            <x-finance.type-badge :type="$entry->type" />
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 text-right text-[12.5px] font-semibold tabular-nums {{ $visible ? $nominalClass : 'text-faint' }}">
+                        <td class="whitespace-nowrap px-4 py-3 text-right text-[13.5px] font-semibold tabular-nums {{ $visible ? $nominalClass : 'text-faint' }}">
                             @if ($visible)
                                 {{ $entry->isIncome() ? '+' : ($entry->isAllocation() ? '' : '−') }} {{ \App\Support\Rupiah::format($entry->nominal) }}
                             @else
@@ -101,7 +94,7 @@
                             @endif
                         </td>
                         @if ($canManage)
-                            <td class="sticky-action px-2 py-3 md:px-4">
+                            <td class="sticky-action hidden px-4 py-3 md:table-cell">
                                 <div class="flex items-center justify-end gap-1">
                                     @if ($entry->proof_path)
                                         <a href="{{ route('finance.transactions.proof', $entry) }}" class="icon-btn hidden sm:inline-flex" title="Unduh bukti" aria-label="Unduh bukti {{ $entry->label }}">

@@ -9,15 +9,9 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('projects.index') }}" class="hover:text-subtle">Proyek</a>
-                <span>/</span>
-                <a href="{{ route('projects.show', $project) }}" class="max-w-[200px] truncate hover:text-subtle">{{ $project->name }}</a>
-                <span>/</span>
-                <span class="max-w-[160px] truncate">Edit tugas</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Edit tugas</h1>
-            <p class="mt-1 text-[13px] text-muted">{{ $project->name }} · perbarui detail, PIC, atau status pekerjaan.</p>
+            <x-back :href="route('projects.show', $project)" :label="$project->name" />
+            <h1 class="page-title">Edit tugas</h1>
+            <p class="mt-1 text-[13.5px] text-muted">{{ $project->name }} · perbarui detail, PIC, atau status pekerjaan.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('projects.show', $project) }}#fase-{{ $task->phase }}" class="btn-secondary">Batal</a>

@@ -54,6 +54,13 @@ class CompanyModuleTest extends TestCase
         $this->travelTo(Carbon::parse('2026-06-11 09:00'));
         $this->post(route('attendances.store'), ['place' => 'kantor'])->assertSessionHas('success');
         $this->assertSame(2, Attendance::query()->count());
+
+        // Absen pulang yang tidak sengaja tertekan bisa dibatalkan di hari yang sama.
+        $this->patch(route('attendances.reopen'))->assertSessionHas('error');
+        $this->patch(route('attendances.checkout'))->assertSessionHas('success');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Lanjut kerja');
+        $this->patch(route('attendances.reopen'))->assertSessionHas('success');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Selesai kerja');
     }
 
     public function test_forgotten_checkout_does_not_block_the_next_day(): void

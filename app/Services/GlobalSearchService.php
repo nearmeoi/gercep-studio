@@ -140,7 +140,7 @@ class GlobalSearchService
                 $module['icon'],
             );
 
-            foreach ($registry->sidebarItems($module, $user, request()) as $sidebar) {
+            foreach ($registry->pages($module, $user, request()) as $sidebar) {
                 if ($sidebar['route'] === $module['route'] && $sidebar['params'] === []) {
                     continue;
                 }

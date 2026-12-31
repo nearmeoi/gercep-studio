@@ -20,18 +20,13 @@
                         <p class="mt-0.5 text-xs text-muted">
                             {{ $summary['entries_count'] }} transaksi tercatat.
                             @if (! $canManage)
-                                Tampilan baca-saja untuk anggota proyek.
+                                Hanya tim keuangan yang bisa mengubah.
                             @endif
                         </p>
                     </div>
                     <div class="flex items-center gap-2">
                         @if ($canManage)
-                            <a href="{{ route('finance.transactions.index', ['project_id' => $project->id]) }}" class="btn-secondary btn-sm">
-                                <x-icon name="arrow-up-right" class="h-3.5 w-3.5" />
-                                Kelola di modul
-                            </a>
-                        @else
-                            <span class="badge"><x-icon name="eye" class="h-3 w-3" />Baca saja</span>
+                            <a href="{{ route('finance.transactions.index', ['project_id' => $project->id]) }}" class="text-[13.5px] font-semibold text-brand-600 hover:text-brand-700">Semua transaksi</a>
                         @endif
                     </div>
                 </div>
@@ -46,16 +41,8 @@
             </section>
 
             @if ($canManage)
-                <section class="card p-5">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h2 class="card-title">Tambah transaksi proyek</h2>
-                            <p class="mt-0.5 text-xs text-muted">Catat pembayaran klien, pengeluaran, atau cadangan khusus proyek ini.</p>
-                        </div>
-                        <span class="badge">{{ $project->name }}</span>
-                    </div>
-
-                    <div class="mt-5">
+                <x-fold title="Tambah transaksi proyek" :open="$errors->any() && ! $errors->hasAny(['nilai_kontrak', 'finance_notes', 'title'])">
+                    <div>
                         @include('finance._entry-form', [
                             'entry' => new \App\Models\FinanceEntry(['type' => \App\Models\FinanceEntry::TYPE_MASUK, 'entry_date' => today(), 'project_id' => $project->id]),
                             'action' => route('projects.finance.entries.store', $project),
@@ -66,7 +53,7 @@
                             'lockedProject' => $project,
                         ])
                     </div>
-                </section>
+                </x-fold>
             @endif
         </div>
 
@@ -86,11 +73,8 @@
                     @endif
                 </section>
 
-                <section class="card p-5">
-                    <h2 class="card-title">Pengaturan kontrak</h2>
-                    <p class="mt-0.5 text-xs text-muted">Nilai kontrak menjadi dasar sisa tagihan dan persentase cadangan.</p>
-
-                    <form method="POST" action="{{ route('projects.finance.update', $project) }}" class="mt-4 space-y-4">
+                <x-fold title="Pengaturan kontrak" :open="$errors->hasAny(['nilai_kontrak', 'finance_notes'])">
+                    <form method="POST" action="{{ route('projects.finance.update', $project) }}" class="space-y-4">
                         @csrf
                         @method('PUT')
 
@@ -118,12 +102,12 @@
                             <x-field-error name="finance_notes" />
                         </div>
 
-                        <button type="submit" class="btn-primary w-full">
+                        <button type="submit" class="btn-secondary w-full">
                             <x-icon name="check" class="h-4 w-4" />
                             Simpan pengaturan
                         </button>
                     </form>
-                </section>
+                </x-fold>
             @elseif ($project->finance_notes)
                 <section class="card p-5">
                     <h2 class="card-title">Catatan keuangan</h2>
@@ -134,7 +118,7 @@
             <section class="card p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Komisi referral</p>
+                        <p class="text-xs font-medium text-muted">Komisi referral</p>
                         <p class="mt-1 text-xs text-muted">Dihitung otomatis dari data referral klien.</p>
                     </div>
                     <x-icon name="sparkles" class="h-4 w-4 text-faint" />
@@ -150,7 +134,7 @@
                     </p>
                     <span class="badge mt-2">{{ $project->client?->commission_status_label ?? 'Belum dibayar' }}</span>
                 @else
-                    <p class="mt-3 text-[12px] text-muted">Proyek ini bukan proyek referral, sehingga tidak ada komisi terhitung.</p>
+                    <p class="mt-3 text-[13px] text-muted">Proyek ini bukan proyek referral, sehingga tidak ada komisi terhitung.</p>
                 @endif
             </section>
 

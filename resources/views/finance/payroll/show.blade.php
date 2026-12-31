@@ -20,7 +20,7 @@
     @if ($run->isDraft() && $manualCount > 0)
         <div class="card flex items-start gap-3 p-4">
             <span class="badge badge-amber h-9 w-9 shrink-0 justify-center px-0"><x-icon name="alert-triangle" class="h-4 w-4" /></span>
-            <p class="text-[13px] leading-5 text-subtle"><span class="font-semibold text-ink">Sudah ada {{ $manualCount }} transaksi gaji manual bulan ini</span>, senilai {{ \App\Support\Rupiah::format($manualTotal) }}. Pastikan anggota yang sama tidak dibayar dua kali.</p>
+            <p class="text-[13.5px] leading-5 text-subtle"><span class="font-semibold text-ink">Sudah ada {{ $manualCount }} transaksi gaji manual bulan ini</span>, senilai {{ \App\Support\Rupiah::format($manualTotal) }}. Pastikan anggota yang sama tidak dibayar dua kali.</p>
         </div>
     @endif
 
@@ -34,7 +34,7 @@
                         @foreach ($run->items as $item)
                             <div class="px-5 py-4" x-data="{ base: {{ $item->base_salary }}, allowance: {{ $item->allowance }}, bonus: {{ $item->bonus }}, deduction: {{ $item->deduction }}, get net() { return Math.max(0, (+this.base || 0) + (+this.allowance || 0) + (+this.bonus || 0) - (+this.deduction || 0)); } }">
                                 <div class="flex items-center justify-between gap-3">
-                                    <p class="min-w-0 truncate text-[13px] font-semibold text-ink">{{ $item->user->name }}</p>
+                                    <p class="min-w-0 truncate text-[13.5px] font-semibold text-ink">{{ $item->user->name }}</p>
                                     <p class="shrink-0 text-[14px] font-bold tabular-nums text-ink" x-text="'Rp ' + new Intl.NumberFormat('id-ID').format(net)">{{ \App\Support\Rupiah::format($item->net) }}</p>
                                 </div>
                                 <div class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -68,10 +68,10 @@
                         <a href="{{ route('payslips.show', $item) }}" class="flex items-center gap-3 px-5 py-3.5 transition hover:bg-surface-muted">
                             <x-avatar :user="$item->user" size="h-8 w-8" text="text-[10px]" />
                             <div class="min-w-0 flex-1">
-                                <p class="truncate text-[13px] font-semibold text-ink">{{ $item->user->name }}</p>
+                                <p class="truncate text-[13.5px] font-semibold text-ink">{{ $item->user->name }}</p>
                                 <p class="truncate text-xs text-muted">{{ $item->notes ?: 'Buka slip' }}</p>
                             </div>
-                            <p class="shrink-0 text-[13px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($item->net) }}</p>
+                            <p class="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($item->net) }}</p>
                             <x-icon name="chevron-right" class="h-3.5 w-3.5 text-faint" />
                         </a>
                     @endforeach

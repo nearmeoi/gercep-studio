@@ -27,7 +27,7 @@
             <section class="card overflow-hidden">
                 <h2 class="card-title border-b border-line-soft px-5 py-4">Pembayaran</h2>
                 @if ($invoice->payments->isEmpty())
-                    <p class="px-5 py-5 text-[13px] text-muted">{{ $invoice->isDraft() ? 'Tandai tagihan terkirim dulu, baru pembayarannya bisa dicatat.' : 'Belum ada pembayaran.' }}</p>
+                    <p class="px-5 py-5 text-[13.5px] text-muted">{{ $invoice->isDraft() ? 'Tandai tagihan terkirim dulu, baru pembayarannya bisa dicatat.' : 'Belum ada pembayaran.' }}</p>
                 @else
                     <x-finance.payment-rows :payments="$invoice->payments" />
                 @endif
@@ -62,7 +62,7 @@
                     'Rekening tujuan' => $invoice->account?->name,
                 ]" />
                 @if ($invoice->notes)
-                    <p class="mt-4 whitespace-pre-line border-t border-line-soft pt-4 text-[13px] leading-5 text-muted">{{ $invoice->notes }}</p>
+                    <p class="mt-4 whitespace-pre-line border-t border-line-soft pt-4 text-[13.5px] leading-5 text-muted">{{ $invoice->notes }}</p>
                 @endif
             </section>
 

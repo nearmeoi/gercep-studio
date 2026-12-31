@@ -6,22 +6,17 @@
 @section('content')
 <div class="space-y-5">
     <div>
-        <div class="flex items-center gap-2 text-xs font-medium text-faint">
-            <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
-            <span>/</span>
-            <a href="{{ route('finance.transactions.index') }}" class="hover:text-subtle">Keuangan</a>
-            <span>/</span>
-            <span>{{ $entry->exists ? 'Ubah transaksi' : 'Transaksi baru' }}</span>
-        </div>
-        <div class="mt-2 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <x-back :href="route('finance.transactions.index')" label="Transaksi" />
+        <div class="flex items-start justify-between gap-3">
             <div>
-                <h1 class="text-[26px] font-semibold tracking-[-0.03em] text-ink">{{ $entry->exists ? 'Ubah transaksi' : 'Transaksi baru' }}</h1>
-                <p class="mt-1 max-w-2xl text-[13px] text-muted">Catat dana masuk, pengeluaran, atau alokasi cadangan. Nominal disimpan sebagai rupiah bulat.</p>
+                <h1 class="page-title">{{ $entry->exists ? 'Ubah transaksi' : 'Transaksi baru' }}</h1>
+                <p class="mt-1 max-w-2xl text-[13.5px] text-muted">Catat dana masuk, pengeluaran, atau alokasi cadangan. Nominal disimpan sebagai rupiah bulat.</p>
             </div>
-            <a href="{{ route('finance.transactions.index') }}" class="btn-secondary self-start lg:self-auto">
-                <x-icon name="arrow-left" class="h-4 w-4" />
-                Kembali ke transaksi
-            </a>
+            @if ($entry->exists)
+                <x-more-menu>
+                    <x-confirm-form :action="route('finance.transactions.destroy', $entry)" title="Hapus transaksi ini?" :description="'Transaksi '.$entry->label.' akan dihapus dari catatan keuangan.'" label="Hapus transaksi" class="menu-item text-[var(--danger-text)]" style="display: flex" />
+                </x-more-menu>
+            @endif
         </div>
     </div>
 

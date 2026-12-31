@@ -82,8 +82,13 @@
         })();
     </script>
     <link rel="preload" href="{{ asset('fonts/PlusJakartaSans-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ @filemtime(public_path('css/app.css')) }}">
     @stack('head')
+    {{-- Muat halaman tujuan sejak jari menekan tautan, supaya perpindahan terasa langsung. --}}
+    <script type="speculationrules">
+        {"prefetch":[{"source":"document","eagerness":"conservative","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*export*","/*unduh*","/*template*","/*bukti*","/*slip*","/*cetak*"]}},{"not":{"selector_matches":"[target=_blank],[data-no-prefetch]"}}]}}]}
+    </script>
+    <script defer src="{{ asset('js/feel.js') }}?v={{ @filemtime(public_path('js/feel.js')) }}"></script>
     <script defer src="{{ asset('js/alpine.min.js') }}"></script>
 </head>
 <body
@@ -96,7 +101,7 @@
     @tour-close-drawer.window="closeMobileNav(false)"
     @tour-open-settings.window="openSettings()"
     @tour-close-settings.window="closeSettings(false)"
-    @tour-expand-sidebar.window="sidebarCollapsed = false"
+    @toast.window="showFavoriteToast($event.detail)"
     @keydown.window="
         if (($event.metaKey || $event.ctrlKey) && $event.key.toLowerCase() === 'k') {
             $event.preventDefault();
@@ -108,25 +113,24 @@
         else if (settingsOpen) closeSettings();
         else if (mobileNav) closeMobileNav();
         notificationsOpen = false;
-        scheduleOpen = false;
+        quickCreate = false;
     "
 >
-    <x-app-rail />
     <x-app-sidebar />
     <x-global-search />
+    <x-notifications />
     <x-settings-sheet />
 
-    <div
-        class="app-main-wrap min-h-screen transition-[padding-left] duration-200 lg:pl-[var(--sidebar-offset)]"
-        style="--sidebar-offset: 328px"
-        :style="`--sidebar-offset: ${sidebarCollapsed ? '64px' : '328px'}`"
-    >
+    <div class="app-main-wrap min-h-screen lg:pl-[248px]">
         <x-topbar />
 
-        <main class="app-main mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+        <main class="app-main mx-auto w-full max-w-[1180px] px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-16 lg:pt-9">
+            <x-section-tabs />
             @yield('content')
         </main>
     </div>
+
+    <x-bottom-nav />
 
     <x-toast />
     <x-celebrate />
@@ -145,10 +149,8 @@
         aria-live="polite"
     >
         <div class="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-xl border border-line bg-white p-3.5 shadow-pop">
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-amber-500">
-                <x-icon name="star" class="h-4 w-4 fill-current" />
-            </span>
-            <p class="pt-0.5 text-[12.5px] font-medium leading-5 text-ink" x-text="favoriteToast"></p>
+            <x-icon name="sparkles" class="mt-0.5 h-4 w-4 shrink-0 text-brand-500" />
+            <p class="pt-0.5 text-[13.5px] font-medium leading-5 text-ink" x-text="favoriteToast"></p>
         </div>
     </div>
 
@@ -183,24 +185,24 @@
 
             <div class="mt-5 space-y-3">
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="users" class="h-4 w-4 text-faint" /> Client Tracker</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Catat lead, ubah status pipeline, dan simpan follow-up. Tanggal follow-up berikutnya otomatis masuk ke pengingat di Beranda.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="users" class="h-4 w-4 text-faint" /> Client Tracker</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Catat lead, ubah status pipeline, dan simpan follow-up. Tanggal follow-up berikutnya otomatis masuk ke pengingat di Beranda.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="folder" class="h-4 w-4 text-faint" /> Project Management</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Tugas dikelompokkan per fase. Progres proyek dihitung otomatis dari jumlah tugas yang berstatus Done. Laporan mingguan juga dibuat otomatis.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="folder" class="h-4 w-4 text-faint" /> Project Management</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Tugas dikelompokkan per fase. Progres proyek dihitung otomatis dari jumlah tugas yang berstatus Done. Laporan mingguan juga dibuat otomatis.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="link" class="h-4 w-4 text-faint" /> Relasi &amp; Referral</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi dihitung otomatis dari nilai kontrak tiap proyek.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="link" class="h-4 w-4 text-faint" /> Relasi &amp; Referral</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Simpan jaringan kontak, catat interaksi, dan pantau pipeline referral. Komisi dihitung otomatis dari nilai kontrak tiap proyek.</p>
                 </div>
                 <div class="rounded-xl border border-line p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, tahap, daftar tugas, dan laporan mingguan — tanpa data internal.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="globe" class="h-4 w-4 text-faint" /> Tautan publik</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Aktifkan tautan publik dari halaman proyek. Klien hanya melihat progres, tahap, daftar tugas, dan laporan mingguan — tanpa data internal.</p>
                 </div>
                 <div class="rounded-xl border border-line bg-[#FAFBFC] p-3.5">
-                    <p class="flex items-center gap-2 text-[12.5px] font-semibold text-ink"><x-icon name="lock" class="h-4 w-4 text-faint" /> Akses</p>
-                    <p class="mt-1 text-[12px] leading-5 text-muted">Staff dapat membuat dan mengubah klien, proyek, dan tugas. Superadmin dan Direktur/Admin dapat mengelola pengguna; hanya Superadmin yang dapat mengelola akun Superadmin.</p>
+                    <p class="flex items-center gap-2 text-[13.5px] font-semibold text-ink"><x-icon name="lock" class="h-4 w-4 text-faint" /> Akses</p>
+                    <p class="mt-1 text-[13px] leading-5 text-muted">Staff dapat membuat dan mengubah klien, proyek, dan tugas. Superadmin dan Direktur/Admin dapat mengelola pengguna; hanya Superadmin yang dapat mengelola akun Superadmin.</p>
                 </div>
             </div>
 
@@ -215,9 +217,7 @@
             return {
                 mobileNav: false,
                 quickCreate: false,
-                userMenu: false,
                 help: false,
-                sidebarCollapsed: false,
                 globalSearch: false,
                 searchQuery: '',
                 searchEndpoint: @js(route('search')),
@@ -239,7 +239,6 @@
                 favoriteToast: '',
                 favoriteToastTimer: null,
                 notificationsOpen: false,
-                scheduleOpen: false,
                 settingsOpen: false,
                 mobileNavTrigger: null,
                 globalSearchTrigger: null,
@@ -283,20 +282,6 @@
                         }
 
                         this.applyAppearance(theme, mode, false);
-                    });
-
-                    window.addEventListener('resize', () => {
-                        if (this.notificationsOpen) {
-                            this.positionRailPanel(this.$refs.notificationsPanel, this.$refs.notificationsButton);
-                        }
-
-                        if (this.scheduleOpen) {
-                            this.positionRailPanel(this.$refs.calendarPanel, this.$refs.calendarButton);
-                        }
-
-                        if (this.settingsOpen && this.$refs.settingsPanel?.getClientRects().length) {
-                            this.positionRailPanel(this.$refs.settingsPanel, this.$refs.settingsButton);
-                        }
                     });
 
                     this.$watch('searchQuery', (value) => this.queueSearch(value));
@@ -367,9 +352,7 @@
                     this.settingsOpen = false;
                     this.mobileNav = false;
                     this.quickCreate = false;
-                    this.userMenu = false;
                     this.notificationsOpen = false;
-                    this.scheduleOpen = false;
                     clearTimeout(this.searchTimer);
                     this.searchAbort?.abort();
                     this.searchRequestId++;
@@ -556,65 +539,14 @@
                     }
                 },
 
-                positionRailPanel(panel, trigger) {
-                    if (!panel || !trigger) {
-                        return;
-                    }
-
-                    // On the very first open Alpine may not have switched x-show on yet.
-                    // Force a measurable box without flashing it, then keep the panel
-                    // anchored to its trigger and clamped inside the viewport.
-                    const hidden = panel.getClientRects().length === 0;
-
-                    if (hidden) {
-                        panel.style.visibility = 'hidden';
-                        panel.style.display = 'block';
-                    }
-
-                    const padding = 16;
-                    const viewport = window.innerHeight;
-                    const triggerRect = trigger.getBoundingClientRect();
-                    const panelRect = panel.parentElement.getBoundingClientRect();
-
-                    panel.style.top = 'auto';
-                    panel.style.bottom = 'auto';
-                    panel.style.maxHeight = 'none';
-                    panel.style.overflowY = '';
-
-                    const naturalHeight = panel.offsetHeight;
-                    const available = viewport - padding * 2;
-                    const height = Math.min(naturalHeight, available);
-
-                    if (naturalHeight > available) {
-                        panel.style.maxHeight = `${available}px`;
-                        panel.style.overflowY = 'auto';
-                    } else {
-                        panel.style.maxHeight = '';
-                    }
-
-                    const top = Math.max(padding, Math.min(triggerRect.top, viewport - height - padding));
-                    panel.style.top = `${top - panelRect.top}px`;
-
-                    if (hidden) {
-                        panel.style.visibility = '';
-                        panel.style.display = '';
-                    }
-                },
-
                 openSettings(trigger = null) {
                     this.settingsTrigger = trigger || document.activeElement;
                     this.settingsOpen = true;
 
                     this.$nextTick(() => {
-                        const mobilePanel = this.$refs.mobileSettingsPanel;
+                        const panel = this.$refs.settingsPanel;
 
-                        if (!mobilePanel || mobilePanel.getClientRects().length === 0) {
-                            return;
-                        }
-
-                        const first = this.focusable(mobilePanel)[0];
-
-                        (first || mobilePanel)?.focus?.();
+                        (this.focusable(panel)[0] || panel)?.focus?.();
                     });
                 },
 

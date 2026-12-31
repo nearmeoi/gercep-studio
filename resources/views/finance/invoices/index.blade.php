@@ -25,10 +25,10 @@
                 @foreach ($readyMilestones as $milestone)
                     <div class="flex flex-wrap items-center gap-3 px-5 py-3">
                         <div class="min-w-0 flex-1">
-                            <p class="text-[13px] font-semibold text-ink">{{ $milestone->title }}</p>
+                            <p class="text-[13.5px] font-semibold text-ink">{{ $milestone->title }}</p>
                             <p class="text-xs text-muted">{{ $milestone->project->name }} · disetujui {{ $milestone->approved_at->translatedFormat('d M Y') }}</p>
                         </div>
-                        <p class="text-[13px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($milestone->amount) }}</p>
+                        <p class="text-[13.5px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($milestone->amount) }}</p>
                         <a href="{{ route('finance.invoices.create', ['milestone_id' => $milestone->id]) }}" class="btn-secondary btn-sm">Buat tagihan</a>
                     </div>
                 @endforeach

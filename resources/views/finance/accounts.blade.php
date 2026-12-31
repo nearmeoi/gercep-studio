@@ -66,7 +66,7 @@
             <div class="flex items-start gap-3">
                 <span class="badge badge-amber h-9 w-9 shrink-0 justify-center px-0"><x-icon name="alert-circle" class="h-4 w-4" /></span>
                 <div>
-                    <p class="text-[13px] font-semibold text-ink">{{ $unassignedCount }} transaksi belum dipasangkan ke rekening</p>
+                    <p class="text-[13.5px] font-semibold text-ink">{{ $unassignedCount }} transaksi belum dipasangkan ke rekening</p>
                     <p class="mt-0.5 max-w-xl text-xs leading-5 text-muted">
                         Selisihnya {{ \App\Support\Rupiah::format($unassignedNet) }} dan belum masuk ke saldo mana pun. Bila saldo awal rekening sudah memperhitungkan transaksi ini, biarkan saja agar tidak terhitung dua kali.
                         <a href="{{ route('finance.transactions.index', ['account_id' => 'none']) }}" class="font-semibold text-brand-600 hover:text-brand-700">Lihat transaksinya</a>
@@ -103,7 +103,7 @@
                     <div class="flex items-start gap-3">
                         <span class="icon-tile"><x-icon :name="$account->icon" class="h-5 w-5" /></span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-[13px] font-semibold text-ink">{{ $account->name }}</p>
+                            <p class="truncate text-[13.5px] font-semibold text-ink">{{ $account->name }}</p>
                             <p class="truncate text-xs text-muted">{{ $account->detail }}</p>
                         </div>
                         @unless ($account->is_active)
@@ -119,7 +119,7 @@
                             @csrf
                             @method('PUT')
                             @include('finance._account-fields', ['account' => $account, 'bag' => 'account'.$account->id, 'stacked' => true])
-                            <label class="mt-3 flex items-center gap-2 text-[13px] text-subtle">
+                            <label class="mt-3 flex items-center gap-2 text-[13.5px] text-subtle">
                                 <input type="checkbox" name="is_active" value="1" @checked($account->is_active) class="h-4 w-4 rounded border-line-strong text-brand-500 focus:ring-brand-300">
                                 Aktif dan muncul di pilihan
                             </label>
@@ -139,12 +139,12 @@
                 @foreach ($transfers as $transfer)
                     <div class="flex items-center gap-3 px-5 py-3">
                         <div class="min-w-0 flex-1">
-                            <p class="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold text-ink">
+                            <p class="flex flex-wrap items-center gap-1.5 text-[13.5px] font-semibold text-ink">
                                 {{ $transfer->fromAccount->name }}<x-icon name="arrow-right" class="h-3.5 w-3.5 text-faint" />{{ $transfer->toAccount->name }}
                             </p>
                             <p class="mt-0.5 text-xs text-muted">{{ $transfer->transfer_date->translatedFormat('d M Y') }}{{ $transfer->notes ? ' · '.$transfer->notes : '' }}</p>
                         </div>
-                        <p class="shrink-0 text-[13px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($transfer->nominal) }}</p>
+                        <p class="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($transfer->nominal) }}</p>
                         <x-confirm-form :action="route('finance.transfers.destroy', $transfer)" title="Hapus catatan pindah dana?" description="Saldo kedua rekening akan kembali seperti sebelum pemindahan ini." label="Hapus" icon-only class="icon-btn text-[var(--danger-text)]" />
                     </div>
                 @endforeach

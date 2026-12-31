@@ -18,7 +18,7 @@
             <h2 class="card-title border-b border-line-soft px-5 py-4">Rincian harga</h2>
             <x-line-table :document="$quote" />
             @if ($quote->notes)
-                <p class="whitespace-pre-line border-t border-line-soft px-5 py-4 text-[13px] leading-5 text-muted">{{ $quote->notes }}</p>
+                <p class="whitespace-pre-line border-t border-line-soft px-5 py-4 text-[13.5px] leading-5 text-muted">{{ $quote->notes }}</p>
             @endif
         </section>
 
@@ -44,7 +44,7 @@
                     </div>
                 @elseif ($quote->status === \App\Models\Quote::STATUS_DITERIMA)
                     @if ($quote->project)
-                        <p class="mt-1 text-[13px] leading-5 text-muted">Sudah menjadi proyek <span class="font-semibold text-ink">{{ $quote->project->name }}</span>.</p>
+                        <p class="mt-1 text-[13.5px] leading-5 text-muted">Sudah menjadi proyek <span class="font-semibold text-ink">{{ $quote->project->name }}</span>.</p>
                         @can('view', $quote->project)
                             <a href="{{ route('projects.show', $quote->project) }}" class="btn-secondary mt-4 w-full">Buka proyek<x-icon name="arrow-right" class="h-4 w-4" /></a>
                         @endcan
@@ -56,7 +56,7 @@
                         </form>
                     @endif
                 @else
-                    <p class="mt-1 text-[13px] leading-5 text-muted">Penawaran ini ditolak. Anda bisa membuat penawaran baru dengan harga atau lingkup berbeda.</p>
+                    <p class="mt-1 text-[13.5px] leading-5 text-muted">Penawaran ini ditolak. Anda bisa membuat penawaran baru dengan harga atau lingkup berbeda.</p>
                     <a href="{{ route('quotes.create', ['client_id' => $quote->client_id]) }}" class="btn-secondary mt-4 w-full">Buat penawaran baru</a>
                 @endif
             </section>

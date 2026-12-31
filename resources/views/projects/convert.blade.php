@@ -7,15 +7,9 @@
 <div class="mx-auto max-w-6xl space-y-5">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('clients.index') }}" class="hover:text-subtle">Klien</a>
-                <span>/</span>
-                <a href="{{ route('clients.show', $conversionClient) }}" class="max-w-[180px] truncate hover:text-subtle">{{ $conversionClient->name }}</a>
-                <span>/</span>
-                <span>Jadikan Proyek</span>
-            </div>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.03em] text-ink">Jadikan Proyek</h1>
-            <p class="mt-1 text-[13px] text-muted">Nama dan deskripsi sudah diisi dari data calon proyek. Periksa dan sesuaikan sebelum menyimpan.</p>
+            <x-back :href="route('clients.show', $conversionClient)" :label="$conversionClient->name" />
+            <h1 class="page-title">Jadikan Proyek</h1>
+            <p class="mt-1 text-[13.5px] text-muted">Nama dan deskripsi sudah diisi dari data calon proyek. Periksa dan sesuaikan sebelum menyimpan.</p>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('clients.show', $conversionClient) }}" class="btn-secondary">Batal</a>

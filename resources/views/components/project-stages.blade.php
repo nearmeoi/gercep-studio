@@ -11,11 +11,8 @@
 {{-- Tahap & termin: selesai -> disetujui klien -> ditagih. --}}
 <section class="card scroll-mt-24" id="milestone">
     <div class="flex items-start justify-between gap-3 border-b border-line-soft px-5 py-4">
-        <div>
-            <h2 class="card-title">Tahap &amp; termin</h2>
-            <p class="mt-0.5 text-xs leading-4 text-muted">Selesai, disetujui klien, lalu ditagih.</p>
-        </div>
-        <span class="badge badge-gray">{{ $done }}/{{ $project->milestones->count() }}</span>
+        <h2 class="card-title">Tahap &amp; termin</h2>
+        <span class="text-[13px] tabular-nums text-muted">{{ $done }}/{{ $project->milestones->count() }}</span>
     </div>
     <div class="px-5 py-4">
         @if ($project->milestones->isEmpty())
@@ -25,7 +22,7 @@
                 @foreach ($project->milestones as $milestone)
                     @php $invoice = $milestone->invoice; @endphp
                     <li x-data="{ editing: false }">
-                        <div class="flex items-start gap-2.5">
+                        <div class="group flex items-start gap-2.5">
                             @if ($canEdit)
                                 <form method="POST" action="{{ route('milestones.toggle', $milestone) }}" class="mt-0.5 shrink-0">
                                     @csrf
@@ -36,7 +33,7 @@
                                 </form>
                             @endif
                             <div class="min-w-0 flex-1">
-                                <p class="text-[13px] font-semibold leading-5 text-ink">{{ $milestone->title }}</p>
+                                <p class="text-[13.5px] font-semibold leading-5 text-ink">{{ $milestone->title }}</p>
                                 <p class="text-xs {{ $milestone->isOverdue() ? 'font-semibold text-[var(--danger-text)]' : 'text-muted' }}">
                                     {{ $milestone->due_date?->translatedFormat('d M Y') ?? 'Tanpa tanggal' }}{{ $milestone->isOverdue() ? ' · terlambat' : '' }}@if ($showAmount && $milestone->amount) · <span class="font-semibold tabular-nums text-subtle">{{ \App\Support\Rupiah::format($milestone->amount) }}</span>@endif
                                 </p>
@@ -56,13 +53,13 @@
                                         @if ($invoice)
                                             <a href="{{ route('finance.invoices.show', $invoice) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700"><x-status-badge type="invoice" :status="$invoice->display_status" />{{ $invoice->number }}</a>
                                         @elseif ($milestone->amount)
-                                            <a href="{{ route('finance.invoices.create', ['milestone_id' => $milestone->id]) }}" class="{{ $milestone->approved_at ? 'btn-primary btn-sm' : 'text-xs font-semibold text-brand-600 hover:text-brand-700' }}">Buat tagihan</a>
+                                            <a href="{{ route('finance.invoices.create', ['milestone_id' => $milestone->id]) }}" class="{{ $milestone->approved_at ? 'btn-secondary btn-sm' : 'text-xs font-semibold text-brand-600 hover:text-brand-700' }}">Buat tagihan</a>
                                         @endif
                                     @endif
                                 </div>
                             </div>
                             @if (($canEdit || $isFinance) && ! $invoice)
-                                <button type="button" class="icon-btn -mr-1.5 h-7 w-7 shrink-0" @click="editing = !editing" :aria-expanded="editing" aria-label="Ubah {{ $milestone->title }}"><x-icon name="pencil" class="h-3.5 w-3.5" /></button>
+                                <button type="button" class="reveal icon-btn -mr-1.5 h-7 w-7 shrink-0" @click="editing = !editing" :aria-expanded="editing" aria-label="Ubah {{ $milestone->title }}"><x-icon name="pencil" class="h-3.5 w-3.5" /></button>
                             @endif
                         </div>
                         @if (($canEdit || $isFinance) && ! $invoice)
@@ -88,9 +85,11 @@
         @endif
 
         @if ($canEdit)
-            <form method="POST" action="{{ route('projects.milestones.store', $project) }}" class="mt-4 space-y-2 border-t border-line-soft pt-4">
+            <div x-data="{ adding: {{ old('title') !== null ? 'true' : 'false' }} }" class="mt-3">
+            <button type="button" x-show="! adding" class="menu-item -mx-3 text-muted" @click="adding = true; $nextTick(() => $refs.stage.focus())"><x-icon name="plus" class="h-4 w-4" />Tambah tahap</button>
+            <form x-show="adding" x-cloak method="POST" action="{{ route('projects.milestones.store', $project) }}" class="space-y-2">
                 @csrf
-                <input type="text" name="title" required maxlength="160" value="{{ old('title') }}" placeholder="Tambah tahap, misalnya Desain final" class="input" aria-label="Nama tahap baru">
+                <input x-ref="stage" type="text" name="title" required maxlength="160" value="{{ old('title') }}" placeholder="Misalnya Desain final" class="input" aria-label="Nama tahap baru">
                 <x-field-error name="title" />
                 <div class="flex flex-wrap items-center gap-2">
                     <input type="date" name="due_date" value="{{ old('due_date') }}" class="input min-w-[130px] flex-1" aria-label="Target tanggal">
@@ -100,6 +99,7 @@
                     <button type="submit" class="btn-secondary shrink-0"><x-icon name="plus" class="h-3.5 w-3.5" />Tambah</button>
                 </div>
             </form>
+            </div>
         @endif
     </div>
 </section>

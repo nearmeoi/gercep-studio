@@ -108,10 +108,10 @@
                         <x-icon name="folder" class="mt-0.5 h-4 w-4 shrink-0 text-faint" />
                         <div>
                             @if ($hasConvertedProject ?? false)
-                                <p class="text-[12px] font-semibold text-ink">Klien ini sudah dikonversi menjadi proyek.</p>
+                                <p class="text-[13px] font-semibold text-ink">Klien ini sudah dikonversi menjadi proyek.</p>
                                 <p class="text-xs leading-5 text-muted">Buka proyek hasil konversi untuk melihat progres dan detail pekerjaan.</p>
                             @else
-                                <p class="text-[12px] font-semibold text-ink">Sudah deal? Lanjutkan ke proyek.</p>
+                                <p class="text-[13px] font-semibold text-ink">Sudah deal? Lanjutkan ke proyek.</p>
                                 <p class="text-xs leading-5 text-muted">Nama dan deskripsi proyek akan terisi dari data calon proyek dan bisa diedit sebelum disimpan.</p>
                             @endif
                         </div>
@@ -220,14 +220,14 @@
                 <div class="rounded-lg border border-line-soft bg-surface-muted p-3">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-semibold text-muted">Perkiraan komisi</span>
-                        <span class="text-[13px] font-bold tabular-nums text-ink" x-text="formatRupiah(commissionAmount)">Rp 0</span>
+                        <span class="text-[13.5px] font-bold tabular-nums text-ink" x-text="formatRupiah(commissionAmount)">Rp 0</span>
                     </div>
-                    <p class="mt-1 text-[11px] leading-4 text-faint">Rate default 10%. Setelah proyek punya nilai kontrak, komisi dihitung dari kontrak tersebut.</p>
+                    <p class="mt-1 text-xs leading-4 text-faint">Rate default 10%. Setelah proyek punya nilai kontrak, komisi dihitung dari kontrak tersebut.</p>
                 </div>
             </div>
         </section>
 
-        <p class="flex items-start gap-1.5 px-1 text-[11px] leading-4 text-faint">
+        <p class="flex items-start gap-1.5 px-1 text-xs leading-4 text-faint">
             <x-icon name="shield" class="mt-px h-3 w-3 shrink-0" />
             Data komisi dan catatan internal tidak akan pernah ditampilkan pada tautan publik.
         </p>

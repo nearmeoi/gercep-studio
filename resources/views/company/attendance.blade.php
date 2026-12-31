@@ -14,7 +14,7 @@
                 <p class="text-[15px] font-semibold text-ink">
                     {{ $current === null ? 'Belum absen hari ini' : ($current->isOpen() ? 'Sedang bekerja' : 'Hari ini selesai') }}
                 </p>
-                <p class="mt-0.5 text-[13px] text-muted">
+                <p class="mt-0.5 text-[13.5px] text-muted">
                     @if ($current === null)
                         {{ today()->translatedFormat('l, d F Y') }}
                     @elseif ($current->isOpen())
@@ -39,7 +39,7 @@
                     @php $today = $present->get($member->id); @endphp
                     <div class="flex items-center gap-3 px-5 py-3">
                         <x-avatar :user="$member" size="h-8 w-8" text="text-[10px]" />
-                        <p class="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink">{{ $member->name }}</p>
+                        <p class="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-ink">{{ $member->name }}</p>
                         @if ($today)
                             <span class="badge {{ $today->place === 'remote' ? 'badge-blue' : 'badge-green' }}">{{ \App\Models\Attendance::PLACES[$today->place] }}</span>
                         @elseif ($away->has($member->id))
@@ -67,11 +67,11 @@
                     @foreach ($mine as $day)
                         <div class="flex items-center justify-between gap-3 px-5 py-3">
                             <div>
-                                <p class="text-[13px] font-semibold text-ink">{{ $day->work_date->translatedFormat('l, d M') }}</p>
+                                <p class="text-[13.5px] font-semibold text-ink">{{ $day->work_date->translatedFormat('l, d M') }}</p>
                                 <p class="mt-0.5 text-xs text-muted">{{ \App\Models\Attendance::PLACES[$day->place] }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-[13px] tabular-nums text-ink">{{ $day->checked_in_at->format('H.i') }} – {{ $day->checked_out_at?->format('H.i') ?? '…' }}</p>
+                                <p class="text-[13.5px] tabular-nums text-ink">{{ $day->checked_in_at->format('H.i') }} – {{ $day->checked_out_at?->format('H.i') ?? '…' }}</p>
                                 <p class="mt-0.5 text-xs text-muted">{{ $day->duration_label ?? ($day->is($current) ? 'Sedang bekerja' : 'Lupa absen pulang') }}</p>
                             </div>
                         </div>

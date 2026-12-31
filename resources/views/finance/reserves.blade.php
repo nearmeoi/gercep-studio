@@ -10,15 +10,9 @@
 <div class="space-y-5">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-medium text-faint">
-                <a href="{{ route('dashboard') }}" class="hover:text-subtle">Beranda</a>
-                <span>/</span>
-                <a href="{{ route('finance.index') }}" class="hover:text-subtle">Keuangan</a>
-                <span>/</span>
-                <span>Cadangan</span>
-            </div>
-            <h1 class="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-ink">Cadangan garansi &amp; pajak</h1>
-            <p class="mt-1 max-w-2xl text-[13px] text-muted">Sisihkan cadangan dari nilai kontrak. Masukkan persentase atau nominal langsung, nominal hasilnya dihitung otomatis.</p>
+            <x-back :href="route('finance.index')" label="Keuangan" />
+            <h1 class="page-title">Cadangan garansi &amp; pajak</h1>
+            <p class="mt-1 max-w-2xl text-[13.5px] text-muted">Sisihkan cadangan dari nilai kontrak. Masukkan persentase atau nominal langsung, nominal hasilnya dihitung otomatis.</p>
         </div>
         <a href="{{ route('finance.transactions.index', ['type' => 'alokasi']) }}" class="btn-secondary self-start lg:self-auto">
             <x-icon name="list-checks" class="h-4 w-4" />
@@ -28,19 +22,19 @@
 
     <div class="grid gap-3 sm:grid-cols-3">
         <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Total cadangan</p>
+            <p class="text-xs font-medium text-muted">Total cadangan</p>
             <p class="mt-2 text-[20px] font-semibold leading-none tabular-nums text-ink">{{ \App\Support\Rupiah::format($totals['all']) }}</p>
-            <p class="mt-1.5 text-[11px] text-faint">{{ $totals['count'] }} alokasi tercatat</p>
+            <p class="mt-1.5 text-xs text-faint">{{ $totals['count'] }} alokasi tercatat</p>
         </div>
         <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Cadangan garansi</p>
+            <p class="text-xs font-medium text-muted">Cadangan garansi</p>
             <p class="mt-2 text-[20px] font-semibold leading-none tabular-nums text-[var(--warning-text)]">{{ \App\Support\Rupiah::format($totals['garansi']) }}</p>
-            <p class="mt-1.5 text-[11px] text-faint">Untuk perbaikan pasca serah terima</p>
+            <p class="mt-1.5 text-xs text-faint">Untuk perbaikan pasca serah terima</p>
         </div>
         <div class="card p-4">
-            <p class="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Cadangan pajak</p>
+            <p class="text-xs font-medium text-muted">Cadangan pajak</p>
             <p class="mt-2 text-[20px] font-semibold leading-none tabular-nums text-[var(--danger-text)]">{{ \App\Support\Rupiah::format($totals['pajak']) }}</p>
-            <p class="mt-1.5 text-[11px] text-faint">Kewajiban pajak yang perlu disisihkan</p>
+            <p class="mt-1.5 text-xs text-faint">Kewajiban pajak yang perlu disisihkan</p>
         </div>
     </div>
 
@@ -72,7 +66,7 @@
                             @foreach ($entries as $entry)
                                 <tr class="table-row align-top">
                                     <td class="px-4 py-3">
-                                        <p class="text-[12.5px] font-semibold text-ink">{{ $entry->label }}</p>
+                                        <p class="text-[13.5px] font-semibold text-ink">{{ $entry->label }}</p>
                                         <p class="mt-0.5 text-xs text-muted">{{ $entry->category?->name ?? 'Tanpa kategori' }} · {{ $entry->entry_date?->translatedFormat('d M Y') }}</p>
                                         @if ($entry->notes)
                                             <p class="mt-1 max-w-xs text-xs leading-4 text-faint">{{ $entry->notes }}</p>
@@ -88,7 +82,7 @@
                                     <td class="whitespace-nowrap px-4 py-3 text-right text-xs font-medium tabular-nums text-muted">
                                         {{ $entry->percentage !== null ? rtrim(rtrim(number_format((float) $entry->percentage, 2, ',', '.'), '0'), ',').'%' : '—' }}
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-right text-[12px] font-semibold tabular-nums text-[var(--warning-text)]">{{ \App\Support\Rupiah::format($entry->nominal) }}</td>
+                                    <td class="whitespace-nowrap px-4 py-3 text-right text-[13px] font-semibold tabular-nums text-[var(--warning-text)]">{{ \App\Support\Rupiah::format($entry->nominal) }}</td>
                                     <td class="px-4 py-3 text-right">
                                         <x-confirm-form
                                             :action="route('finance.reserves.destroy', $entry)"
@@ -176,11 +170,11 @@
                 <div>
                     <span class="label">Dasar perhitungan</span>
                     <div class="grid grid-cols-2 gap-2">
-                        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] font-medium text-subtle transition has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
+                        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] font-medium text-subtle transition has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                             <input type="radio" name="mode" value="persen" x-model="mode" class="text-brand-500 focus:ring-brand-300">
                             Persentase
                         </label>
-                        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[12px] font-medium text-subtle transition has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
+                        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-[13px] font-medium text-subtle transition has-[:checked]:border-brand-300 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                             <input type="radio" name="mode" value="nominal" x-model="mode" class="text-brand-500 focus:ring-brand-300">
                             Nominal
                         </label>

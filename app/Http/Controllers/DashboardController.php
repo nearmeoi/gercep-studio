@@ -16,15 +16,11 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        $visibleTasks = fn () => Task::query()
+        $myTasks = fn () => Task::query()
             ->visibleTo($user)
-            ->whereHas('project', fn ($project) => $project->notArchived());
-        $myTasks = fn () => $visibleTasks()->pending()->where('assignee_id', $user->id);
-
-        $statusCounts = Client::query()
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+            ->whereHas('project', fn ($project) => $project->notArchived())
+            ->pending()
+            ->where('assignee_id', $user->id);
 
         return view('dashboard', [
             'greeting' => $this->greeting(),
@@ -44,14 +40,6 @@ class DashboardController extends Controller
                 ->limit(6)
                 ->get(),
             'myTaskCount' => $myTasks()->count(),
-            // Termasuk yang sudah lewat tenggat, karena masih harus dibereskan.
-            'myWeekCount' => $myTasks()->whereDate('due_date', '<=', today()->endOfWeek())->count(),
-            'counts' => [
-                'baru' => (int) ($statusCounts[Client::STATUS_BARU] ?? 0),
-                'dihubungi' => (int) ($statusCounts[Client::STATUS_DIHUBUNGI] ?? 0),
-                'negosiasi' => (int) ($statusCounts[Client::STATUS_NEGOSIASI] ?? 0),
-                'deal' => (int) ($statusCounts[Client::STATUS_DEAL] ?? 0),
-            ],
             'activeProjects' => Project::query()
                 ->visibleTo($user)
                 ->notArchived()
@@ -65,9 +53,6 @@ class DashboardController extends Controller
                 ->orderBy('deadline')
                 ->limit(4)
                 ->get(),
-            'weeklyDone' => $visibleTasks()->doneBetween(today()->startOfWeek(), today()->endOfWeek())->count(),
-            'openTasks' => $visibleTasks()->pending()->count(),
-            'blockedTasks' => $visibleTasks()->where('status', Task::STATUS_TERHAMBAT)->count(),
         ]);
     }
 

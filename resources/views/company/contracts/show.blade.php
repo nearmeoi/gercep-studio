@@ -23,7 +23,7 @@
             'Berkas' => $contract->file_name ?? 'Belum diunggah',
         ]" />
         @if ($contract->notes)
-            <p class="mt-4 whitespace-pre-line border-t border-line-soft pt-4 text-[13px] leading-5 text-muted">{{ $contract->notes }}</p>
+            <p class="mt-4 whitespace-pre-line border-t border-line-soft pt-4 text-[13.5px] leading-5 text-muted">{{ $contract->notes }}</p>
         @endif
     </section>
 </div>

@@ -2,7 +2,7 @@
 
 {{-- Formulir pembayaran bersama: hasilnya selalu satu transaksi pada rekening terpilih. --}}
 @if ($accounts->isEmpty())
-    <p class="text-[13px] leading-5 text-muted">
+    <p class="text-[13.5px] leading-5 text-muted">
         Belum ada rekening aktif.
         <a href="{{ route('finance.accounts.index') }}" class="font-semibold text-brand-600 hover:text-brand-700">Tambah rekening</a>
         dulu agar pembayaran tercatat di tempat yang benar.

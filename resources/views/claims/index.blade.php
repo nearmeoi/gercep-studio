@@ -80,10 +80,10 @@
                         <div class="px-5 py-3.5">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <p class="text-[13px] font-semibold text-ink">{{ $claim->title }}</p>
+                                    <p class="text-[13.5px] font-semibold text-ink">{{ $claim->title }}</p>
                                     <p class="mt-0.5 text-xs text-muted">{{ $claim->expense_date->translatedFormat('d M Y') }}{{ $claim->project ? ' · '.$claim->project->name : '' }}</p>
                                 </div>
-                                <p class="shrink-0 text-[13px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($claim->nominal) }}</p>
+                                <p class="shrink-0 text-[13.5px] font-semibold tabular-nums text-ink">{{ \App\Support\Rupiah::format($claim->nominal) }}</p>
                             </div>
                             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                 <x-status-badge type="claim" :status="$claim->status" />

@@ -352,6 +352,7 @@ Route::middleware('auth')->group(function () {
         Route::get('absensi', [AttendanceController::class, 'index'])->name('attendances.index');
         Route::post('absensi', [AttendanceController::class, 'store'])->name('attendances.store');
         Route::patch('absensi/pulang', [AttendanceController::class, 'checkout'])->name('attendances.checkout');
+        Route::patch('absensi/lanjut', [AttendanceController::class, 'reopen'])->name('attendances.reopen');
 
         Route::get('cuti', [LeaveController::class, 'index'])->name('leaves.index');
         Route::post('cuti', [LeaveController::class, 'store'])->name('leaves.store');

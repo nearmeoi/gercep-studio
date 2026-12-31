@@ -65,6 +65,20 @@ class AttendanceController extends Controller
         return back()->with('success', 'Hari ini '.$attendance->duration_label.'. Selamat beristirahat!');
     }
 
+    /** Membatalkan absen pulang yang tidak sengaja tertekan. */
+    public function reopen(Request $request): RedirectResponse
+    {
+        $attendance = Attendance::query()->where('user_id', $request->user()->id)->whereDate('work_date', today())->first();
+
+        if ($attendance === null || $attendance->isOpen()) {
+            return back()->with('error', 'Tidak ada absen pulang hari ini yang bisa dibatalkan.');
+        }
+
+        $attendance->update(['checked_out_at' => null]);
+
+        return back()->with('success', 'Absen pulang dibatalkan. Jam kerja berjalan lagi.');
+    }
+
     /**
      * @return Collection<int, array<string, mixed>>
      */

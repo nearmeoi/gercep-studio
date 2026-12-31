@@ -11,36 +11,24 @@
 @section('content')
 <div class="space-y-5">
     <div>
-        <div class="flex items-center gap-2 text-xs font-medium text-faint">
-            <a href="{{ route('clients.index') }}" class="hover:text-subtle">Klien</a>
-            <span>/</span>
-            <span class="max-w-[240px] truncate">{{ $client->name }}</span>
-        </div>
+        <x-back :href="route('clients.index')" label="Klien" />
 
-        <div class="mt-3 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="flex items-start gap-3.5">
                 <x-avatar :user="null" :name="$client->name" size="h-12 w-12" text="text-[15px]" />
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-[24px] font-semibold tracking-[-0.03em] text-ink">{{ $client->name }}</h1>
+                        <h1 class="page-title">{{ $client->name }}</h1>
                         <span data-tour="client-status"><x-status-badge type="client" :status="$client->status" /></span>
                         <x-status-badge type="source" :status="$client->source" />
                     </div>
-                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+                    <p class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted">
                         <span class="flex items-center gap-1.5"><x-icon name="building" class="h-3.5 w-3.5 text-faint" />{{ $client->company ?: 'Tanpa perusahaan' }}</span>
-                        @if ($client->whatsapp)
-                            <span class="text-faint">·</span>
-                            <a href="{{ $client->whatsappUrl() }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 hover:text-brand-600" data-tour="client-wa"><x-icon name="phone" class="h-3.5 w-3.5 text-faint" />{{ $client->whatsapp }}</a>
-                        @endif
-                        @if ($client->email)
-                            <span class="text-faint">·</span>
-                            <span class="flex items-center gap-1.5"><x-icon name="mail" class="h-3.5 w-3.5 text-faint" />{{ $client->email }}</span>
-                        @endif
                     </p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex shrink-0 items-center gap-1.5">
                 @if ($client->status === \App\Models\Client::STATUS_DEAL)
                     @if ($hasConvertedProject)
                         @if ($client->convertedProject)
@@ -58,111 +46,31 @@
                         </a>
                     @endif
                 @endif
-                <a href="#follow-up" class="btn-secondary">
-                    <x-icon name="message" class="h-4 w-4" />
-                    Tambah follow-up
-                </a>
-                <a href="{{ route('clients.edit', $client) }}" class="btn-secondary">
-                    <x-icon name="pencil" class="h-3.5 w-3.5" />
-                    Edit
-                </a>
-                @if (auth()->user()->isAdmin())
-                    <x-confirm-form
-                        :action="route('clients.destroy', $client)"
-                        title="Hapus klien ini?"
-                        :description="'Data klien '.$client->name.' beserta riwayat follow-up akan dihapus permanen. Klien dengan proyek terhubung tidak dapat dihapus.'"
-                        label="Hapus"
-                        class="btn-secondary text-[#AE2E24]"
-                        icon="trash"
-                    />
-                @endif
+                <x-more-menu>
+                    <a href="{{ route('clients.edit', $client) }}" class="menu-item"><x-icon name="pencil" class="h-4 w-4 text-faint" />Ubah data klien</a>
+                    <a href="{{ route('quotes.create', ['client_id' => $client->id]) }}" class="menu-item"><x-icon name="file-text" class="h-4 w-4 text-faint" />Buat penawaran</a>
+                    @if (auth()->user()->isAdmin())
+                        <x-confirm-form
+                            :action="route('clients.destroy', $client)"
+                            title="Hapus klien ini?"
+                            :description="'Data klien '.$client->name.' beserta riwayat follow-up akan dihapus permanen. Klien dengan proyek terhubung tidak dapat dihapus.'"
+                            label="Hapus klien"
+                            class="menu-item text-[var(--danger-text)]"
+                            style="display: flex"
+                        />
+                    @endif
+                </x-more-menu>
             </div>
         </div>
     </div>
 
     <div class="grid gap-4 xl:grid-cols-12">
         <div class="space-y-4 xl:col-span-8">
-            <section class="card" data-tour="client-prospect">
-                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
-                    <div class="flex items-center gap-2">
-                        <x-icon name="briefcase" class="h-4 w-4 shrink-0 text-faint" />
-                        <div>
-                            <h2 class="card-title">Calon proyek</h2>
-                            <p class="text-xs text-muted">Data awal untuk konversi menjadi proyek.</p>
-                        </div>
-                    </div>
-                    <span class="badge badge-gray">Internal</span>
-                </div>
-                <div class="space-y-4 px-5 py-5">
-                    @if ($client->prospective_project_name || $client->prospective_project_description)
-                        @if ($client->prospective_project_name)
-                            <div>
-                                <p class="section-label">Nama calon proyek</p>
-                                <p class="mt-1 text-[13px] font-semibold text-ink">{{ $client->prospective_project_name }}</p>
-                            </div>
-                        @endif
-                        @if ($client->prospective_project_description)
-                            <div>
-                                <p class="section-label">Deskripsi calon proyek</p>
-                                <p class="prose-lite mt-1.5">{{ $client->prospective_project_description }}</p>
-                            </div>
-                        @endif
-                        <div class="flex flex-wrap items-center gap-3 border-t border-line-soft pt-3">
-                            @if ($hasConvertedProject)
-                                <span class="badge badge-green">Sudah dikonversi</span>
-                                @if ($client->convertedProject)
-                                    <a href="{{ route('projects.show', $client->convertedProject) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Buka proyek hasil konversi</a>
-                                @endif
-                            @elseif ($client->status === \App\Models\Client::STATUS_DEAL)
-                                <span class="text-xs text-muted">Klien sudah Deal dan siap dijadikan proyek.</span>
-                                <a href="{{ route('clients.projects.create', $client) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Jadikan Proyek</a>
-                            @else
-                                <span class="text-xs text-muted">Data ini akan dipakai saat status klien menjadi Deal.</span>
-                            @endif
-                            <a href="{{ route('clients.edit', $client) }}" class="ml-auto text-xs font-semibold text-brand-600 hover:text-brand-700">Edit</a>
-                        </div>
-                    @else
-                        <div class="flex flex-col gap-3 rounded-lg border border-dashed border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <p class="text-[12px] font-semibold text-ink">Belum ada calon proyek.</p>
-                                <p class="mt-0.5 text-xs leading-5 text-muted">Isi nama dan deskripsi agar form proyek otomatis terisi saat klien Deal.</p>
-                            </div>
-                            <a href="{{ route('clients.edit', $client) }}" class="btn-secondary btn-sm self-start sm:self-auto">
-                                <x-icon name="pencil" class="h-3.5 w-3.5" />
-                                Isi data
-                            </a>
-                        </div>
-                    @endif
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
-                    <div class="flex items-center gap-2">
-                        <x-icon name="file-text" class="h-4 w-4 shrink-0 text-faint" />
-                        <div>
-                            <h2 class="card-title">Kebutuhan &amp; catatan</h2>
-                            <p class="text-xs text-muted">Konteks internal untuk tim.</p>
-                        </div>
-                    </div>
-                    <span class="badge badge-gray"><x-icon name="lock" class="h-3 w-3" />Internal</span>
-                </div>
-                <div class="px-5 py-5">
-                    @if ($client->needs_notes)
-                        <p class="prose-lite">{{ $client->needs_notes }}</p>
-                    @else
-                        <p class="text-[12.5px] italic text-faint">Belum ada catatan kebutuhan. Tambahkan lewat menu Edit.</p>
-                    @endif
-                </div>
-            </section>
-
             <section class="card" id="follow-up" x-data="{ open: {{ $followUpHasErrors ? 'true' : 'false' }} }">
                 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                     <div class="flex items-center gap-2">
-                        <x-icon name="message" class="h-4 w-4 shrink-0 text-faint" />
                         <div>
                             <h2 class="card-title">Riwayat follow-up</h2>
-                            <p class="text-xs text-muted">{{ $client->followUps->count() }} catatan · terbaru di atas.</p>
                         </div>
                     </div>
                     <button type="button" class="btn-secondary btn-sm" @click="open = !open">
@@ -228,8 +136,8 @@
                                             </span>
                                         @endif
                                     </div>
-                                    <p class="mt-1.5 whitespace-pre-line text-[12.5px] leading-6 text-subtle">{{ $followUp->note }}</p>
-                                    <p class="mt-1.5 text-[11px] text-faint">
+                                    <p class="mt-1.5 whitespace-pre-line text-[13.5px] leading-6 text-subtle">{{ $followUp->note }}</p>
+                                    <p class="mt-1.5 text-xs text-faint">
                                         Dicatat oleh {{ $followUp->user?->name ?? 'Sistem' }} · {{ $followUp->created_at->translatedFormat('d M Y, H:i') }}
                                     </p>
                                 </li>
@@ -239,13 +147,77 @@
                 </div>
             </section>
 
+            <section class="card" data-tour="client-prospect">
+                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                    <div class="flex items-center gap-2">
+                        <div>
+                            <h2 class="card-title">Calon proyek</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4 px-5 py-5">
+                    @if ($client->prospective_project_name || $client->prospective_project_description)
+                        @if ($client->prospective_project_name)
+                            <div>
+                                <p class="section-label">Nama calon proyek</p>
+                                <p class="mt-1 text-[13.5px] font-semibold text-ink">{{ $client->prospective_project_name }}</p>
+                            </div>
+                        @endif
+                        @if ($client->prospective_project_description)
+                            <div>
+                                <p class="section-label">Deskripsi calon proyek</p>
+                                <p class="prose-lite mt-1.5">{{ $client->prospective_project_description }}</p>
+                            </div>
+                        @endif
+                        <div class="flex flex-wrap items-center gap-3 border-t border-line-soft pt-3">
+                            @if ($hasConvertedProject)
+                                <span class="badge badge-green">Sudah dikonversi</span>
+                                @if ($client->convertedProject)
+                                    <a href="{{ route('projects.show', $client->convertedProject) }}" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Buka proyek hasil konversi</a>
+                                @endif
+                            @elseif ($client->status === \App\Models\Client::STATUS_DEAL)
+                                <span class="text-xs text-muted">Klien sudah Deal dan siap dijadikan proyek.</span>
+                            @else
+                                <span class="text-xs text-muted">Data ini akan dipakai saat status klien menjadi Deal.</span>
+                            @endif
+                        </div>
+                    @else
+                        <div class="flex flex-col gap-3 rounded-lg border border-dashed border-line px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-[13px] font-semibold text-ink">Belum ada calon proyek.</p>
+                                <p class="mt-0.5 text-xs leading-5 text-muted">Isi nama dan deskripsi agar form proyek otomatis terisi saat klien Deal.</p>
+                            </div>
+                            <a href="{{ route('clients.edit', $client) }}" class="btn-secondary btn-sm self-start sm:self-auto">
+                                <x-icon name="pencil" class="h-3.5 w-3.5" />
+                                Isi data
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            </section>
+
             <section class="card">
                 <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
                     <div class="flex items-center gap-2">
-                        <x-icon name="folder" class="h-4 w-4 shrink-0 text-faint" />
+                        <div>
+                            <h2 class="card-title">Kebutuhan &amp; catatan</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-5 py-5">
+                    @if ($client->needs_notes)
+                        <p class="prose-lite">{{ $client->needs_notes }}</p>
+                    @else
+                        <p class="text-[13.5px] italic text-faint">Belum ada catatan kebutuhan. Tambahkan lewat menu Edit.</p>
+                    @endif
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
+                    <div class="flex items-center gap-2">
                         <div>
                             <h2 class="card-title">Proyek terhubung</h2>
-                            <p class="text-xs text-muted">Riwayat pekerjaan untuk klien ini.</p>
                         </div>
                     </div>
                     <span class="badge badge-gray">{{ $client->projects->count() }} proyek</span>
@@ -268,7 +240,7 @@
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <p class="truncate text-[13px] font-semibold text-ink">{{ $project->name }}</p>
+                                        <p class="truncate text-[13.5px] font-semibold text-ink">{{ $project->name }}</p>
                                         <x-status-badge type="project" :status="$project->status" />
                                         @if ($project->is_conversion)
                                             <span class="badge badge-purple">Dari Deal</span>
@@ -292,25 +264,22 @@
             <section class="card">
                 <div class="border-b border-line-soft px-5 py-4">
                     <h2 class="card-title">Kontak &amp; jadwal</h2>
-                    <p class="mt-0.5 text-xs text-muted">Hanya untuk tim internal.</p>
                 </div>
                 <div class="space-y-3 px-5 py-4">
                     @if ($whatsappUrl)
-                        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-line-strong hover:bg-surface-muted">
-                            <x-icon name="message" class="h-4 w-4 shrink-0 text-faint" />
+                        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" data-tour="client-wa" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-line-strong hover:bg-surface-muted">
                             <div class="min-w-0">
-                                <p class="text-[11px] font-medium text-faint">WhatsApp</p>
-                                <p class="truncate text-[12px] font-semibold text-ink">{{ $client->whatsapp }}</p>
+                                <p class="text-xs font-medium text-faint">WhatsApp</p>
+                                <p class="truncate text-[13px] font-semibold text-ink">{{ $client->whatsapp }}</p>
                             </div>
-                            <span class="ml-auto shrink-0 text-[11px] font-semibold text-[#216E4E]">Hubungi WA</span>
+                            <span class="ml-auto shrink-0 text-xs font-semibold text-[#216E4E]">Hubungi WA</span>
                             <x-icon name="external-link" class="h-3.5 w-3.5 text-faint" />
                         </a>
                     @else
                         <div class="flex items-center gap-2.5 rounded-lg border border-dashed border-line p-2.5">
-                            <x-icon name="message" class="h-4 w-4 shrink-0 text-faint" />
                             <div class="min-w-0">
-                                <p class="text-[11px] font-medium text-faint">WhatsApp</p>
-                                <p class="truncate text-[12px] font-medium text-muted">Nomor belum diisi</p>
+                                <p class="text-xs font-medium text-faint">WhatsApp</p>
+                                <p class="truncate text-[13px] font-medium text-muted">Nomor belum diisi</p>
                             </div>
                         </div>
                     @endif
@@ -318,49 +287,24 @@
                         <a href="mailto:{{ $client->email }}" class="flex items-center gap-2.5 rounded-lg border border-line p-2.5 transition hover:border-line-strong hover:bg-surface-muted">
                             <x-icon name="mail" class="h-4 w-4 shrink-0 text-faint" />
                             <div class="min-w-0">
-                                <p class="text-[11px] font-medium text-faint">Email</p>
-                                <p class="truncate text-[12px] font-semibold text-ink">{{ $client->email }}</p>
+                                <p class="text-xs font-medium text-faint">Email</p>
+                                <p class="truncate text-[13px] font-semibold text-ink">{{ $client->email }}</p>
                             </div>
                             <x-icon name="external-link" class="ml-auto h-3.5 w-3.5 text-faint" />
                         </a>
                     @endif
                     <div class="rounded-lg bg-[#FAFBFC] p-3">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-medium text-faint">Follow-up berikutnya</span>
+                            <span class="text-xs font-medium text-faint">Follow-up berikutnya</span>
                             @if ($client->isOverdue())
                                 <span class="badge badge-red">Terlambat</span>
                             @endif
                         </div>
-                        <p class="mt-1 flex items-center gap-1.5 text-[12.5px] font-semibold {{ $client->isOverdue() ? 'text-[#AE2E24]' : 'text-ink' }}">
+                        <p class="mt-1 flex items-center gap-1.5 text-[13.5px] font-semibold {{ $client->isOverdue() ? 'text-[#AE2E24]' : 'text-ink' }}">
                             <x-icon name="calendar" class="h-3.5 w-3.5" />
                             {{ $client->next_follow_up_date?->translatedFormat('d F Y') ?? 'Belum dijadwalkan' }}
                         </p>
                     </div>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="border-b border-line-soft px-5 py-4">
-                    <h2 class="card-title">Pipeline</h2>
-                    <p class="mt-0.5 text-xs text-muted">Posisi klien saat ini.</p>
-                </div>
-                <div class="px-5 py-4">
-                    <ol class="space-y-0.5">
-                        @foreach (\App\Models\Client::STATUSES as $key => $label)
-                            @php $isCurrent = $client->status === $key; @endphp
-                            <li class="relative flex items-center gap-2.5 rounded-md px-2 py-1.5 {{ $isCurrent ? 'bg-surface-hover' : '' }}">
-                                <span class="flex h-4 w-4 items-center justify-center rounded-full {{ $isCurrent ? 'bg-ink text-surface' : 'bg-line-soft text-transparent' }}">
-                                    @if ($isCurrent)
-                                        <x-icon name="check" class="h-2.5 w-2.5" />
-                                    @endif
-                                </span>
-                                <span class="text-[12px] {{ $isCurrent ? 'font-semibold text-ink' : 'font-medium text-muted' }}">{{ $label }}</span>
-                                @if ($isCurrent)
-                                    <span class="ml-auto text-[11px] font-bold uppercase tracking-[0.06em] text-faint">Saat ini</span>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ol>
                 </div>
             </section>
 
@@ -372,7 +316,7 @@
                 @forelse ($client->quotes as $quote)
                     <a href="{{ route('quotes.show', $quote) }}" class="flex items-center gap-3 border-b border-line-soft px-5 py-3 transition last:border-b-0 hover:bg-surface-muted">
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate text-[13px] font-semibold text-ink">{{ $quote->title }}</span>
+                            <span class="block truncate text-[13.5px] font-semibold text-ink">{{ $quote->title }}</span>
                             <span class="block text-xs tabular-nums text-muted">{{ $quote->number }} · {{ \App\Support\Rupiah::format($quote->total) }}</span>
                         </span>
                         <x-status-badge type="quote" :status="$quote->status" />
@@ -445,11 +389,8 @@
                 </section>
             @endif
 
-            <section class="card">
-                <div class="border-b border-line-soft px-5 py-4">
-                    <h2 class="card-title">Detail</h2>
-                </div>
-                <dl class="space-y-3 px-5 py-4 text-xs">
+            <x-fold title="Detail">
+                <dl class="space-y-3 text-[13.5px]">
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-muted">Dibuat oleh</dt>
                         <dd class="font-medium text-ink">{{ $client->creator?->name ?? '—' }}</dd>
@@ -467,7 +408,7 @@
                         <dd class="font-medium text-ink">{{ $client->projects->count() }}</dd>
                     </div>
                 </dl>
-            </section>
+            </x-fold>
         </div>
     </div>
 </div>

@@ -36,7 +36,7 @@ class ModuleNavigationTest extends TestCase
         $this->assertArrayNotHasKey('finance', $registry->accessible($staff));
     }
 
-    public function test_rail_links_to_every_module_the_role_can_open(): void
+    public function test_sidebar_links_to_every_module_the_role_can_open(): void
     {
         $staff = User::factory()->create();
         $director = User::factory()->director()->create();
@@ -49,9 +49,8 @@ class ModuleNavigationTest extends TestCase
             ->assertSee('aria-label="Modul Penjualan"', false)
             ->assertSee('aria-label="Modul Proyek"', false)
             ->assertSee('aria-label="Notifikasi"', false)
-            ->assertSee('aria-label="Kalender"', false)
-            ->assertSee('aria-label="Pengaturan"', false)
-            ->assertSee('aria-label="Bantuan"', false)
+            ->assertSee('aria-label="Akun dan pengaturan"', false)
+            ->assertSee('Panduan singkat')
             ->assertDontSee('aria-label="Modul Keuangan"', false)
             ->assertSee('aria-label="Modul Perusahaan"', false);
 
@@ -103,23 +102,23 @@ class ModuleNavigationTest extends TestCase
         $this->actingAs($staff)
             ->get(route('archive.index'))
             ->assertOk()
-            ->assertSee('Unggah dokumen')
+            ->assertSee('Dokumen')
             ->assertSee('Papan tugas')
             ->assertDontSee('Daftar klien');
     }
 
-    public function test_team_calendar_sidebar_item_is_admin_only_and_staff_route_is_forbidden(): void
+    public function test_team_calendar_tab_is_admin_only_and_staff_route_is_forbidden(): void
     {
         $staff = User::factory()->create();
         $director = User::factory()->director()->create();
 
         $this->actingAs($staff)
-            ->get(route('projects.index'))
+            ->get(route('projects.kanban.all'))
             ->assertOk()
             ->assertDontSee('data-tour="team-calendar-nav"', false);
 
         $this->actingAs($director)
-            ->get(route('projects.index'))
+            ->get(route('projects.kanban.all'))
             ->assertOk()
             ->assertSee('data-tour="team-calendar-nav"', false);
 
@@ -182,14 +181,42 @@ class ModuleNavigationTest extends TestCase
         $this->actingAs($director)
             ->get(route('finance.index'))
             ->assertOk()
+            ->assertSee('Uang masuk')
+            ->assertSee('Uang keluar')
             ->assertSee('Transaksi')
-            ->assertSee('Per proyek')
-            ->assertSee('Cadangan')
-            ->assertSee('Kategori')
+            ->assertSee('Laporan')
             ->assertDontSee('Daftar proyek');
     }
 
-    public function test_home_link_is_present_in_the_breadcrumb_and_modules_in_the_mobile_drawer(): void
+    public function test_related_pages_share_one_sidebar_row_and_appear_as_tabs(): void
+    {
+        $director = User::factory()->director()->create();
+
+        $this->actingAs($director)
+            ->get(route('finance.transactions.index'))
+            ->assertOk()
+            ->assertSee('aria-label="Halaman terkait"', false)
+            ->assertSeeInOrder(['Rekening &amp; kas', 'Cadangan', 'Kategori'], false);
+
+        // Halaman detail cukup punya tautan kembali.
+        $this->get(route('finance.transactions.create'))
+            ->assertOk()
+            ->assertDontSee('aria-label="Halaman terkait"', false);
+    }
+
+    public function test_every_menu_page_stays_reachable_for_the_director(): void
+    {
+        $director = User::factory()->director()->create();
+        $registry = app(ModuleRegistry::class);
+
+        foreach ($registry->accessible($director) as $module) {
+            foreach ($registry->pages($module, $director, request()) as $page) {
+                $this->actingAs($director)->get($page['url'])->assertOk();
+            }
+        }
+    }
+
+    public function test_home_link_and_mobile_modules_are_always_present(): void
     {
         $this->actingAs(User::factory()->create())
             ->get(route('clients.index'))

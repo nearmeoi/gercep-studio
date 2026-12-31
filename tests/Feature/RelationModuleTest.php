@@ -21,7 +21,7 @@ class RelationModuleTest extends TestCase
         $this->actingAs($staff)
             ->get(route('relations.index'))
             ->assertOk()
-            ->assertSee('Database relasi')
+            ->assertSee('Cari relasi')
             ->assertDontSee('Komisi referral');
 
         $this->actingAs($staff)

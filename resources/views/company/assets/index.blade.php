@@ -27,7 +27,7 @@
                     <a href="{{ route('assets.show', $asset) }}" class="group flex items-center gap-3.5 px-5 py-3.5 transition hover:bg-surface-muted">
                         <span class="icon-tile"><x-icon name="package" class="h-4 w-4" /></span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-[13px] font-semibold text-ink group-hover:text-brand-600">{{ $asset->name }}</p>
+                            <p class="truncate text-[13.5px] font-semibold text-ink group-hover:text-brand-600">{{ $asset->name }}</p>
                             <p class="mt-0.5 truncate text-xs text-muted">{{ $asset->code }} · {{ $asset->category }}</p>
                         </div>
                         <div class="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">

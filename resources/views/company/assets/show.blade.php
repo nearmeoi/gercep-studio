@@ -23,7 +23,7 @@
                     'Harga beli' => auth()->user()->can('manage-assets') && $asset->purchase_price ? \App\Support\Rupiah::format($asset->purchase_price) : null,
                 ]" />
                 @if ($asset->notes)
-                    <p class="mt-4 whitespace-pre-line border-t border-line-soft pt-4 text-[13px] leading-5 text-muted">{{ $asset->notes }}</p>
+                    <p class="mt-4 whitespace-pre-line border-t border-line-soft pt-4 text-[13.5px] leading-5 text-muted">{{ $asset->notes }}</p>
                 @endif
             </section>
             <section class="card overflow-hidden">
@@ -32,7 +32,7 @@
                     @foreach ($logs as $log)
                         <div class="flex items-start justify-between gap-3 px-5 py-3">
                             <div class="min-w-0">
-                                <p class="text-[13px] font-semibold text-ink">{{ $log->holder?->name ?? 'Di kantor' }} · {{ \App\Models\Asset::CONDITIONS[$log->condition] }}</p>
+                                <p class="text-[13.5px] font-semibold text-ink">{{ $log->holder?->name ?? 'Di kantor' }} · {{ \App\Models\Asset::CONDITIONS[$log->condition] }}</p>
                                 @if ($log->note)
                                     <p class="mt-0.5 text-xs leading-5 text-subtle">{{ $log->note }}</p>
                                 @endif

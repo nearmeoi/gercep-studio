@@ -16,12 +16,12 @@
         <div class="no-print flex items-center gap-2">
             <a href="{{ route('finance.reports.profit-loss', ['tahun' => $year - 1]) }}" class="icon-btn" aria-label="Tahun sebelumnya"><x-icon name="chevron-left" class="h-4 w-4" /></a>
             <a href="{{ route('finance.reports.profit-loss', ['tahun' => $year + 1]) }}" class="icon-btn" aria-label="Tahun berikutnya"><x-icon name="chevron-right" class="h-4 w-4" /></a>
-            <a href="{{ route('finance.reports.profit-loss', ['tahun' => $year, 'unduh' => 1]) }}" class="btn-secondary"><x-icon name="download" class="h-4 w-4" />CSV</a>
-            <button type="button" class="btn-secondary" onclick="window.print()"><x-icon name="printer" class="h-4 w-4" />Cetak</button>
+            <x-more-menu>
+                <a href="{{ route('finance.reports.profit-loss', ['tahun' => $year, 'unduh' => 1]) }}" class="menu-item" data-no-prefetch><x-icon name="download" class="h-4 w-4 text-faint" />Ekspor CSV</a>
+                <button type="button" class="menu-item" onclick="window.print()"><x-icon name="printer" class="h-4 w-4 text-faint" />Cetak</button>
+            </x-more-menu>
         </div>
     </x-page-header>
-
-    @include('finance.reports._tabs')
 
     <div class="grid gap-3 sm:grid-cols-3">
         <x-stat label="Pemasukan" :value="\App\Support\Rupiah::format($income)" icon="trending-up" tone="green" />
@@ -37,10 +37,10 @@
                 @continue($month > $lastMonth)
                 <div class="flex items-center justify-between gap-3 px-5 py-3">
                     <div>
-                        <p class="text-[13px] font-semibold text-ink">{{ $label }}</p>
+                        <p class="text-[13.5px] font-semibold text-ink">{{ $label }}</p>
                         <p class="mt-0.5 text-xs tabular-nums text-muted {{ $report['income_total'][$month] + $report['expense_total'][$month] === 0 ? 'hidden' : '' }}">+{{ $format($report['income_total'][$month]) }} · −{{ $format($report['expense_total'][$month]) }}</p>
                     </div>
-                    <p class="text-[13px] font-bold tabular-nums {{ $report['profit'][$month] < 0 ? 'text-[var(--danger-text)]' : 'text-ink' }}">{{ \App\Support\Rupiah::format($report['profit'][$month]) }}</p>
+                    <p class="text-[13.5px] font-bold tabular-nums {{ $report['profit'][$month] < 0 ? 'text-[var(--danger-text)]' : 'text-ink' }}">{{ \App\Support\Rupiah::format($report['profit'][$month]) }}</p>
                 </div>
             @endforeach
         </div>
