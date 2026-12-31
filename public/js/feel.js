@@ -165,7 +165,7 @@
             const url = new URL(address, location.href);
             if (url.origin !== location.origin) return false;
             // Tab keuangan dan dokumen proyek boleh dibuka lewat Proyek atau Keuangan.
-            if (/^\/projects\/\d+\/(keuangan|arsip$)/.test(url.pathname) && !closed.includes('/keuangan')) return false;
+            if (/^\/projects\/(\d+\/(keuangan|arsip$)|spk\/)/.test(url.pathname) && !closed.includes('/keuangan')) return false;
 
             return closed.some((path) => url.pathname === path || url.pathname.startsWith(`${path}/`));
         };

@@ -32,7 +32,7 @@ return [
         ['routes' => ['quotes.convert'], 'all' => ['sales', 'projects']],
         ['routes' => ['quotes.budget'], 'all' => ['sales', 'finance']],
         ['routes' => ['relations.client'], 'all' => ['relations', 'sales']],
-        ['routes' => ['projects.archive', 'projects.finance*', 'milestones.*', 'projects.milestones.*'], 'any' => ['projects', 'finance']],
+        ['routes' => ['projects.archive', 'projects.work-orders.show', 'projects.finance*', 'milestones.*', 'projects.milestones.*'], 'any' => ['projects', 'finance']],
         ['routes' => ['clients.*', 'quotes.*'], 'all' => ['sales']],
         ['routes' => ['relations.*'], 'all' => ['relations']],
         ['routes' => ['projects.*', 'tasks.*', 'revisions.*', 'team.calendar', 'archive.*'], 'all' => ['projects']],

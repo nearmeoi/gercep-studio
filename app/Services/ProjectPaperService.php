@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\ProjectDocument;
 use App\Models\Quote;
 use App\Models\User;
+use App\Models\WorkOrder;
 use App\Support\Rupiah;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -21,6 +22,7 @@ use Illuminate\Support\Collection;
 class ProjectPaperService
 {
     public const KINDS = [
+        'spk' => 'SPK',
         'penawaran' => 'Penawaran',
         'kontrak' => 'Kontrak',
         'invoice' => 'Invoice',
@@ -47,6 +49,7 @@ class ProjectPaperService
         return collect()
             ->concat($user->can('view', $project) ? $this->uploads($project) : [])
             ->concat($user->hasModule('sales') ? $this->quotes($project) : [])
+            ->concat($this->workOrders($project, $user))
             ->concat($user->hasModule('contracts') ? $this->contracts($project) : [])
             ->concat($user->isFinanceTeam() ? $this->finance($project) : [])
             ->sortByDesc(fn (array $paper): int => $paper['date']->getTimestamp())
@@ -71,6 +74,17 @@ class ProjectPaperService
         return Quote::query()->where('project_id', $project->id)->where('total', '>', 0)->get()->map(fn (Quote $quote): array => $this->paper(
             'penawaran', $quote->number, [$quote->title, Rupiah::format($quote->total)], $quote->issue_date, route('quotes.print', $quote),
         ));
+    }
+
+    /** Anggota hanya melihat SPK miliknya karena ada nominal bayaran. */
+    private function workOrders(Project $project, User $user): Collection
+    {
+        return $project->workOrders()->with('user:id,name')
+            ->when(! $user->isFinanceTeam(), fn ($query) => $query->where('user_id', $user->id))
+            ->get()
+            ->map(fn (WorkOrder $order): array => $this->paper(
+                'spk', $order->number, ['Untuk '.($order->user?->name ?? 'anggota tim'), $order->amount ? Rupiah::format($order->amount) : null], $order->issue_date, route('projects.work-orders.show', $order),
+            ));
     }
 
     private function contracts(Project $project): Collection

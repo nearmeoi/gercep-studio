@@ -49,6 +49,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamCalendarController;
 use App\Http\Controllers\TutorialController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkOrderController;
 use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\GenerateRecurringBills;
 use Illuminate\Support\Facades\Route;
@@ -188,6 +189,7 @@ Route::middleware(['auth', EnsureModuleAccess::class])->group(function () {
         ->name('projects.team.manager');
     Route::delete('projects/{project}/tim/{user}', [ProjectTeamController::class, 'destroy'])
         ->name('projects.team.destroy');
+    Route::get('projects/spk/{workOrder}', WorkOrderController::class)->name('projects.work-orders.show');
     Route::get('projects/{project}/arsip', [ProjectDocumentController::class, 'index'])
         ->name('projects.archive');
     Route::post('projects/{project}/arsip', [ProjectDocumentController::class, 'store'])

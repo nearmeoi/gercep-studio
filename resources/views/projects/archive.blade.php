@@ -5,7 +5,7 @@
 
 @php
     $kinds = array_intersect_key(\App\Services\ProjectPaperService::KINDS, $papers->countBy('kind')->all());
-    $icons = ['penawaran' => 'file-text', 'kontrak' => 'file-text', 'invoice' => 'receipt', 'kwitansi' => 'check-circle', 'bukti' => 'receipt', 'lain' => 'file-text'];
+    $icons = ['spk' => 'file-text', 'penawaran' => 'file-text', 'kontrak' => 'file-text', 'invoice' => 'receipt', 'kwitansi' => 'check-circle', 'bukti' => 'receipt', 'lain' => 'file-text'];
 @endphp
 
 @section('content')
@@ -18,7 +18,7 @@
         <section class="card min-w-0 p-2 xl:col-span-8" data-tour="project-archive" x-data="{ kind: '' }">
             <div class="px-3 pb-2 pt-3">
                 <h2 class="card-title">Dokumen proyek</h2>
-                <p class="mt-0.5 text-[13px] text-muted">{{ auth()->user()->isFinanceTeam() ? 'Penawaran, invoice, dan kwitansi masuk sendiri ke sini.' : 'Semua berkas proyek di satu tempat.' }}</p>
+                <p class="mt-0.5 text-[13px] text-muted">{{ auth()->user()->isFinanceTeam() ? 'SPK, penawaran, invoice, dan kwitansi masuk sendiri ke sini.' : 'Semua berkas proyek di satu tempat.' }}</p>
                 @if (count($kinds) > 1)
                     <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Saring dokumen">
                         @foreach (['' => 'Semua'] + $kinds as $key => $label)
@@ -33,7 +33,7 @@
                     <a href="{{ $paper['url'] }}" @unless ($paper['file']) target="_blank" rel="noopener" @endunless class="row-link min-w-0 flex-1">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-hover text-[rgb(var(--module))]"><x-icon :name="$icons[$paper['kind']]" class="h-[18px] w-[18px]" /></span>
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate text-[14px] font-semibold text-ink">@unless ($paper['upload'] || $paper['kind'] === 'bukti'){{ $kinds[$paper['kind']] }} @endunless{{ $paper['title'] }}</span>
+                            <span class="block truncate text-[14px] font-semibold text-ink">@unless ($paper['upload'] || in_array($paper['kind'], ['bukti', 'spk'], true)){{ $kinds[$paper['kind']] }} @endunless{{ $paper['title'] }}</span>
                             <span class="block truncate text-[13px] text-muted">{{ $paper['meta'] }}</span>
                             <span class="block text-[13px] text-muted sm:hidden">{{ $paper['date']->translatedFormat('d M Y') }}</span>
                         </span>

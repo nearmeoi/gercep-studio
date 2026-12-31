@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\Quote;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\WorkOrder;
 use App\Support\Rupiah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -146,11 +147,18 @@ class QuoteController extends Controller
             '*.*.amount.*' => 'Nominal harus berupa rupiah bulat.',
         ]);
 
-        $quote->fixBudget($data['team'] ?? [], $data['costs'] ?? [], $request->user());
+        DB::transaction(function () use ($quote, $data, $request): void {
+            $quote->fixBudget($data['team'] ?? [], $data['costs'] ?? [], $request->user());
+
+            // Klien sudah setuju lebih dulu: SPK menyusul begitu RAB terkunci.
+            if ($quote->project) {
+                WorkOrder::issueFor($quote->project);
+            }
+        });
 
         return redirect()->route('quotes.show', $quote)->with('success', $quote->plannedProfit() < 0
             ? 'RAB terkunci, tetapi proyek ini akan rugi '.Rupiah::format(abs($quote->plannedProfit())).'.'
-            : 'RAB terkunci. Penawaran siap dikirim.');
+            : ($quote->project_id ? 'RAB terkunci dan SPK tim sudah terbit.' : 'RAB terkunci. Penawaran siap dikirim.'));
     }
 
     public function destroy(Request $request, Quote $quote): RedirectResponse
@@ -189,7 +197,7 @@ class QuoteController extends Controller
 
         return ($project ? redirect()->route('projects.show', $project) : back())
             ->with('success', match (true) {
-                $project !== null => 'Klien setuju dan proyek langsung dibuat. Selamat!',
+                $project !== null => 'Selamat! Proyek dibuat dan SPK tim sudah terbit di tab Dokumen.',
                 $status === Quote::STATUS_TERKIRIM => 'Penawaran ditandai terkirim.',
                 $status === Quote::STATUS_DITERIMA => 'Klien setuju. Selamat!',
                 default => 'Ditandai tidak jadi. Coba lagi di kesempatan berikutnya.',
@@ -243,6 +251,7 @@ class QuoteController extends Controller
 
         $project->members()->attach($members);
         $quote->update(['project_id' => $project->id]);
+        WorkOrder::issueFor($project);
 
         return $project;
     }

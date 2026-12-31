@@ -159,6 +159,12 @@ class Project extends Model
         return $this->hasOne(Quote::class)->latest('id');
     }
 
+    /** Surat Perintah Kerja untuk tiap anggota tim. */
+    public function workOrders(): HasMany
+    {
+        return $this->hasMany(WorkOrder::class)->orderBy('id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(ProjectDocument::class)->latest('created_at');
