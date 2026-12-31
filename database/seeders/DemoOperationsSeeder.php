@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Asset;
+use App\Models\Attendance;
 use App\Models\Bill;
 use App\Models\Budget;
 use App\Models\Client;
+use App\Models\Contract;
 use App\Models\EmployeeSalary;
 use App\Models\ExpenseClaim;
 use App\Models\FinanceAccount;
@@ -12,6 +15,7 @@ use App\Models\FinanceCategory;
 use App\Models\FinanceEntry;
 use App\Models\FinanceTransfer;
 use App\Models\Invoice;
+use App\Models\LeaveRequest;
 use App\Models\Project;
 use App\Models\Quote;
 use App\Models\RecurringExpense;
@@ -32,6 +36,39 @@ class DemoOperationsSeeder extends Seeder
 
         $this->finance($finance, $director);
         $this->costs($director);
+        $this->company($director);
+    }
+
+    private function company(User $director): void
+    {
+        if (Asset::query()->exists() || LeaveRequest::query()->exists()) {
+            return;
+        }
+
+        $team = User::query()->active()->orderBy('id')->get();
+        $staff = $team->where('role', User::ROLE_STAFF)->values();
+
+        foreach ($team as $index => $user) {
+            foreach (range(1, 7) as $back) {
+                $day = today()->subDays($back);
+
+                if ($day->isWeekday()) {
+                    Attendance::firstOrCreate(['user_id' => $user->id, 'work_date' => $day], ['checked_in_at' => $day->copy()->setTime(8, 40 + $index * 3), 'checked_out_at' => $day->copy()->setTime(17, 10 + $index * 4), 'place' => $index % 3 === 2 ? 'remote' : 'kantor']);
+                }
+            }
+        }
+
+        if ($staff->isNotEmpty()) {
+            $start = today()->addWeeks(2)->startOfWeek();
+            LeaveRequest::create(['user_id' => $staff[0]->id, 'type' => 'cuti', 'start_date' => $start, 'end_date' => $start->copy()->addDays(2), 'days' => 3, 'reason' => 'Acara keluarga di luar kota']);
+        }
+
+        foreach ([['MacBook Air M3', 'Laptop', 17500000, 'baik'], ['Monitor LG 27 inci', 'Monitor', 3200000, 'baik'], ['Kamera Sony ZV-E10', 'Kamera', 9800000, 'perlu_servis']] as $index => [$name, $category, $price, $condition]) {
+            Asset::create(['name' => $name, 'category' => $category, 'purchase_price' => $price, 'purchase_date' => today()->subMonths(6), 'condition' => $condition, 'holder_id' => $staff->get($index)?->id])->record('Dicatat pertama kali', $director);
+        }
+
+        Contract::create(['title' => 'Perjanjian pengembangan website', 'party_type' => 'klien', 'party_name' => 'Kopi Nusa', 'start_date' => today()->subMonths(2), 'end_date' => today()->addDays(20), 'value' => 45000000, 'created_by' => $director->id]);
+        Contract::create(['title' => 'Sewa kantor', 'party_type' => 'vendor', 'party_name' => 'Gedung Graha Karya', 'start_date' => today()->subMonths(4), 'end_date' => today()->addMonths(8), 'value' => 36000000, 'created_by' => $director->id]);
     }
 
     private function costs(User $director): void

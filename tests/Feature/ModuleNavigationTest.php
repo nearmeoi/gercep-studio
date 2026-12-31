@@ -53,7 +53,13 @@ class ModuleNavigationTest extends TestCase
             ->assertSee('aria-label="Pengaturan"', false)
             ->assertSee('aria-label="Bantuan"', false)
             ->assertDontSee('aria-label="Modul Keuangan"', false)
-            ->assertDontSee('aria-label="Modul Perusahaan"', false);
+            ->assertSee('aria-label="Modul Perusahaan"', false);
+
+        $this->get(route('attendances.index'))
+            ->assertOk()
+            ->assertSee('Inventaris')
+            ->assertDontSee(route('users.index'), false)
+            ->assertDontSee(route('contracts.index'), false);
 
         $this->actingAs($director)
             ->get(route('dashboard'))

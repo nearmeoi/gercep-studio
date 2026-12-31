@@ -4,6 +4,10 @@ use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\Company\AssetController;
+use App\Http\Controllers\Company\AttendanceController;
+use App\Http\Controllers\Company\ContractController;
+use App\Http\Controllers\Company\LeaveController;
 use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseClaimController;
@@ -342,6 +346,31 @@ Route::middleware('auth')->group(function () {
                     ->name('categories.destroy');
             });
         });
+
+    // Module — Perusahaan
+    Route::prefix('perusahaan')->group(function () {
+        Route::get('absensi', [AttendanceController::class, 'index'])->name('attendances.index');
+        Route::post('absensi', [AttendanceController::class, 'store'])->name('attendances.store');
+        Route::patch('absensi/pulang', [AttendanceController::class, 'checkout'])->name('attendances.checkout');
+
+        Route::get('cuti', [LeaveController::class, 'index'])->name('leaves.index');
+        Route::post('cuti', [LeaveController::class, 'store'])->name('leaves.store');
+        Route::delete('cuti/{leave}', [LeaveController::class, 'destroy'])->name('leaves.destroy');
+        Route::patch('cuti/{leave}', [LeaveController::class, 'decide'])->middleware('can:manage-company')->name('leaves.decide');
+
+        Route::middleware('can:manage-assets')->group(function () {
+            Route::resource('inventaris', AssetController::class)
+                ->parameters(['inventaris' => 'asset'])->names('assets')->except(['index', 'show']);
+            Route::post('inventaris/{asset}/serah-terima', [AssetController::class, 'transfer'])->name('assets.transfer');
+        });
+        Route::resource('inventaris', AssetController::class)
+            ->parameters(['inventaris' => 'asset'])->names('assets')->only(['index', 'show']);
+
+        Route::middleware('can:manage-contracts')->group(function () {
+            Route::resource('kontrak', ContractController::class)->parameters(['kontrak' => 'contract'])->names('contracts');
+            Route::get('kontrak/{contract}/berkas', [ContractController::class, 'file'])->name('contracts.file');
+        });
+    });
 
     // Pengaturan perusahaan (admin)
     Route::middleware('can:manage-company')->group(function () {

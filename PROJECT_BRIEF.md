@@ -3,6 +3,7 @@
 > Dokumen ini ditujukan untuk AI atau developer lain yang akan melanjutkan pekerjaan.
 > Status: 9 Desember 2026 · Paket A (`7812abb`), Paket C visibilitas proyek (`927660e`), Paket B restrukturisasi keuangan (`80519ad`), ilustrasi Portal, serta modul Relasi & Referral (`b4aa77c`) sudah di-commit.
 > Pembaruan 31 Desember 2026 · **Tahap 1 “Rapikan”** di branch `tahap-1-rapikan`: Portal dan Dashboard menjadi **Beranda**, rel modul sekali klik, tab proyek 8 → 5, komisi per proyek, arsip proyek, tur 5 langkah.
+> **Tahap 2–4** di branch yang sama: rekening, tagihan klien, penawaran, tahap & termin; tagihan vendor, biaya rutin, pengajuan biaya, penggajian, laporan, anggaran; absensi, cuti, inventaris, kontrak.
 
 ---
 
@@ -12,8 +13,9 @@
 
 - **Client Tracker** — pencatatan klien, follow-up, status, dan komisi referral.
 - **Relasi & Referral** — database jaringan relasi, log interaksi, dan pipeline komisi referral.
-- **Project Management** — proyek, tugas per fase, milestone, revisi klien, dan laporan mingguan.
-- **Keuangan** — ringkasan arus kas, transaksi lintas proyek, cadangan, kategori, dan tab keuangan per proyek.
+- **Project Management** — proyek, tugas per fase, tahap & termin, revisi klien, dan laporan mingguan.
+- **Keuangan** — ringkasan arus kas, rekening, tagihan klien dan vendor, pengajuan biaya, penggajian, laporan, anggaran, cadangan, dan tab keuangan per proyek.
+- **Perusahaan** — absensi, cuti, inventaris, kontrak, pengguna, dan pengaturan.
 - **Halaman progres publik** — tautan read-only yang bisa dibagikan ke klien tanpa login.
 - **Manajemen pengguna** — khusus Direktur/Admin.
 
@@ -65,7 +67,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Halaman proyek: **Tugas** (daftar/papan/kalender), **Laporan**, **Dokumen**, **Tim**, **Keuangan**.
 - Arsip proyek (`projects.archived_at`): hilang dari daftar aktif, papan, kalender, dan notifikasi. Proyek yang punya entri keuangan tidak bisa dihapus (dijaga controller dan foreign key `restrict`).
 - Laporan mingguan otomatis; bisa dicetak/PDF lewat dialog print browser.
-- Milestone proyek.
+- Tahap & termin (tabel `milestones`): selesai → klien setuju → tagihan. Nominal tidak tampil di halaman publik.
 - Revisi klien: status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`), catatan respons internal tidak pernah tampil di halaman publik.
 - **Visibilitas proyek:** Superadmin/Direktur/Admin melihat semua proyek. Staff hanya melihat proyek yang dikelola (`manager_id`) atau diikuti lewat `project_members`.
 - Staff yang membuat proyek otomatis ditambahkan sebagai anggota, sehingga proyek baru langsung dapat dibuka.
@@ -73,12 +75,14 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - Tautan proyek di detail klien dan hitungan proyek klien juga mengikuti visibilitas staff; proyek yang tidak diikuti tidak ditampilkan.
 
 ### Keuangan
-- Modul `/keuangan` memiliki lima permukaan: **Ringkasan**, **Transaksi**, **Per proyek**, **Cadangan**, dan **Kategori**.
+- Modul `/keuangan` dikelompokkan di sidebar: Ringkasan dan Rekening; uang masuk & keluar (Tagihan klien, Tagihan vendor, Pengajuan biaya, Penggajian, Transaksi); analisis (Laporan, Anggaran, Per proyek, Cadangan, Kategori).
+- Semua pembayaran (tagihan, vendor, pengajuan, gaji, komisi) menjadi `finance_entries` yang terkunci ke sumbernya. Status sumber dihitung dari entri itu; jangan menyimpan status bayar terpisah.
+- Saldo rekening selalu dihitung (`FinanceAccount::withBalance`), tidak disimpan. Laporan berbasis kas.
 - Entri keuangan memiliki tipe `masuk`, `keluar`, atau `alokasi`; field: kategori, label, nominal, tanggal, catatan, dan `user_id` opsional untuk gaji anggota. Cadangan bisa diinput sebagai persen dari nilai kontrak atau nominal langsung.
-- Ringkasan menghitung nilai kontrak, dana masuk, pengeluaran, alokasi, laba, sisa tagihan, dan persentase pembayaran. **Komisi referral dihitung per proyek (nilai kontrak × tarif klien) dan tidak disimpan sebagai entri baru.** `clients.commission_paid_amount` mencatat nominal yang sudah dilunasi untuk menghitung kurang bayar.
+- Ringkasan menghitung nilai kontrak, dana masuk, pengeluaran, alokasi, laba, sisa tagihan, dan persentase pembayaran. **Komisi referral dihitung per proyek (nilai kontrak × tarif klien) dalam laba proyek.** Pembayaran komisi bisa menjadi entri keluar (`commission_client_id`) agar saldo benar; entri itu dikecualikan dari `overview()` supaya tidak terhitung dua kali. `clients.commission_paid_amount` mencatat nominal yang sudah dilunasi untuk menghitung kurang bayar.
 - Transaksi mendukung filter (pencarian, jenis, proyek/non-proyek, kategori, rentang tanggal), pagination, dan **ekspor CSV**.
 - Tab **Keuangan proyek** memakai komponen bersama (`components/finance/project-panel`) dengan ringkasan, tabel transaksi, pengaturan kontrak, catatan keuangan, dan komisi referral.
-- **Akses modul:** hanya tim keuangan (`User::isFinanceTeam()` = Superadmin/Direktur/Admin). Staf tidak melihat menu Keuangan dan mendapat 403 di semua route `/keuangan`.
+- **Akses modul:** hanya tim keuangan (`User::isFinanceTeam()` = Superadmin/Direktur/Admin/Staf Keuangan). Staf tidak melihat menu Keuangan dan mendapat 403 di semua route `/keuangan`.
 - **Akses tab proyek:** tim keuangan dapat mengelola; anggota proyek (`project_members`) dan project manager dapat membaca read-only; staf non-anggota mendapat 403.
 - **Masking gaji:** staf anggota hanya melihat nominal gaji miliknya sendiri; nominal gaji anggota lain ditampilkan “Disembunyikan”. Total dan laba tetap dihitung dari seluruh entri.
 - Data lama di `project_finances` dimigrasikan secara non-destruktif dan idempoten: `contract_value` → `projects.nilai_kontrak`, `amount_received` → entri `masuk` (Pembayaran Klien), `cost_value` → entri `keluar` (Lainnya), `notes` → `projects.finance_notes`. Tabel lama tetap utuh.
@@ -86,9 +90,14 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ### Halaman publik
 - URL `/p/{token}` 48 karakter, tanpa login, read-only.
-- Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, milestone, daftar tugas, laporan mingguan, dan waktu update terakhir.
+- Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, tahap, daftar tugas, laporan mingguan, dan waktu update terakhir.
 - Klien bisa mengirim revisi; dibatasi 10 permintaan/menit per IP.
 - Tidak pernah menampilkan harga, nilai kontrak, transaksi, cadangan, komisi, catatan keuangan, catatan internal, data kontak, follow-up, atau catatan respons internal.
+
+### Perusahaan
+- Terbuka untuk semua (`module.company`): Absensi, Cuti & izin, Inventaris. Kontrak dan kelola inventaris hanya tim keuangan; Pengguna, Pengaturan, rekap absensi, dan persetujuan cuti hanya admin.
+- Staf tidak melihat harga beli barang maupun jenis/alasan cuti orang lain.
+- Cuti menghitung Senin–Jumat; jatah tahunan dari `Setting::read('leave_quota')`.
 
 ### Pengguna
 - Direktur/Admin dapat membuat pengguna, edit role, reset password, dan melakukan delete tertentu.
@@ -141,11 +150,14 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 - `tests/Feature/RelationModuleTest.php` + `tests/Feature/ReferralModuleTest.php` — akses, CRUD, guard hapus, interaksi, CSV, pipeline, komisi, slip, dan auto-fill klien.
 - `app/Services/FinanceService.php` — ringkasan, agregasi proyek, seri arus kas, dan persiapan entri.
 - `app/Services/TutorialService.php` — tur singkat di Beranda; tidak pernah menahan navigasi.
-- `app/Services/AttentionService.php` — follow-up terlambat dan revisi baru untuk lonceng dan Beranda.
+- `app/Services/AttentionService.php` — semua hal yang menunggu tindakan; modul baru cukup menambah satu baris di `tasks()`, untuk lonceng dan Beranda.
 - `app/Models/Project.php` — `scopeVisibleTo`, `isMember`, `isVisibleTo` untuk visibilitas proyek staff/admin.
 - `app/Models/Task.php` — `scopeVisibleTo` yang mengikuti visibilitas proyek.
 - `app/Support/Rupiah.php` — format nominal dan format ringkas.
-- `app/Http/Controllers/Finance/` — dashboard, transaksi (termasuk CSV), proyek, cadangan, kategori.
+- `app/Http/Controllers/Finance/` — dashboard, transaksi, rekening, tagihan, penggajian, laporan, anggaran, cadangan, kategori.
+- `app/Http/Controllers/Company/` — absensi, cuti, inventaris, kontrak.
+- `app/Services/PayrollService.php`, `FinanceReportService.php` — penggajian dan laporan.
+- `tests/Feature/InvoiceAndAccountTest.php`, `CompanyCostTest.php`, `CompanyModuleTest.php` — tes Tahap 2–4.
 - `app/Http/Controllers/ProjectFinanceController.php` — tab keuangan proyek dan CRUD entri proyek.
 - `database/migrations/2026_12_09_1000*` — field keuangan proyek, kategori, entri, dan migrasi data lama.
 - `resources/views/finance/` — halaman Ringkasan, Transaksi, Per proyek, Cadangan, Kategori, dan form entri.
@@ -172,7 +184,7 @@ Aplikasi dipakai sebagai tool operasional harian, bukan SaaS publik. Fokusnya ke
 
 ## 6. Status verifikasi saat ini
 
-- `php artisan test`: **162 test lulus**.
+- `php artisan test`: **193 test lulus**.
 - `npm run build`: sukses.
 - Deployment readiness: `Dockerfile`, `compose.yaml`, `render.yaml`, dan `.env.production.example` ditambahkan; `config:cache`, `route:cache`, dan `view:cache` berhasil dijalankan. Image Docker belum di-build di mesin lokal karena Docker Desktop tidak terpasang.
 - QA modul Relasi & Referral: daftar relasi, form tambah, detail relasi, pipeline referral, panel komisi, slip cetak, form klien referral dengan auto-fill, portal, dan impor CSV diperiksa di desktop; tanpa error console dan tanpa overflow horizontal. Tema Biru/Ungu dan mode gelap mengikuti token yang ada.
@@ -211,7 +223,7 @@ Preview statis lama sudah dihapus. Jangan mengarahkan tunnel ke aplikasi Laravel
 5. **Jangan menambah realtime/notifikasi ramai**; notifikasi harus tetap minimal.
 6. **Jangan mengekspos aplikasi Laravel, database, atau login ke publik**.
 7. **Aturan akses keuangan yang harus dipertahankan:**
-   - `view-finance`, `manage-finance`, dan `manage-project-finance` hanya untuk `User::isFinanceTeam()` (Superadmin/Direktur/Admin).
+   - `view-finance`, `manage-finance`, dan `manage-project-finance` hanya untuk `User::isFinanceTeam()` (Superadmin/Direktur/Admin/Staf Keuangan).
    - `view-project-finance` juga mengizinkan anggota `project_members` dan project manager, tetapi read-only.
    - Staf tidak boleh melihat menu Keuangan dan harus mendapat 403 di semua route modul.
    - Masking gaji dilakukan di level tampilan; total/laba tetap memakai seluruh entri.

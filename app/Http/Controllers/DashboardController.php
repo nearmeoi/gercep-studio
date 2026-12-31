@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
 use App\Models\Client;
 use App\Models\Project;
 use App\Models\Task;
@@ -27,6 +28,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'greeting' => $this->greeting(),
+            'attendance' => Attendance::currentFor($user),
             'attention' => $attention->for($user),
             'todayFollowUps' => Client::query()
                 ->open()

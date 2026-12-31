@@ -24,6 +24,7 @@ class CompanySettingController extends Controller
             'company_tax_id' => ['nullable', 'string', 'max:40'],
             'invoice_footer' => ['nullable', 'string', 'max:500'],
             'invoice_due_days' => ['required', 'integer', 'between:0,365'],
+            'leave_quota' => ['sometimes', 'required', 'integer', 'between:0,365'],
         ]));
 
         return back()->with('success', 'Pengaturan perusahaan berhasil disimpan.');

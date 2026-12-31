@@ -15,6 +15,7 @@ class Setting extends Model
         'company_tax_id' => '',
         'invoice_footer' => 'Terima kasih atas kerja samanya.',
         'invoice_due_days' => '14',
+        'leave_quota' => '12',
     ];
 
     protected $primaryKey = 'key';

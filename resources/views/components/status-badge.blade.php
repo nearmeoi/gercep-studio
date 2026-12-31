@@ -55,6 +55,22 @@
             'dibayar' => 'badge-green',
             'ditolak' => 'badge-red',
         ],
+        'leave' => [
+            'diajukan' => 'badge-yellow',
+            'disetujui' => 'badge-green',
+            'ditolak' => 'badge-red',
+        ],
+        'asset' => [
+            'baik' => 'badge-green',
+            'perlu_servis' => 'badge-yellow',
+            'rusak' => 'badge-red',
+            'dilepas' => 'badge-gray',
+        ],
+        'contract' => [
+            'aktif' => 'badge-green',
+            'segera' => 'badge-yellow',
+            'berakhir' => 'badge-gray',
+        ],
         'payroll' => [
             'draft' => 'badge-gray',
             'dibayar' => 'badge-green',
@@ -78,6 +94,9 @@
         'quote' => \App\Models\Quote::STATUSES,
         'bill' => \App\Models\Bill::DISPLAY_STATUSES,
         'claim' => \App\Models\ExpenseClaim::STATUSES,
+        'leave' => \App\Models\LeaveRequest::STATUSES,
+        'asset' => \App\Models\Asset::CONDITIONS,
+        'contract' => \App\Models\Contract::DISPLAY_STATUSES,
         'payroll' => \App\Models\PayrollRun::STATUSES,
     ];
 

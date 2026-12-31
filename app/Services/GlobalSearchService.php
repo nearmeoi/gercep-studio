@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Asset;
 use App\Models\Client;
+use App\Models\Contract;
 use App\Models\Invoice;
 use App\Models\Milestone;
 use App\Models\Project;
@@ -53,10 +55,12 @@ class GlobalSearchService
             $this->clientGroup($term),
             $this->relationGroup($term),
             $this->quoteGroup($term),
+            $this->assetGroup($term),
         ];
 
         if ($user->isFinanceTeam()) {
             $groups[] = $this->invoiceGroup($term);
+            $groups[] = $this->contractGroup($term);
         }
 
         if ($user->isAdmin()) {
@@ -253,6 +257,26 @@ class GlobalSearchService
                 route('quotes.show', $quote),
                 'file-text',
             ))->all());
+    }
+
+    private function assetGroup(string $term): ?array
+    {
+        return $this->makeGroup('assets', 'Inventaris', Asset::query()->with('holder:id,name')
+            ->whereAny(['code', 'name', 'serial_number'], 'like', '%'.addcslashes($term, '%_\\').'%')
+            ->limit(self::GROUP_LIMIT)
+            ->get()
+            ->map(fn (Asset $asset) => $this->item('asset-'.$asset->id, $asset->name, $this->meta([$asset->code, $asset->holder?->name]), 'Inventaris', route('assets.show', $asset), 'package'))
+            ->all());
+    }
+
+    private function contractGroup(string $term): ?array
+    {
+        return $this->makeGroup('contracts', 'Kontrak', Contract::query()
+            ->whereAny(['number', 'title', 'party_name'], 'like', '%'.addcslashes($term, '%_\\').'%')
+            ->limit(self::GROUP_LIMIT)
+            ->get()
+            ->map(fn (Contract $contract) => $this->item('contract-'.$contract->id, $contract->title, $this->meta([$contract->number, $contract->party_name]), 'Kontrak', route('contracts.show', $contract), 'file-text'))
+            ->all());
     }
 
     private function invoiceGroup(string $term): ?array

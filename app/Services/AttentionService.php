@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Bill;
 use App\Models\Client;
+use App\Models\Contract;
 use App\Models\ExpenseClaim;
 use App\Models\Invoice;
+use App\Models\LeaveRequest;
 use App\Models\Milestone;
 use App\Models\Revision;
 use App\Models\User;
@@ -74,6 +76,11 @@ class AttentionService
             $tasks[] = ['label' => 'Tagihan vendor segera jatuh tempo', 'count' => Bill::dueSoon()->count(), 'url' => route('finance.bills.index'), 'icon' => 'repeat', 'tone' => 'badge-amber'];
             $tasks[] = ['label' => 'Pengajuan biaya menunggu keputusan', 'count' => ExpenseClaim::query()->decidableBy($user)->count(), 'url' => route('finance.claims.index'), 'icon' => 'clipboard', 'tone' => 'badge-amber'];
             $tasks[] = ['label' => 'Pengajuan disetujui, belum diganti', 'count' => ExpenseClaim::query()->where('status', ExpenseClaim::STATUS_DISETUJUI)->count(), 'url' => route('finance.claims.index', ['status' => ExpenseClaim::STATUS_DISETUJUI]), 'icon' => 'banknote', 'tone' => 'badge-blue'];
+            $tasks[] = ['label' => 'Kontrak segera berakhir', 'count' => Contract::query()->displayStatus('segera')->count(), 'url' => route('contracts.index', ['status' => 'segera']), 'icon' => 'file-text', 'tone' => 'badge-amber'];
+        }
+
+        if ($user->isAdmin()) {
+            $tasks[] = ['label' => 'Pengajuan cuti menunggu keputusan', 'count' => LeaveRequest::pending()->count(), 'url' => route('leaves.index'), 'icon' => 'sun', 'tone' => 'badge-amber'];
         }
 
         return collect($tasks)->where('count', '>', 0)->values();

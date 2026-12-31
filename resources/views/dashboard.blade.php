@@ -24,10 +24,20 @@
     <section class="app-hero relative overflow-hidden rounded-2xl px-6 py-6 text-white sm:px-8">
         <div class="hero-glow-a pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full blur-3xl"></div>
         <div class="hero-glow-b pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full blur-3xl"></div>
-        <div class="relative">
+        <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
             <p class="hero-eyebrow text-xs font-semibold">{{ today()->translatedFormat('l, d F Y') }}</p>
             <h1 class="mt-1.5 text-[26px] font-bold tracking-[-0.03em] text-white sm:text-[28px]">{{ $greeting }}, {{ $firstName }}!</h1>
             <p class="hero-sub mt-2 text-[13.5px] leading-6">{{ $summary }}</p>
+        </div>
+        <div class="shrink-0 lg:text-right">
+            <x-attendance-actions :current="$attendance" class="lg:justify-end" />
+            @if ($attendance)
+                <p class="hero-sub text-xs {{ $attendance->isOpen() ? 'mt-2' : '' }}">
+                    {{ $attendance->isOpen() ? \App\Models\Attendance::PLACES[$attendance->place].' sejak '.$attendance->checked_in_at->format('H.i') : 'Kerja hari ini '.$attendance->duration_label.'. Selamat beristirahat!' }}
+                </p>
+            @endif
+        </div>
         </div>
     </section>
 
@@ -53,7 +63,7 @@
                                 <p class="mt-0.5 truncate text-xs text-muted">{{ $task->project?->name }}</p>
                             </div>
                             <x-status-badge type="task" :status="$task->status" />
-                            <span class="w-16 shrink-0 text-right text-xs {{ $task->isOverdue() ? 'font-semibold text-[#AE2E24]' : 'text-muted' }}">
+                            <span class="w-16 shrink-0 text-right text-xs {{ $task->isOverdue() ? 'font-semibold text-[var(--danger-text)]' : 'text-muted' }}">
                                 {{ $task->due_date ? ($task->due_date->isToday() ? 'Hari ini' : $task->due_date->translatedFormat('d M')) : '—' }}
                             </span>
                         </a>
@@ -154,7 +164,7 @@
                         <a href="{{ route('projects.show', $project) }}" class="group block px-5 py-3.5 transition hover:bg-surface-muted">
                             <div class="flex items-baseline justify-between gap-3">
                                 <p class="truncate text-[13px] font-semibold text-ink group-hover:text-brand-600">{{ $project->name }}</p>
-                                <p class="shrink-0 text-xs {{ $project->isOverdue() ? 'font-semibold text-[#AE2E24]' : 'text-muted' }}">{{ $project->deadline?->translatedFormat('d M Y') ?? 'Tanpa deadline' }}</p>
+                                <p class="shrink-0 text-xs {{ $project->isOverdue() ? 'font-semibold text-[var(--danger-text)]' : 'text-muted' }}">{{ $project->deadline?->translatedFormat('d M Y') ?? 'Tanpa deadline' }}</p>
                             </div>
                             <div class="mt-2 flex items-center gap-3">
                                 <x-progress-bar :value="$project->progress_percent" class="flex-1" />

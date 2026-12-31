@@ -50,12 +50,30 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 - Arsip proyek: admin dapat mengarsipkan proyek; proyek yang punya transaksi keuangan tidak dapat dihapus.
 - Papan tugas: tarik kartu antar kolom **Belum → Berjalan → Ditinjau → Selesai**; status dan progres proyek tersimpan otomatis. Di layar kecil, gunakan dropdown status pada kartu.
 - Laporan mingguan otomatis: **Selesai minggu ini**, **Sedang dikerjakan**, **Terhambat**, **Rencana minggu depan** — tanpa menulis manual. Bisa dicetak / disimpan sebagai PDF lewat dialog print browser.
-- Milestone proyek untuk kebutuhan halaman publik.
+- **Tahap & termin**: tiap tahap bisa punya nominal. Alurnya selesai → klien setuju (dari halaman publik atau dicatat tim) → tagihan dibuat.
 - Revisi klien: daftar revisi bernomor dengan status (`Diajukan`, `Diproses`, `Selesai`, `Ditolak`). Tim dapat memperbarui status dan mengisi catatan respons internal dari halaman proyek; catatan respons tidak pernah tampil di halaman publik.
+
+### Penawaran
+- Penawaran bernomor `PNW-2026-001` dengan rincian item, masa berlaku, halaman cetak, dan tombol jadikan proyek saat diterima.
+
+### Modul 3 — Keuangan (tim keuangan)
+- **Rekening & kas**: saldo per rekening dan pindah dana.
+- **Tagihan klien** `INV-2026-001`: draf, terkirim, bayar sebagian, lunas, dan halaman cetak.
+- **Tagihan vendor & biaya rutin**: biaya bulanan/tahunan membuat tagihannya sendiri 7 hari sebelum jatuh tempo.
+- **Pengajuan biaya**: semua anggota bisa mengajukan penggantian dengan foto nota; tim keuangan menyetujui dan membayar.
+- **Penggajian**: gaji tetap, bonus, potongan, pembayaran sekaligus, dan slip gaji pribadi di Profil.
+- **Laporan**: laba rugi bulanan, arus kas per rekening (CSV dan cetak), serta anggaran dibanding realisasi.
+
+### Modul 4 — Perusahaan
+- **Absensi** satu ketuk (kantor/remote) dari Beranda, status tim hari ini, dan rekap bulanan untuk admin.
+- **Cuti & izin** dengan jatah tahunan, hitungan hari kerja, dan persetujuan admin.
+- **Inventaris** `INVT-001`: pemegang, kondisi, dan riwayat serah terima.
+- **Kontrak** `KTR-2026-001` klien, vendor, dan karyawan; diingatkan 30 hari sebelum berakhir.
+- **Pengguna** dan **Pengaturan perusahaan** untuk admin.
 
 ### Pencarian global
 - Tombol **Cari cepat** di topbar atau pintasan `Ctrl K` / `⌘ K`.
-- Mengindeks menu dan aksi aplikasi, proyek, klien, relasi, tugas, milestone, revisi, dokumen, dan pengguna.
+- Mengindeks menu dan aksi aplikasi, proyek, klien, relasi, penawaran, tagihan, inventaris, kontrak, tugas, tahap, revisi, dokumen, dan pengguna sesuai hak akses.
 - Hasil pengguna dan menu manajemen akses hanya muncul untuk Direktur/Admin; Direktur tidak dapat menemukan akun Superadmin.
 - Pencarian dijalankan di server dengan debounce, dibatasi per menit, dan URL hasil tetap mengikuti policy akses aplikasi.
 
@@ -68,7 +86,7 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 ### Halaman publik
 - URL `/p/{token}` dengan token acak 48 karakter, hanya-baca, tanpa login.
 - Bisa diaktifkan / dinonaktifkan per proyek. Menonaktifkan langsung memblokir akses.
-- Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, milestone, daftar tugas (judul/fase/PIC/status), laporan mingguan, dan waktu pembaruan terakhir.
+- Menampilkan nama proyek, deskripsi, tujuan, ruang lingkup, progres, timeline, tahap, daftar tugas (judul/fase/PIC/status), laporan mingguan, dan waktu pembaruan terakhir.
 - Bagian **Revisi** memungkinkan klien mengirim permintaan perubahan (judul, deskripsi, terkait task/fase) langsung dari halaman publik. Pengiriman dibatasi 10 permintaan per menit per alamat IP.
 - Tidak pernah menampilkan harga, komisi, catatan internal, data klien, follow-up, kontak staf, atau catatan respons internal revisi.
 
@@ -76,12 +94,13 @@ Dibangun dengan Laravel 12, Blade, Tailwind CSS, dan Alpine.js. Font **Plus Jaka
 
 ## Akun demo
 
-Seeder membuat data contoh: 1 superadmin, 1 direktur, 2 staff, 3 klien (1 referral 10%), dan 2 proyek (1 berjalan dengan tugas di semua fase, 1 selesai).
+Seeder membuat data contoh: 1 superadmin, 1 direktur, 1 staf keuangan, 2 staff, 3 klien (1 referral 10%), dan 2 proyek (1 berjalan dengan tugas di semua fase, 1 selesai), ditambah contoh rekening, tagihan, gaji, absensi, inventaris, dan kontrak.
 
 | Kode Karyawan | Nama | Role | Password |
 |---|---|---|---|
 | `SUP-001` | Raka Pratama | Superadmin | `password` |
 | `DIR-001` | Rizky Pratama | Direktur/Admin | `password` |
+| `KEU-001` | Maya Lestari | Staf Keuangan | `password` |
 | `KRY-001` | Salsabila Putri | Staff | `password` |
 | `KRY-002` | Bagas Nugroho | Staff | `password` |
 
@@ -309,6 +328,8 @@ php artisan gercep:create-director \
   --password="password-yang-kuat"
 ```
 
+Sebelum memperbarui aplikasi yang sudah berisi data, **cadangkan database lebih dulu**, lalu jalankan `php artisan migrate --force`.
+
 > Jangan jalankan `db:seed` di produksi kecuali memang ingin data demo. `DemoSeeder` membuat akun dengan password `password`.
 
 ### 6. Permission
@@ -332,6 +353,14 @@ Jika mengubah `.env` setelah `config:cache`, jalankan `php artisan config:clear`
 
 ### 8. Queue & cron (opsional)
 
+Tagihan dari biaya rutin dibuat setiap hari pukul 06.00 bila penjadwal Laravel aktif:
+
+```
+* * * * * cd /home/user/gercep && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Tanpa cron pun tagihan tetap dibuat saat tim keuangan membuka modul Keuangan.
+
 Aplikasi ini tidak membuat job antrean, jadi worker tidak wajib. Jika nanti menambahkan job/email antrean, tambahkan cron cPanel setiap menit:
 
 ```
@@ -351,13 +380,18 @@ Aktifkan AutoSSL / Let's Encrypt di cPanel, lalu set `APP_URL` ke `https://...`.
 | Login dengan Kode Karyawan | ✅ | ✅ | ✅ |
 | Login Google (jika aktif & email terdaftar) | ✅ | ✅ | ✅ |
 | Lihat Beranda, klien, proyek | ✅ | ✅ | ✅ |
-| Buat / edit klien, follow-up, proyek, tugas, milestone | ✅ | ✅ | ✅ |
+| Buat / edit klien, follow-up, proyek, tugas, tahap | ✅ | ✅ | ✅ |
 | Hapus klien / proyek / tugas | ✅ | ✅ | ❌ |
 | Kelola pengguna, kode karyawan, role, reset password | ✅ | ✅ | ❌ |
 | Kelola akun Superadmin (buat, ubah role, reset, nonaktifkan) | ✅ | ❌ | ❌ |
 | Aktifkan / nonaktifkan halaman publik | ✅ | ✅ | ✅ |
 
+Role **Staf Keuangan** punya hak Staff, ditambah modul Keuangan, Komisi referral, Kontrak, dan kelola Inventaris. Role ini tidak bisa mengelola pengguna, menyetujui cuti, atau membatalkan gaji yang sudah dibayar.
+
 Aturan tambahan:
+- Pengajuan biaya sendiri harus diputuskan orang lain, kecuali oleh admin.
+- Slip gaji hanya bisa dibuka pemiliknya dan tim keuangan.
+- Alasan cuti hanya terlihat oleh pengaju dan admin; anggota lain hanya melihat “Tidak masuk”.
 - Tidak ada pendaftaran mandiri.
 - Setiap pengguna dapat mengganti password sendiri lewat menu **Profil & password**. Tidak ada fitur lupa password; admin mereset password lewat menu **Pengguna**.
 - Superadmin memiliki semua hak Direktur/Admin, ditambah hak eksklusif atas akun Superadmin.
@@ -399,13 +433,16 @@ Data yang **tidak pernah** tampil di halaman publik:
    - Jika tidak ada tugas bertenggat minggu depan, sistem menampilkan tugas tertunda terdekat sebagai fallback dan memberi catatan pada laporan.
 3. **Follow-up** yang disimpan akan memperbarui status klien dan `next_follow_up_date`. Status `Deal`/`Gagal` menutup follow-up berikutnya (dikosongkan).
 4. **Komisi referral** dihitung per proyek: `nilai_kontrak × commission_rate / 100`, default tarif 10%. Selama klien belum punya proyek bernilai kontrak, `project_value` dipakai sebagai perkiraan. Bila ada proyek baru setelah komisi dilunasi, selisihnya tampil sebagai kurang bayar. Nominal komisi hanya tampil di halaman internal.
-5. **Milestone** ditambahkan sebagai tabel ringan agar halaman publik dapat menampilkan tonggak proyek. Milestone dikelola dari halaman detail proyek.
-6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan milestone terkait (cascade). Proyek yang memiliki transaksi keuangan hanya bisa diarsipkan. Klien yang masih punya proyek tidak bisa dihapus.
+5. **Tahap & termin** memakai tabel `milestones`. Nominalnya tidak pernah tampil di halaman publik.
+6. **Hapus data** hanya untuk Superadmin/Direktur/Admin. Proyek yang dihapus akan menghapus tugas dan tahap terkait (cascade). Proyek yang memiliki transaksi keuangan hanya bisa diarsipkan. Klien yang masih punya proyek tidak bisa dihapus.
 7. **Zona waktu** aplikasi `Asia/Jakarta`; tanggal ditampilkan dalam format Indonesia.
 8. **Login** hanya memakai kode karyawan. Email tidak dapat dipakai sebagai identifier login.
 9. **Google login** mencocokkan email dengan akun aktif yang sudah ada; tidak membuat akun baru.
 10. **Aset** dikomit ke repo agar server produksi tidak perlu Node.js.
 11. **Revisi** dibuat dengan nomor urut per proyek. Klien hanya dapat mengirim revisi selama tautan publik aktif; pembaruan status dan catatan respons dilakukan oleh tim dari halaman internal proyek.
+12. **Laporan keuangan berbasis kas**: dihitung saat uang masuk atau keluar. Cadangan, pindah dana, dan kategori “di luar laba rugi” tidak dihitung. PPN dan pajak penghasilan belum dihitung otomatis.
+13. **Komisi referral** mengurangi saldo bila “Dibayar dari” dipilih saat komisi ditandai dibayar; laba proyek tidak memotongnya dua kali.
+14. **Cuti** menghitung Senin–Jumat. Libur nasional belum dikurangi otomatis.
 
 ---
 
@@ -417,7 +454,7 @@ Data yang **tidak pernah** tampil di halaman publik:
 php artisan test
 ```
 
-Mencakup 162 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
+Mencakup 193 tes: tagihan, rekening, penggajian, laporan, absensi, cuti, inventaris, kontrak, autentikasi (urutan tombol Google, kode karyawan, email tidak bisa login, akun nonaktif, rate limit), CRUD klien, komisi referral, follow-up, filter, hak hapus, pembuatan proyek, validasi tanggal, progres otomatis, laporan mingguan, tautan publik, isolasi data publik, pengiriman revisi publik, pembaruan status revisi internal, manajemen pengguna, pencarian global, favorit halaman, tur singkat, arsip proyek, ganti password, pembaruan status Kanban, modul Relasi & Referral, serta bootstrap admin/deployment.
 
 ### Manual
 
@@ -439,17 +476,17 @@ Mencakup 162 tes: autentikasi (urutan tombol Google, kode karyawan, email tidak 
 
 ```
 app/
-  Console/Commands/       # gercep:create-director
-  Http/Controllers/       # Auth, Dashboard, Client, Project, Task, User, PublicProject
+  Console/Commands/       # gercep:create-director, gercep:recurring-bills
+  Http/Controllers/       # Auth, Dashboard, Client, Project, Task, User, PublicProject, Finance/, Company/
   Http/Middleware/        # SecurityHeaders
   Http/Requests/          # Validasi form
-  Models/                 # User, Client, FollowUp, Project, Task, Milestone
+  Models/                 # User, Client, FollowUp, Project, Task, Milestone, Invoice, Bill, Contract, dll.
   Policies/               # UserPolicy, ClientPolicy, ProjectPolicy, TaskPolicy
-  Services/               # WeeklyReportService
+  Services/               # WeeklyReportService, FinanceService, PayrollService, FinanceReportService
 database/
   factories/              # Data uji
   migrations/             # Skema MySQL/SQLite
-  seeders/                # DemoSeeder
+  seeders/                # DemoSeeder, DemoOperationsSeeder
 lang/id/                  # Pesan validasi & auth Bahasa Indonesia
 public/
   css/app.css             # Tailwind hasil build (dikomit)

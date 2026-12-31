@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="mx-auto max-w-3xl space-y-5">
-    <x-page-header title="Pengaturan perusahaan" :crumbs="['Perusahaan' => route('users.index')]" description="Identitas ini tercetak di penawaran, tagihan, dan slip gaji." />
+    <x-page-header title="Pengaturan perusahaan" :crumbs="['Perusahaan' => route('attendances.index')]" description="Identitas ini tercetak di penawaran, tagihan, dan slip gaji." />
 
     <form method="POST" action="{{ route('company.settings.update') }}" class="card flex flex-col gap-5 p-5 sm:p-6">
         @csrf
@@ -31,9 +31,14 @@
         </div>
         <div class="grid gap-4 border-t border-line-soft pt-5 sm:grid-cols-2">
             <div>
-                <label for="invoice_due_days" class="label">Jatuh tempo bawaan (hari)</label>
+                <label for="invoice_due_days" class="label">Jatuh tempo tagihan (hari)</label>
                 <input id="invoice_due_days" name="invoice_due_days" type="number" min="0" max="365" class="input tabular-nums" value="{{ old('invoice_due_days', $settings['invoice_due_days']) }}" required>
                 <x-field-error name="invoice_due_days" />
+            </div>
+            <div>
+                <label for="leave_quota" class="label">Jatah cuti per tahun (hari)</label>
+                <input id="leave_quota" name="leave_quota" type="number" min="0" max="365" class="input tabular-nums" value="{{ old('leave_quota', $settings['leave_quota']) }}" required>
+                <x-field-error name="leave_quota" />
             </div>
             <div class="sm:col-span-2">
                 <label for="invoice_footer" class="label">Kalimat penutup tagihan</label>
